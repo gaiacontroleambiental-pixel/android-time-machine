@@ -1266,6 +1266,102 @@ const jbMmsAttach = async h => {
   h.check('its play button plays it', await h.until(`!!document.querySelector('#viewport .jbma-slideshow')`));
 };
 
+// 4.0.4 Messaging's Attach (T31): the seven sources; Capture picture / video through the Camera's review (Cancel,
+// Retake, Done), Record audio through Sound Recorder, Audio's picker, the slideshow editor and Send.
+const icsMmsAttach = async h => {
+  const act = a => h.ev(`(()=>{const el=document.createElement('button');el.dataset.action=${JSON.stringify(a)};document.querySelector('#viewport').firstElementChild.append(el);el.click();el.remove();return 1})()`);
+  const attach = async type => { await h.tap('#viewport .mms-header [data-action="mms-attach"]'); await h.tap(`[data-action="mms-attach-type"][data-id="${type}"]`); };
+  const kind = () => h.ev(`(()=>{const d=Object.values(${SAVE}.messageDrafts||{}).find(x=>x.attachment);const a=d&&d.attachment;return a?a.kind||(a.video?'video':'image'):''})()`);
+  const shutter = async () => { await h.until(`!!document.querySelector('#viewport .camera-capture .camera-shutter')`); await h.sleep(600); await h.tap('#viewport .camera-shutter'); };
+  await h.openApp('messaging');
+  await h.tap('#viewport [data-action="thread"][data-id="1"]');
+  await h.until(`!!document.querySelector('#viewport .mms-compose')`);
+  await h.tap('#viewport .mms-header [data-action="mms-attach"]');
+  h.check('Attach lists the seven sources', await h.until(`document.querySelectorAll('[data-action="mms-attach-type"]').length === 7`));
+  await h.tap('[data-action="mms-attach-type"][data-id="audio"]');
+  await h.tap('.icsma-dialog [data-action="icsma-audio-pick"][data-id="Aquila"]');
+  await h.tap('.icsma-dialog [data-action="icsma-audio-ok"]');
+  h.check('Audio attaches the sound', await h.until(`/Aquila/.test(document.querySelector('#viewport .icsma-audio')?.textContent || '')`) && await kind() === 'audio');
+  await h.tap('#viewport .icsma [data-action="mms-remove-attachment"]');
+  await attach('capture-picture');
+  await shutter();
+  h.check('the capture offers Done, Retake and Cancel', await h.until(`!!document.querySelector('#viewport [data-action="cam-review-done"]') && !!document.querySelector('#viewport [data-action="cam-review-retake"]')`, 8000));
+  await h.tap('#viewport [data-action="cam-review-retake"]');
+  h.check('Retake goes back to the shutter', await h.until(`!!document.querySelector('#viewport .camera-capture .camera-shutter')`));
+  await shutter();
+  await h.until(`!!document.querySelector('#viewport [data-action="cam-review-done"]')`, 8000);
+  await h.tap('#viewport [data-action="cam-review-done"]');
+  h.check('Capture picture comes back with the picture', await h.until(`!!document.querySelector('#viewport .icsma-image')`, 8000) && await kind() === 'image');
+  await h.tap('#viewport .icsma [data-action="mms-remove-attachment"]');
+  await attach('capture-video');
+  await shutter(); await h.sleep(1300); await h.tap('#viewport .camera-shutter');
+  await h.until(`!!document.querySelector('#viewport [data-action="cam-review-done"]')`, 8000);
+  await h.tap('#viewport [data-action="cam-review-done"]');
+  h.check('Capture video comes back with the video', await h.until(`!!document.querySelector('#viewport .icsma-video')`, 8000) && await kind() === 'video');
+  await h.tap('#viewport .icsma [data-action="mms-remove-attachment"]');
+  await attach('record-audio');
+  h.check('Record audio opens Sound Recorder', await h.until(`!!document.querySelector('#viewport [data-action="sr-record"]')`));
+  await h.tap('#viewport [data-action="sr-record"]'); await h.sleep(1300);
+  await h.tap('#viewport [data-action="sr-stop"]');
+  await h.tap('#viewport [data-action="sr-accept"]');
+  h.check('Done attaches the recording', await h.until(`!!document.querySelector('#viewport .icsma-audio')`, 8000) && await kind() === 'audio');
+  await attach('slideshow');
+  h.check('Slideshow makes the sound its first slide', await h.until(`document.querySelectorAll('#viewport .icsma-srow').length >= 1`));
+  // A one-slide show settles back to a plain attachment on leaving the editor: add a second slide.
+  await h.tap('#viewport [data-action="icsma-menu"]'); await h.tap('.holo-menu [data-action="icsma-add-slide"]');
+  h.check('Add slide adds the second slide', await h.until(`document.querySelectorAll('#viewport .icsma-srow').length >= 2`));
+  await act('back');
+  h.check('the compose screen shows the slideshow', await h.until(`!!document.querySelector('#viewport .icsma-show')`) && await kind() === 'slideshow');
+  await h.tap('#viewport .icsma-show [data-action="mms-send-now"]');
+  h.check('Send puts it in the conversation', await h.until(`!!document.querySelector('#viewport .mms-message [data-action="icsma-rowplay"]')`));
+};
+
+// 4.0.4 Calendar › Settings and Calendars to display (T32): ICS's general_preferences.xml (Vibrate as a list, Home time
+// zone from TimezoneAdapter, no Quick responses); the choices take effect as on Jelly Bean.
+const calendarSettingsICS = async h => {
+  const prefs = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return JSON.parse(localStorage.getItem(k)).calendarPrefs||{}})()`);
+  const menu = async item => { await h.tap('#viewport .cal-bar [data-action="calendar-menu"]'); await h.tap(`.cal-menu [data-action="${item}"]`); };
+  await h.openApp('calendar');
+  h.check('opens Calendar in Month', await h.until(`!!document.querySelector('#viewport .cal-month')`));
+  const busy = () => h.ev(`document.querySelectorAll('#viewport .cal-month .cal-busy i').length`);
+  h.check('the demo event shows', await busy() > 0);
+  await h.tap('#viewport .cal-bar [data-action="calendar-menu"]');
+  h.check('the overflow has New event, Refresh, Search, Calendars to display, Settings', await h.until(`document.querySelectorAll('.cal-menu button').length === 5`));
+  await h.tap('.cal-menu [data-action="calendar-settings"]');
+  h.check('Settings opens its headers', await h.until(`!!document.querySelector('#viewport .cpf-row[data-id="general"]')`));
+  await h.tap('#viewport .cpf-row[data-id="general"]');
+  h.check('General settings open without Quick responses', await h.until(`!!document.querySelector('#viewport .cpf-row[data-id="weekNum"]')`) && !await h.ev(`!!document.querySelector('#viewport .cpf-row[data-id="quick"]')`));
+  await h.tap('#viewport .cpf-row[data-id="weekNum"]');
+  await h.tap('#viewport .cpf-row[data-id="weekStart"]');
+  h.check('Week starts on lists four choices', await h.until(`document.querySelectorAll('#viewport .cpf-dialog .cpf-choice').length === 4`));
+  await h.tap('#viewport .cpf-dialog .cpf-choice[data-id="1"]');
+  await h.tap('#viewport .cpf-row[data-id="reminder"]');
+  await h.tap('#viewport .cpf-dialog .cpf-choice[data-id="8"]');
+  await h.tap('#viewport .cpf-row[data-id="vibrateWhen"]');
+  h.check('Vibrate lists Always, Only when silent, Never', await h.until(`document.querySelectorAll('#viewport .cpf-dialog .cpf-choice').length === 3`));
+  await h.tap('#viewport .cpf-dialog .cpf-choice[data-id="0"]');
+  await h.tap('#viewport .cpf-row[data-id="homeTzOn"]');
+  await h.tap('#viewport .cpf-row[data-id="homeTz"]');
+  h.check('Home time zone lists the 83 zones', await h.until(`document.querySelectorAll('#viewport .cpf-dialog .cpf-choice').length === 83`));
+  await h.tap('#viewport .cpf-dialog .cpf-choice[data-id="0"]');
+  await h.key('Escape'); await h.key('Escape');
+  h.check('Back returns to the calendar', await h.until(`!!document.querySelector('#viewport .cal-month')`));
+  const p = await prefs();
+  h.check('the choices are saved', p.weekNum === true && p.weekStart === 1 && p.reminder === 30 && p.vibrateWhen === 'always' && p.homeTzOn === true && p.homeTz === 'Pacific/Majuro', JSON.stringify(p));
+  h.check('Month shows week numbers', await h.ev(`document.querySelectorAll('#viewport .cal-weeknum').length === 6`));
+  h.check('the week starts on Saturday', await h.ev(`(()=>{const d=new Date(document.querySelector('#viewport .cal-month [data-action="calendar-day"]').dataset.id+'T12:00:00');return d.getDay()===6})()`));
+  await menu('event-new');
+  h.check('a new event gets the default reminder', await h.until(`document.querySelector('#viewport form[data-form="event"] [name="reminder"]')?.value === '30'`));
+  await h.key('Escape');
+  await h.until(`!!document.querySelector('#viewport .cal-month')`);
+  await menu('calendar-visible');
+  h.check('Calendars to display lists the account\'s calendar', await h.until(`!!document.querySelector('#viewport .cpf-cal')`));
+  await h.tap('#viewport .cpf-cal');
+  await h.key('Escape');
+  h.check('a hidden calendar\'s events leave Month', await h.until(`!!document.querySelector('#viewport .cal-month')`) && await busy() === 0);
+  h.check('the reload keeps it hidden', await h.reload() && (await prefs()).hidden?.includes('primary'));
+};
+
 // 2.3.6 Car Home's Settings and the Clock's Dock settings (T15): the disclaimer on entry, Hide Status bar, Colorize
 // icons, Reset to defaults; DockSettings' "Dock not found" and Dock insertion sound.
 const gbCarDock = async h => {
@@ -3715,6 +3811,8 @@ const CASES = [
   {id: 'T10', version: '2.3.6', name: 'Contacts › Take photo through the Camera capture request', run: gbContactPhoto},
   {id: 'T13', version: '2.3.6', name: 'Messaging › Audio, Record audio, Capture picture / video, Slideshow', run: gbMmsAttach},
   {id: 'T13', version: '4.3', name: 'Messaging › Audio Play, Capture picture / video, Slideshow', run: jbMmsAttach},
+  {id: 'T31', version: '4.0.4', name: 'Messaging › Attach: Audio, Capture picture / video, Record audio, Slideshow', run: icsMmsAttach},
+  {id: 'T32', version: '4.0.4', name: 'Calendar › Settings and Calendars to display', run: calendarSettingsICS},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

@@ -4,7 +4,10 @@
    - the editor: From / To through the framework's DatePickerDialog / TimePickerDialog (ics-pickers.js, also DeskClock's
      time picker: the overlay 'icpk' is drawn here), the repeat / reminder spinners, a repeating event's This / Future /
      All when editing or deleting it
-   - AlertService: a status-bar notification at an event's reminder time while the page runs. */
+   - AlertService: a status-bar notification at an event's reminder time while the page runs (none while Settings'
+     Notifications is off or the calendar is hidden)
+   - the overflow's Calendars to display and Settings: calendar-prefs.js draws and handles them (ui.sub
+     'calendar-settings'); a new event takes the Default reminder time. */
 (() => {
   'use strict';
 
@@ -33,7 +36,7 @@
   function checkReminders(c, now) {
     const {ui, data, save, renderStatus, renderOverlay, i18n} = c;
     data.calendarFired=Array.isArray(data.calendarFired)?data.calendarFired.slice(-60):[];
-    for(const {key,event} of ICSCalendar.dueReminders(data.events,now,data.calendarFired)) {
+    for(const {key,event} of ICSCalendar.dueReminders(CalendarPrefs.prefs(data).alerts?CalendarPrefs.events(data):[],now,data.calendarFired)) {
       data.calendarFired.push(key);
       const when=event.allDay?i18n.t('All day'):`${event.time} – ${event.endTime}`;
       data.notifications.unshift({id:Date.now()+data.notifications.length,title:event.title,detail:[when,event.location].filter(Boolean).join(' · '),kind:'calendar',eventId:event.id,date:event.date});
@@ -41,14 +44,14 @@
     }
   }
   function calendarEdit(c, item) {
-    const {ui, render} = c;
-    ui.eventDraft=ICSCalendar.normalize(item || {date:ui.selectedDate,time:'12:00',title:''});
+    const {ui, data, render} = c;
+    ui.eventDraft=ICSCalendar.normalize(item || {date:ui.selectedDate,time:'12:00',title:'',reminder:CalendarPrefs.prefs(data).reminder});
     ui.calendarError='';ui.overlay='';ui.sub='event-edit';render();
   }
 
   ICS.register('calendar', {
     scroller: '.cal-scroll',
-    render(c) { const {data, ui, i18n, deviceDate} = c; return ICSCalendar.render(data,ui,key=>i18n.t(key),i18n.locale(),deviceDate()); },
+    render(c) { const {data, ui, i18n, deviceDate} = c; if (ui.sub === 'calendar-settings') return CalendarPrefs.render(data, ui, key => i18n.t(key), ICSGmail.account); return ICSCalendar.render(data,ui,key=>i18n.t(key),i18n.locale(),deviceDate()); },
     mount(c, root) { const timeline = root.querySelector('.cal-time-scroll'); if (timeline) timeline.scrollTop = c.dp(8*48/.85); },
     overlay(c) {
       const {ui, i18n} = c;
@@ -57,7 +60,8 @@
       if (ui.overlay.startsWith('calendar-')) return ICSCalendar.overlay(ui,key=>i18n.t(key));
     },
     action(action, button, c) {
-      const {ui, data, save, render, renderOverlay, i18n, viewport, screen, dp, today} = c, {id} = button.dataset;
+      const {ui, data, save, render, renderOverlay, i18n, viewport, screen, dp, today, toast} = c, {id} = button.dataset;
+      if (action.startsWith('calpref-') && CalendarPrefs.handle(action, id, {data, ui, save, render, toast, root: viewport})) return true;
       switch (action) {
         case 'calendar-prev': calendarMove(c, -1); break;
         case 'calendar-next': calendarMove(c, 1); break;
@@ -105,6 +109,7 @@
           break;
         }
         case 'calendar-views': case 'calendar-menu': ui.overlay=action;renderOverlay();break;
+        case 'calendar-settings': case 'calendar-visible': ui.overlay=''; renderOverlay(); ui.sub='calendar-settings'; ui.calPref=action==='calendar-visible'?'visible':''; ui.calPrefDialog=''; render(); break;
         case 'calendar-mode': ui.calendarMode=data.calendarMode=id;save();ui.calendarSearch=undefined;ui.overlay='';calendarRender(c);break;
         case 'calendar-search': ui.calendarMode='Agenda';ui.calendarSearch='';ui.overlay='';render();viewport.querySelector('.cal-search input').focus();break;
         case 'calendar-slot': {const [date,time]=id.split('|');calendarEdit(c, {date,time,title:''});break;}
@@ -155,6 +160,7 @@
     back(c) {
       const {ui} = c;
       if (ui.overlay) return false;
+      if (ui.view === 'calendar' && ui.sub === 'calendar-settings') { if (CalendarPrefs.back(ui) === 'leave') { ui.sub = ''; ui.calPref = ''; } c.render(); return true; }
       if (ui.view === 'calendar' && ui.sub === 'event-edit') { ui.sub=ui.eventDraft?.id?'event':'';ui.eventDraft=null;calendarRender(c);return true; }
       return false;
     },
