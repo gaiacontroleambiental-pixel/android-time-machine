@@ -216,7 +216,7 @@ function start() {
   ui.browserOwner = 'browser'; ui.browserSessions = {};
   syncBrowserState();
 
-  // ---- What the image has: the apps, their colours, the wallpapers ----
+  // What the image has: the apps, their colours, the wallpapers
   /* The Nexus 6 LMY48Y app drawer: every launcher activity of the factory image that is enabled after setup (no AOSP
      Browser, Gallery or Music: Chrome, Photos and Play Music stand in; Cloud Print's launcher alias is enabled by
      @bool/launcher_enabled, false from v19 on). Labels are the launcher labels. */
@@ -279,21 +279,8 @@ function start() {
   const appNames = Object.fromEntries(apps.map(app => [app[0], app[1]]));
   appNames.google = 'Google';
 
-  // ---- The context c: the store apps and the modules ----
-  /* The store apps that work (docs/plans/play-apps.md, store-apps/legacy-host.js): the store's installed ones join the
-     launcher's apps (icon assets/<id>.png) while installed, open as StoreHost modules, and leave with their icons and
-     data when uninstalled. */
-  function storeAppsSync() {
-    const want = (data.marketInstalled || []).map(id => StoreHost.runtime(id)).filter(Boolean);
-    for (const id of want) if (!apps.some(a => a[0] === id)) { const m = StoreHost.module(id); apps.push([id, m.title, '', m.color || '#888', m.dark || '#444']); appNames[id] = m.title; iconAssets.add(id); LP_STATUS_COLORS[id] = m.dark; LP_PRIMARY[id] = m.color; }
-    for (let i = apps.length - 1; i >= 0; i--) if (String(apps[i][0]).startsWith('store-') && !want.includes(apps[i][0])) { delete appNames[apps[i][0]]; apps.splice(i, 1); }
-  }
-  storeAppsSync();
-  function storeContext() { return StoreHost.context(Object.create(lp, Object.getOwnPropertyDescriptors({data, ui, save, render, renderOverlay, toast, openApp, screen, notify: (title, text) => lp.addNotification(title, text), menuClass: 'lp-popup-menu', lang: i18n.language, locale: i18n.locale(), safe, t: key => i18n.t(key)}))); }
-  StoreHost.provide(storeContext);
-  ICSLauncherFolders.initialize(data,apps.map(app=>app[0]).concat((data.driveFiles||StockApps.FILES).map(f=>'office:'+f.id)));
-
-  // ---- The phone: its views, the device clock, dates, the long-press delay, the credential lock ----
+  // ---- The screen's elements and the helpers every screen shares ----
+  // (The phone: its views, the device clock, dates, the long-press delay, the credential lock)
   const screen = document.querySelector('#screen');
   // dp → CSS px now: the display is 411.43 dp wide (the desktop frame's width, the whole width on a phone).
   const dp = n => n * screen.clientWidth / 411.43;
@@ -324,7 +311,23 @@ function start() {
   ui.locked=ICSLockscreen.secure(data);if(ui.locked)ui.view='lock';lockControls.lock();lockControls.bind(screen);
 
 
-  // ---- render: transitions, the screen, the app ----
+  // ---- The context c and the module dispatch ----
+  // (The context c: the store apps and the modules)
+  /* The store apps that work (docs/plans/play-apps.md, store-apps/legacy-host.js): the store's installed ones join the
+     launcher's apps (icon assets/<id>.png) while installed, open as StoreHost modules, and leave with their icons and
+     data when uninstalled. */
+  function storeAppsSync() {
+    const want = (data.marketInstalled || []).map(id => StoreHost.runtime(id)).filter(Boolean);
+    for (const id of want) if (!apps.some(a => a[0] === id)) { const m = StoreHost.module(id); apps.push([id, m.title, '', m.color || '#888', m.dark || '#444']); appNames[id] = m.title; iconAssets.add(id); LP_STATUS_COLORS[id] = m.dark; LP_PRIMARY[id] = m.color; }
+    for (let i = apps.length - 1; i >= 0; i--) if (String(apps[i][0]).startsWith('store-') && !want.includes(apps[i][0])) { delete appNames[apps[i][0]]; apps.splice(i, 1); }
+  }
+  storeAppsSync();
+  function storeContext() { return StoreHost.context(Object.create(lp, Object.getOwnPropertyDescriptors({data, ui, save, render, renderOverlay, toast, openApp, screen, notify: (title, text) => lp.addNotification(title, text), menuClass: 'lp-popup-menu', lang: i18n.language, locale: i18n.locale(), safe, t: key => i18n.t(key)}))); }
+  StoreHost.provide(storeContext);
+  ICSLauncherFolders.initialize(data,apps.map(app=>app[0]).concat((data.driveFiles||StockApps.FILES).map(f=>'office:'+f.id)));
+
+  // ---- Drawing: render and renderOverlay ----
+  // (render: transitions, the screen, the app)
   // Window transitions: the outgoing view is kept in a temporary layer while both animate.
   let lastScene = null, pendingNav = '', activeTransition = null, launchFrom = null;
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -423,7 +426,44 @@ function start() {
     }
   }
 
-  // ---- open / home / back ----
+  // renderOverlay
+  // Animation.Material.Dialog / .Popup (popup_enter_material, popup_exit_material): dialogs, menus and their dim fade in
+  // and out with decelerate_cubic in config_activityShortDur (150 ms), without the Holo zoom.
+  const FADING = '.settings-dialog, .settings-dialog-scrim, .holo-menu, .menu-scrim, .lp-popup-menu';
+  function fadeOverlay(previous) {
+    if (previous === ui.overlay || reducedMotion?.matches) return;
+    const leaving = previous ? [...overlayRoot.querySelectorAll(FADING)].filter(node => !node.classList.contains('lp-fading')) : [];
+    leaving.forEach(node => node.remove());
+    queueMicrotask(() => {
+      if (ui.overlay) overlayRoot.querySelectorAll(FADING).forEach(node => { if (!node.classList.contains('lp-fading')) node.animate([{opacity: 0}, {opacity: 1}], {duration: 150, easing: 'cubic-bezier(.215,.61,.355,1)', fill: 'backwards'}); });
+      for (const node of leaving) {
+        node.classList.add('lp-fading'); node.removeAttribute('data-action'); node.style.pointerEvents = 'none'; node.inert = true; overlayRoot.append(node);
+        node.animate([{opacity: getComputedStyle(node).opacity}, {opacity: 0}], {duration: 150, easing: 'cubic-bezier(.215,.61,.355,1)', fill: 'forwards'}).finished.then(() => node.remove(), () => node.remove());
+      }
+    });
+  }
+  function renderOverlay() {
+    fadeOverlay(shownOverlay); shownOverlay = ui.overlay;
+    const closingFolder = overlayRoot.querySelector('.launcher-folder');
+    LP.module('shade').beforeOverlay();
+    // A screen's own overlay, menu or dialog (lp-*.js modules: the shade first).
+    if (LP.drawOverlay(ui.overlay, overlayRoot)) {
+    } else if (ui.overlay === 'store-host') {
+      overlayRoot.innerHTML = StoreHost.overlay(storeContext()); StoreHost.mountOverlay(storeContext(), overlayRoot);
+    } else overlayRoot.innerHTML = '';
+    i18n.translateDOM(overlayRoot);
+    LP.module('home').afterOverlay(closingFolder);
+  }
+
+
+
+  setInterval(() => { if (ui.overlay === 'wifi-wps') renderOverlay(); }, 1000);
+
+
+
+
+  // ---- Opening, home and Back ----
+  // (open / home / back)
   function openApp(app, resume = false) {
     LP.module('docs').opening(app, resume);
     LP.module('google-search').openingApps(app, resume);
@@ -530,7 +570,7 @@ function start() {
     home(false);
   }
 
-  // ---- Toasts ----
+  // Toasts
   // PlatLogoActivity's custom toast: "Android 4.3" in Roboto Light over a bold "JELLY BEAN".
   function platLogoToast() {
     document.querySelector('.toast, .jb-toast')?.remove();
@@ -550,43 +590,7 @@ function start() {
   let openFolderId = '';
   let closingVelocity = 0, shownOverlay = '';
 
-  // ---- renderOverlay ----
-  // Animation.Material.Dialog / .Popup (popup_enter_material, popup_exit_material): dialogs, menus and their dim fade in
-  // and out with decelerate_cubic in config_activityShortDur (150 ms), without the Holo zoom.
-  const FADING = '.settings-dialog, .settings-dialog-scrim, .holo-menu, .menu-scrim, .lp-popup-menu';
-  function fadeOverlay(previous) {
-    if (previous === ui.overlay || reducedMotion?.matches) return;
-    const leaving = previous ? [...overlayRoot.querySelectorAll(FADING)].filter(node => !node.classList.contains('lp-fading')) : [];
-    leaving.forEach(node => node.remove());
-    queueMicrotask(() => {
-      if (ui.overlay) overlayRoot.querySelectorAll(FADING).forEach(node => { if (!node.classList.contains('lp-fading')) node.animate([{opacity: 0}, {opacity: 1}], {duration: 150, easing: 'cubic-bezier(.215,.61,.355,1)', fill: 'backwards'}); });
-      for (const node of leaving) {
-        node.classList.add('lp-fading'); node.removeAttribute('data-action'); node.style.pointerEvents = 'none'; node.inert = true; overlayRoot.append(node);
-        node.animate([{opacity: getComputedStyle(node).opacity}, {opacity: 0}], {duration: 150, easing: 'cubic-bezier(.215,.61,.355,1)', fill: 'forwards'}).finished.then(() => node.remove(), () => node.remove());
-      }
-    });
-  }
-  function renderOverlay() {
-    fadeOverlay(shownOverlay); shownOverlay = ui.overlay;
-    const closingFolder = overlayRoot.querySelector('.launcher-folder');
-    LP.module('shade').beforeOverlay();
-    // A screen's own overlay, menu or dialog (lp-*.js modules: the shade first).
-    if (LP.drawOverlay(ui.overlay, overlayRoot)) {
-    } else if (ui.overlay === 'store-host') {
-      overlayRoot.innerHTML = StoreHost.overlay(storeContext()); StoreHost.mountOverlay(storeContext(), overlayRoot);
-    } else overlayRoot.innerHTML = '';
-    i18n.translateDOM(overlayRoot);
-    LP.module('home').afterOverlay(closingFolder);
-  }
-
-
-
-  setInterval(() => { if (ui.overlay === 'wifi-wps') renderOverlay(); }, 1000);
-
-
-
-
-  // ---- The browser sessions, Reset and Clear data ----
+  // The browser sessions, Reset and Clear data
   function syncBrowserState() {
     const tab = ICSBrowserSession.current(ui.browserSession);
     ui.browserUrl = ICSBrowserSession.url(ui.browserSession);
@@ -613,7 +617,8 @@ function start() {
   }
 
 
-  // ---- The click, form and field dispatch ----
+  // ---- The click, form, field and key dispatch ----
+  // (The click, form and field dispatch)
   /* A simulated answer shows Lollipop's heads-up notification: a few seconds after a text to one of the demo contacts
      they write back once (per contact and session). */
   const REPLIES = {1: 'Sounds good, see you then!', 2: 'Got it, thanks!', 3: 'Haha, nice 😄', 4: 'Love you! Talk soon ♥'};
@@ -689,7 +694,8 @@ function start() {
   });
 
 
-  // ---- Gestures: one pointer pipeline ----
+  // ---- Gestures ----
+  // Gestures: one pointer pipeline
   let pointerStart = null, eggTimer = null, dragTimer = null, dragState = null;
   screen.addEventListener('dragstart', event => event.preventDefault());
   let homeLongPressTimer = null, messageHoldTimer = null;
@@ -920,7 +926,8 @@ function start() {
   window.addEventListener('pointercancel', () => { LP.module('calculator').pointercancel(); clearTimeout(messageHoldTimer); clearTimeout(eggTimer); clearTimeout(dragTimer); clearTimeout(homeLongPressTimer); clearTimeout(dragState?.edgeTimer);clearTimeout(dragState?.folderExitTimer);clearTimeout(dragState?.folderHoverTimer);lp.clearFolderDragFeedback();dragState?.ghost.remove(); lp.clearDragOutlines(); dragState = null; screen.classList.remove('dragging', 'page-swiping', 'settings-scrolling', 'lock-dragging'); if (ui.extraScreen) { lp.stripEmptyScreens(); save(); if (ui.view === 'home') render(); } lp.setHomePage(ui.page); const drawerPage = viewport.querySelector('.drawer-page'); if (drawerPage) drawerPage.style.transform = ''; const lockHandle = viewport.querySelector('.lock-handle'); if (lockHandle) lockHandle.style.removeProperty('--lock-x'); if (pointerStart?.shadeDragging || ui.overlay === 'recent' || ui.overlay === 'shade' || ui.overlay === 'folder') renderOverlay(); pointerStart = null; });
   window.addEventListener('pointercancel',()=>{const photo=viewport.querySelector('.gallery-image');if(photo)photo.style.transform='';});
 
-  // ---- Keys ----
+  // ---- The keys ----
+  // (Keys)
   document.addEventListener('keydown', event => {
     const focusedStack = ui.view === 'home' && !ui.overlay && document.activeElement?.closest?.('[data-photo-stack]');
     if (focusedStack && ['ArrowUp','ArrowDown'].includes(event.key)) { event.preventDefault(); const id = focusedStack.dataset.photoStack; lp.stepPhotoStack(id, event.key === 'ArrowDown' ? 1 : -1); viewport.querySelector(`[data-photo-stack="${CSS.escape(id)}"] .phw-front`)?.focus(); return; }
@@ -932,7 +939,7 @@ function start() {
 
   });
 
-  // ---- The cold boot ----
+  // The cold boot
   /* A fresh tab always shows the image's boot movie, including reduced-motion/private browsing.
      Its exit waits for decoded launcher/keyguard resources; a requested skip cannot reveal unloaded icons. */
   function coldBoot() {
@@ -973,7 +980,8 @@ function start() {
     resetSimulator();
   });
 
-  // ---- The device clock's tick ----
+  // ---- The device clock ----
+  // The device clock's tick
   let lastWidgetMinute = '';
   setInterval(() => {
     const cpu = screen.querySelector('.dev-cpu'); if (cpu) JBDeveloperOptions.updateCpu(cpu);
@@ -1015,7 +1023,8 @@ function start() {
   }, 1000);
 
 
-  // ---- Start: the modules get the core, the first render, the boot ----
+  // ---- Start ----
+  // Start: the modules get the core, the first render, the boot
   // The core's bindings the lp-*.js modules use, live (a setter for each let: lp.data = ... writes the core's).
   LP.kernel({
     get activeTouches() { return activeTouches; }, get applyMagnification() { return applyMagnification; },

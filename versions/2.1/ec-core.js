@@ -11,6 +11,7 @@
    A screen no module draws shows the "not built yet" card instead of an older version's screen. */
 (() => {
   'use strict';
+  // ---- The module registry and the screens ----
   const STORE = 'android-time-machine-ec-v1';
   const modules = {};
   // Modules add their saved fields here (EC.defaults.contacts = [...]) and their upgrades of older saves.
@@ -54,6 +55,7 @@
   };
 
   const i18n = window.AndroidI18n;
+  // ---- The screen's elements and the helpers every screen shares ----
   const t = (key, context) => i18n.t(key, context);
   const safe = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[ch]);
   const clone = value => JSON.parse(JSON.stringify(value));
@@ -66,10 +68,12 @@
   const trackball = document.querySelector('#trackball');
   const device = document.querySelector('#device');
 
+  // ---- The saved state and ui ----
   let data = null;
   const ui = {view: 'home', sub: '', overlay: '', history: [], recent: [], sleeping: false, power: ''};
   const save = () => AndroidState.save(STORE, data);
 
+  // ---- The context c and the module dispatch ----
   // The context every module hook gets.
   const c = {
     get data() { return data; }, ui, save, render, open, home, back, toast, t, safe, clone,
@@ -84,6 +88,7 @@
 
   EC.context = c;   // for the browser tests and debugging
 
+  // ---- The device clock ----
   // android.text.format.DateFormat.format(pattern, date): the image's patterns ("EEEE, MMMM d", "E h:mm aa") with the
   // names of the simulator's language. Quoted text ('…') is kept; a doubled quote is a quote.
   // The device clock: the real time, or with Automatic off the time moved by Set date / Set time
@@ -127,6 +132,7 @@
   c.dateFormat = dateFormat;
   c.is24 = () => data.settings.hour24 ?? i18n.language !== 'en';
 
+  // ---- Drawing: render and renderOverlay ----
   function missing(id, extra = '') {
     const [title, source] = SCREENS[id] || [id, ''];
     return `<div class="ec-missing" data-missing="${safe(id)}"><b>${safe(t('Not built yet'))}</b><span>${safe(t(title))}</span>${source ? `<small>Android 2.1 · ${safe(source)}</small>` : ''}${extra}</div>`;
@@ -184,6 +190,7 @@
     mod?.mount?.(c, overlayRoot);
   }
 
+  // ---- Opening, home and Back ----
   // Opening a screen: an app goes to the front of the recent list (RecentApplicationsDialog shows the last 8 tasks).
   function open(view, sub = '', {replace = false} = {}) {
     if (ui.view !== view && !replace && ui.view !== 'home' && ui.view !== 'lock') ui.history.push({view: ui.view, sub: ui.sub});
@@ -236,6 +243,7 @@
   let lastActivity = Date.now();
   for (const name of ['pointerdown', 'keydown', 'wheel']) document.addEventListener(name, () => { lastActivity = Date.now(); }, {passive: true, capture: true});
 
+  // ---- The keys ----
   // Key backlight: lit while the phone is in use, off 6 s after the last touch (PowerManagerService's button light).
   let keylightTimer = 0;
   function pokeKeylight() {
@@ -285,6 +293,7 @@
     element.addEventListener('click', event => { if (event.detail === 0) volumeKey(typeof direction === 'function' ? 1 : direction); });
   }
 
+  // ---- The click, form, field and key dispatch ----
   // Clicks and forms go to the module that drew the element: the status bar, the overlay or the open screen.
   function owner(el) {
     if (statusRoot.contains(el)) return modules.statusbar;
@@ -299,6 +308,7 @@
     return false;
   }
 
+  // ---- Start ----
   function start() {
     data = AndroidState.load(STORE, defaults, saved => ({...clone(defaults), ...saved, settings: {...defaults.settings, ...saved.settings}}), upgrades);
     AndroidState.onProblem(problem => setTimeout(() => toast(t({unreadable: 'The saved data could not be read, so the phone started fresh. A copy of it was kept.', repaired: 'Some saved data was damaged and has been reset.', upgrade: 'Your saved data was kept, but part of it could not be updated.', unsaved: 'Changes can’t be saved: this browser’s storage is full or turned off.'}[problem.kind])), 1200));

@@ -55,7 +55,8 @@ GB.gesture = (root, {move, end, cancel}) => {
 (() => {
   'use strict';
   function start() {
-    // ---- The saved state (AndroidState, key android-time-machine-gb-v1; the modules' fields are in defaultData) and the
+    // ---- The saved state and ui ----
+    // (The saved state (AndroidState, key android-time-machine-gb-v1; the modules' fields are in defaultData) and the)
     // on-screen state (ui, never saved). The apps of the launcher, and the store's installed apps among them.
     const i18n = window.AndroidI18n;
     const STORE = 'android-time-machine-gb-v1';
@@ -237,7 +238,8 @@ GB.gesture = (root, {move, end, cancel}) => {
       storeAppsSync();
     }
     ICSLauncherFolders.initialize(data,apps.map(app=>app[0]));
-    // ---- The screen's elements and what every screen shares: the device clock (Settings › Date & time), the apps' icons,
+    // ---- The screen's elements and the helpers every screen shares ----
+    // (The screen's elements and what every screen shares: the device clock (Settings › Date & time), the apps' icons,)
     // the toast, the notifications
     const screen = document.querySelector('#screen');
     // dp → CSS px now: the display is 320 dp wide (276 px in the desktop frame, the whole width on a phone).
@@ -293,11 +295,12 @@ GB.gesture = (root, {move, end, cancel}) => {
       let delay = 0;
       for (const [icon, wait] of GBLauncher.blinkFrames(times)) { setTimeout(() => { ui.tipsIcon = icon; if (ui.view === 'home') { const img = viewport.querySelector('.gbtips-droid img'); if (img) img.src = `assets/gb-tips-${icon}.png`; } }, delay); delay += wait; }
     }
-    // ---- The keyguard (lockscreen.js: the pattern and password screens; gb-keyguard.js draws the lock screen)
+    // The keyguard (lockscreen.js: the pattern and password screens; gb-keyguard.js draws the lock screen)
     const lockControls=ICSLockscreen.controller({getData:()=>data,getUI:()=>ui,t:key=>i18n.t(key),save,render,clock,date:fullDate,carrier:()=>data.settings.airplane?i18n.t('No service.'):data.settings.networkOperator||'Telekom',toast,unlock:()=>{ui.locked=false;ui.sleeping=false;ui.gbPasswordEntry=false;home(false);},gb:()=>({...GBKeyguard.time(deviceDate(),!!data.settings.hour24),date:gbLockDate()})});
     ui.locked=ICSLockscreen.secure(data);if(ui.locked)ui.view='lock';lockControls.lock();lockControls.bind(screen);
     function lockScreen(){captureRecentView();lockControls.lock();ui.locked=ICSLockscreen.secure(data);ui.gbPasswordEntry=false;ui.sleeping=data.settings.screenLock==='none';ui.view=ui.sleeping?'home':'lock';ui.overlay='';render();}
-    // ---- The context c every module hook gets (store-apps/legacy-host.js adds c.dialog and c.menu), the module in front, and
+    // ---- The context c and the module dispatch ----
+    // (The context c every module hook gets (store-apps/legacy-host.js adds c.dialog and c.menu), the module in front, and)
     // what one app asks of another (a page, a message, a call, a capture)
     // Gingerbread's own AlertDialog (GBUI.dialog) and the Menu key's IconMenu (GBUI.menu) for the store apps.
     function storeContext() {
@@ -369,7 +372,8 @@ GB.gesture = (root, {move, end, cancel}) => {
     function saveMusic() { GB.module('music').save(storeContext()); }
     // MessageCompose with a new draft (a reply, a forward, an address): Email's (gb-email.js).
     function composeEmail(...args) { GB.module('email').compose(storeContext(), ...args); }
-    // ---- render / renderOverlay: the screen in front (its module, or the app settings over it) with the window transition,
+    // ---- Drawing: render and renderOverlay ----
+    // (render / renderOverlay: the screen in front (its module, or the app settings over it) with the window transition,)
     // the wallpaper, the keys, and the overlay (a module's dialog, menu or panel)
     // Window transitions: the outgoing view is kept in a temporary layer while both animate.
     let lastScene = null, pendingNav = '', activeTransition = null;
@@ -553,7 +557,8 @@ GB.gesture = (root, {move, end, cancel}) => {
       i18n.translateDOM(overlayRoot);
       GB.module('home').afterOverlay(storeContext(), closingFolder);
     }
-    // ---- open / home / back, the Menu and Search keys, Settings › Apps › Clear data and the factory reset
+    // ---- Opening, home and Back ----
+    // (open / home / back, the Menu and Search keys, Settings › Apps › Clear data and the factory reset)
     function openApp(app, resume = false) {
       if(ui.locked)return;
       if (!appNames[app]) return;
@@ -637,7 +642,8 @@ GB.gesture = (root, {move, end, cancel}) => {
       StoreHost.clearData(id, storeContext());
       ui.recent=ui.recent.filter(app=>app!==id);delete ui.recentState?.[id];delete ui.recentSnapshots[id];save();
     }
-    // ---- Clicks, forms, fields and keys go to the screen in front, then to the core's own actions, then to the module that
+    // ---- The click, form, field and key dispatch ----
+    // (Clicks, forms, fields and keys go to the screen in front, then to the core's own actions, then to the module that)
     // has them (the shade's ongoing call); the touches the core keeps (an app list's mouse scrolling, waking the screen)
     let suppressClickUntil = 0;
     // A long press opens a dialog under the finger; the release must not activate it (Android ignores it too).
@@ -753,25 +759,8 @@ GB.gesture = (root, {move, end, cancel}) => {
     });
     window.addEventListener('pointercancel', () => { screen.classList.remove('settings-scrolling'); pointerStart = null; });
     screen.addEventListener('pointerdown',()=>{if(ui.sleeping){ui.sleeping=false;suppressClickUntil=Date.now()+350;if(ui.locked)render();else home(false);}},true);
-    // ---- The device clock: every second the status clock, the screen timeout (Settings › Display), the analog clocks
-    let lastActivity=Date.now();
-    for(const name of ['pointerdown','keydown','input','wheel'])document.addEventListener(name,()=>{lastActivity=Date.now();},{passive:true,capture:true});
-    // Settings > Display > Animation (animations_values "00", "01", "11": window then transition scale).
-    // Settings > Display > Screen timeout: Settings.apk's screen_timeout_values (ms).
-    const SCREEN_TIMEOUT = [15000, 30000, 60000, 120000, 600000, 1800000];
-    setInterval(() => {
-      lockControls.tick();
-      document.querySelectorAll('.status-clock').forEach(node => { node.textContent = clock(); });
-      const now = deviceDate();
-      if(!document.hidden && !ui.sleeping && ui.view!=='lock' && !ui.overlay && !ui.activeCall && !GB.module('home').dragging() && SCREEN_TIMEOUT[data.settings.screenTimeout ?? GBSettings.DEFAULTS.screenTimeout]!==undefined&&Date.now()-lastActivity>=SCREEN_TIMEOUT[data.settings.screenTimeout ?? GBSettings.DEFAULTS.screenTimeout]){captureRecentView();lockScreen();lastActivity=Date.now();}
-      document.querySelectorAll('.analog-clock').forEach(node => {
-        node.setAttribute('aria-label', clock());
-        node.querySelector('.clock-hour').style.transform = `rotate(${now.getHours() % 12 * 30 + now.getMinutes() / 2}deg)`;
-        node.querySelector('.clock-minute').style.transform = `rotate(${now.getMinutes() * 6}deg)`;
-      });
-      const lockTime = document.querySelector('.lock-time'); if (lockTime) lockTime.textContent = clock();
-    }, 1000);
-    // ---- The site controls around the phone: full screen, the header handle, the language, reset
+    // ---- The site controls around the phone ----
+    // The site controls around the phone: full screen, the header handle, the language, reset
     // Full screen (Fullscreen API): hides the browser chrome on phones and keeps portrait where the browser allows it.
     const fullscreenButton = document.querySelector('#fullscreen-button');
     const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -799,7 +788,27 @@ GB.gesture = (root, {move, end, cancel}) => {
       if (!confirm(i18n.t('Reset all local Gingerbread simulator data?'))) return;
       resetSimulator();
     });
-    // ---- Start: the modules' init (their listeners for the whole page), the first render, then the boot movie of a new tab
+    // ---- The device clock ----
+    // The device clock: every second the status clock, the screen timeout (Settings › Display), the analog clocks
+    let lastActivity=Date.now();
+    for(const name of ['pointerdown','keydown','input','wheel'])document.addEventListener(name,()=>{lastActivity=Date.now();},{passive:true,capture:true});
+    // Settings > Display > Animation (animations_values "00", "01", "11": window then transition scale).
+    // Settings > Display > Screen timeout: Settings.apk's screen_timeout_values (ms).
+    const SCREEN_TIMEOUT = [15000, 30000, 60000, 120000, 600000, 1800000];
+    setInterval(() => {
+      lockControls.tick();
+      document.querySelectorAll('.status-clock').forEach(node => { node.textContent = clock(); });
+      const now = deviceDate();
+      if(!document.hidden && !ui.sleeping && ui.view!=='lock' && !ui.overlay && !ui.activeCall && !GB.module('home').dragging() && SCREEN_TIMEOUT[data.settings.screenTimeout ?? GBSettings.DEFAULTS.screenTimeout]!==undefined&&Date.now()-lastActivity>=SCREEN_TIMEOUT[data.settings.screenTimeout ?? GBSettings.DEFAULTS.screenTimeout]){captureRecentView();lockScreen();lastActivity=Date.now();}
+      document.querySelectorAll('.analog-clock').forEach(node => {
+        node.setAttribute('aria-label', clock());
+        node.querySelector('.clock-hour').style.transform = `rotate(${now.getHours() % 12 * 30 + now.getMinutes() / 2}deg)`;
+        node.querySelector('.clock-minute').style.transform = `rotate(${now.getMinutes() * 6}deg)`;
+      });
+      const lockTime = document.querySelector('.lock-time'); if (lockTime) lockTime.textContent = clock();
+    }, 1000);
+    // ---- Start ----
+    // Start: the modules' init (their listeners for the whole page), the first render, then the boot movie of a new tab
     for (const id of StoreHost.ids()) StoreHost.module(id).init?.(storeContext());
     i18n.translateDOM(document.body);
     render();

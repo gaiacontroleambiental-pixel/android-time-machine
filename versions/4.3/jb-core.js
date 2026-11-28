@@ -24,7 +24,8 @@ window.JB = window.StoreHost;
 document.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
-  // —— The saved state and the on-screen state ——
+  // ---- The saved state and ui ----
+  // (The saved state and the on-screen state)
   const STORE = 'android-time-machine-jb-v1';
   const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   const defaultData = {
@@ -275,7 +276,8 @@ document.addEventListener('DOMContentLoaded', () => {
     for (let i = apps.length - 1; i >= 0; i--) if (String(apps[i][0]).startsWith('store-') && !want.includes(apps[i][0])) { delete appNames[apps[i][0]]; apps.splice(i, 1); }
   }
   storeAppsSync();
-  // —— The context of the modules ——
+  // ---- The context c and the module dispatch ----
+  // (The context of the modules)
   // The context of the store apps and of the jb-* modules (jb-core.js); `extra` adds what one call gives (the click's
   // event, the submitted form, the app whose data is cleared).
   function storeContext(extra) { return StoreHost.context(Object.setPrototypeOf({data, ui, save, render, renderOverlay, toast, openApp, screen, viewport, dp, snapResting, holdDelay, suppressClick: ms => { suppressClickUntil = Date.now() + ms; }, notify: (title, text) => addNotification(title, text), lang: i18n.language, locale: i18n.locale(), safe, t: key => i18n.t(key), ...extra}, moduleApi)); }
@@ -418,7 +420,8 @@ document.addEventListener('DOMContentLoaded', () => {
       el.style.transform = `translateX(calc(${percent}% + ${(px + Math.round(x * d) / d - x).toFixed(4)}px))`;
     }
   }
-  // —— Drawing: the screen, the status bar, the overlays ——
+  // ---- Drawing: render and renderOverlay ----
+  // (Drawing: the screen, the status bar, the overlays)
   function render() {
     if(ui.view!=='keep')window.KeepMore?.leave(ui);
     if(ui.kpSyncReturn&&(ui.view!=='settings'||ui.sub!=='sync-google'))ui.kpSyncReturn=false;
@@ -490,7 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
       default: return renderHome();
     }
   }
-  // —— Opening, home and Back ——
+  // ---- Opening, home and Back ----
   function openApp(app, resume = false) {
     if (StoreHost.has(app) && StoreHost.module(app).open?.(storeContext(), resume, app)) return;
     // A capture for Messaging lasts while the Camera is open; Messaging opens on its compose screen, not over it.
@@ -671,7 +674,8 @@ document.addEventListener('DOMContentLoaded', () => {
   function addNotification(title, detail) { data.notifications.unshift({ id: Date.now(), title, detail }); save(); renderStatus(); }
 
   let suppressClickUntil = 0;
-  // —— The click, form and typing dispatch ——
+  // ---- The click, form, field and key dispatch ----
+  // (The click, form and typing dispatch)
   function handleClick(event) {
     const button = event.target.closest('[data-action]');
     if (!button || !screen.contains(button)) return;
@@ -751,7 +755,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (moduleHook('input', null, event)) return;
   }
 
-  // —— The touch gestures the screens share ——
+  // ---- Gestures ----
+  // (The touch gestures the screens share)
   let pointerStart = null, eggTimer = null, dragTimer = null, dragState = null;
   function dragSource(...args) { return StoreHost.module('launcher').exports.dragSource(storeContext(), ...args); }
   function startDrag(...args) { return StoreHost.module('launcher').exports.startDrag(storeContext(), ...args); }
@@ -998,7 +1003,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const powerLayer = document.createElement('div'); powerLayer.id = 'power-layer'; screen.append(powerLayer);
   screen.addEventListener('pointerdown',()=>{if(ui.sleeping){ui.sleeping=false;suppressClickUntil=Date.now()+350;if(ui.locked)render();else home(false);}},true);
   // Full screen (Fullscreen API): hides the browser chrome on phones and keeps portrait where the browser allows it.
-  // —— The site controls around the phone ——
+  // ---- The site controls around the phone ----
   const fullscreenButton = document.querySelector('#fullscreen-button');
   const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
   if (!(document.fullscreenEnabled || document.webkitFullscreenEnabled)) fullscreenButton.hidden = true;
@@ -1025,7 +1030,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!confirm(i18n.t('Reset all local Jelly Bean simulator data?'))) return;
     resetSimulator();
   });
-  // —— The device clock ——
+  // ---- The device clock ----
   let lastWidgetMinute = '';
   setInterval(() => {
     const cpu = screen.querySelector('.dev-cpu'); if (cpu) JBDeveloperOptions.updateCpu(cpu);

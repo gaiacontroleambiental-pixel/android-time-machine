@@ -26,18 +26,8 @@ window.ICS = window.StoreHost;
 (() => {
   'use strict';
   function start() {
-    // ---- Text and the screen's elements
-    const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-    const i18n = window.AndroidI18n;
-    const screen = document.querySelector('#screen');
-    // dp → CSS px now: the display is 360 dp wide (the desktop frame's width, the whole width on a phone).
-    const dp = n => n * screen.clientWidth / 360;
-    const viewport = document.querySelector('#viewport');
-    const statusRoot = document.querySelector('#status-bar');
-    const navRoot = document.querySelector('#nav-bar');
-    const overlayRoot = document.querySelector('#overlay-root');
-
-    // ---- The saved state (with the upgrades of older saves) and the on-screen state, the apps
+    // ---- The saved state and ui ----
+    // (The saved state (with the upgrades of older saves) and the on-screen state, the apps)
     const STORE = 'android-time-machine-ics-v1';
     const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const defaultData = {
@@ -256,7 +246,19 @@ window.ICS = window.StoreHost;
     StoreHost.provide(storeContext);
     ICSLauncherFolders.initialize(data,apps.map(app=>app[0]));
 
-    // ---- The device clock and the helpers the screens share
+    // ---- The screen's elements and the helpers every screen shares ----
+    // (Text and the screen's elements)
+    const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+    const i18n = window.AndroidI18n;
+    const screen = document.querySelector('#screen');
+    // dp → CSS px now: the display is 360 dp wide (the desktop frame's width, the whole width on a phone).
+    const dp = n => n * screen.clientWidth / 360;
+    const viewport = document.querySelector('#viewport');
+    const statusRoot = document.querySelector('#status-bar');
+    const navRoot = document.querySelector('#nav-bar');
+    const overlayRoot = document.querySelector('#overlay-root');
+
+    // The device clock and the helpers the screens share
     const deviceDate = () => ICSSystemSettings.wallDate(data);
     const today = () => localDate(deviceDate());
     const clock = () => deviceDate().toLocaleTimeString(i18n.locale(), { hour: 'numeric', minute: '2-digit', hour12: !data.settings.hour24 });
@@ -269,7 +271,8 @@ window.ICS = window.StoreHost;
     const carrierName = () => data.settings.airplane ? i18n.t('No service.') : safe(data.settings.networkOperator||'Telekom');
     window.ICSCarrierName = () => carrierName();
 
-    // ---- The context every module hook gets, and the dispatch to the modules
+    // ---- The context c and the module dispatch ----
+    // (The context every module hook gets, and the dispatch to the modules)
     /* The context every module hook gets (ics-core.js, docs/plans/engine-migration.md): the saved and the on-screen
        state, the shell's drawing and navigation, and the helpers the screens share. */
     const c = {
@@ -290,7 +293,8 @@ window.ICS = window.StoreHost;
     // The modules in the order they registered (init and start).
     function allModules() { return [...new Set(StoreHost.ids().filter(id => !id.startsWith('store-')).map(id => StoreHost.module(id)))]; }
 
-    // ---- Drawing: the screen, the bars, the window transitions, the overlay
+    // ---- Drawing: render and renderOverlay ----
+    // (Drawing: the screen, the bars, the window transitions, the overlay)
     function renderStatus() { const m = StoreHost.module('statusbar'); statusRoot.innerHTML = m.render(storeContext()); i18n.translateDOM(statusRoot); }
     function renderNav() { const m = StoreHost.module('navbar'), cx = storeContext(); navRoot.innerHTML = m.render(cx); m.mount?.(cx, navRoot); }
     // Window transitions: the outgoing view is kept in a temporary layer while both animate.
@@ -370,7 +374,8 @@ window.ICS = window.StoreHost;
       each('afterOverlay', overlayRoot);
     }
 
-    // ---- Opening an app, Home and Back, Recents' task records
+    // ---- Opening, home and Back ----
+    // (Opening an app, Home and Back, Recents' task records)
     function openApp(app, resume = false) {
       if (!isStoreApp(app)) StoreHost.module(app)?.launch?.(storeContext(), resume, app);
       // A fresh start of Maps (or Latitude) opens on the map, not on its settings (maps-prefs.js).
@@ -406,7 +411,7 @@ window.ICS = window.StoreHost;
       home(false);
     }
 
-    // ---- Toasts and notifications
+    // Toasts and notifications
     function toast(message) {
       document.querySelector('.toast')?.remove();
       const element = document.createElement('div'); element.className = 'toast'; element.textContent = i18n.t(message);
@@ -415,7 +420,7 @@ window.ICS = window.StoreHost;
     }
     function addNotification(title, detail) { data.notifications.unshift({ id: Date.now(), title, detail }); save(); renderStatus(); }
 
-    // ---- Factory reset and Clear data
+    // Factory reset and Clear data
     function resetSimulator() {
       data=clone(defaultData);data.settings={...ICSSettingsDetail.defaults,...ICSSystemSettings.defaults,...data.settings};
       data.mailbox=ICSEmail.restore(null,emailData,[]);ui.music=ICSMusic.restore();ui.musicActive=false;ui.photoStacks={};ui.photoWidgetSetup=null;ui.musicTrack=0;ui.musicPlaying=false;ui.musicPosition=0;
@@ -428,7 +433,7 @@ window.ICS = window.StoreHost;
       ui.recent=ui.recent.filter(app=>app!==id);delete ui.recentState?.[id];delete ui.recentSnapshots[id];save();
     }
 
-    // ---- The screen off: the keyguard, the activity and the screen-off timeout
+    // The screen off: the keyguard, the activity and the screen-off timeout
     let lastActivity=Date.now();
     for(const name of ['pointerdown','keydown','input','wheel'])document.addEventListener(name,()=>{lastActivity=Date.now();},{passive:true,capture:true});
     function lockScreen(){captureRecentView();c.lockControls.lock();ui.locked=ICSLockscreen.secure(data);ui.sleeping=data.settings.screenLock==='none';ui.view=ui.sleeping?'home':'lock';ui.overlay='';render();}
@@ -436,7 +441,8 @@ window.ICS = window.StoreHost;
       if(!document.hidden && !ui.sleeping && ui.view!=='lock' && !ui.overlay && !ui.activeCall && !c.dragging() && data.settings.sleep>0&&Date.now()-lastActivity>=data.settings.sleep*1000){captureRecentView();lockScreen();lastActivity=Date.now();}
     }, 1000);
 
-    // ---- Clicks, forms, typing and keys: the modules first, then the core's own actions
+    // ---- The click, form, field and key dispatch ----
+    // (Clicks, forms, typing and keys: the modules first, then the core's own actions)
     let suppressClickUntil = 0;
     document.addEventListener('click', event => {
       const button = event.target.closest('[data-action]');
@@ -481,7 +487,8 @@ window.ICS = window.StoreHost;
       window.addEventListener('pointercancel', () => { suppressClickUntil = Date.now() + 350; }, {once: true, capture: true});
     }
 
-    // ---- The pointer: the modules' gestures around the lists the mouse drags
+    // ---- Gestures ----
+    // (The pointer: the modules' gestures around the lists the mouse drags)
     let pointerStart = null;
     screen.addEventListener('dragstart', event => event.preventDefault());
     screen.addEventListener('contextmenu', event => {
@@ -533,7 +540,8 @@ window.ICS = window.StoreHost;
     });
     window.addEventListener('pointercancel', () => { each('pointercancel'); screen.classList.remove('dragging', 'page-swiping', 'settings-scrolling', 'lock-dragging'); pointerStart = null; });
 
-    // ---- The site controls around the phone: full screen, the header, language, reset
+    // ---- The site controls around the phone ----
+    // The site controls around the phone: full screen, the header, language, reset
     // Full screen (Fullscreen API): hides the browser chrome on phones and keeps portrait where the browser allows it.
     const fullscreenButton = document.querySelector('#fullscreen-button');
     const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
@@ -562,7 +570,8 @@ window.ICS = window.StoreHost;
       resetSimulator();
     });
 
-    // ---- Start: the modules' init, the first draw, then their start (a fresh tab's boot)
+    // ---- Start ----
+    // Start: the modules' init, the first draw, then their start (a fresh tab's boot)
     for (const m of allModules()) m.init?.(c);
     i18n.translateDOM(document.body);
     render();

@@ -26,7 +26,8 @@
   window.KK = window.StoreHost;
 
   function start() {
-    // ---- The saved state (AndroidState, key android-time-machine-kk-v1) and the on-screen state (ui, never saved) ----
+    // ---- The saved state and ui ----
+    // (The saved state (AndroidState, key android-time-machine-kk-v1) and the on-screen state (ui, never saved))
     const STORE = 'android-time-machine-kk-v1';
     const localDate = (date = new Date()) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
     const defaultData = {
@@ -291,7 +292,8 @@
       for (let i = apps.length - 1; i >= 0; i--) if (String(apps[i][0]).startsWith('store-') && !want.includes(apps[i][0])) { delete appNames[apps[i][0]]; apps.splice(i, 1); }
     }
     storeAppsSync();
-    // ---- The context `c` the modules get (kkScope) and the module dispatch ----
+    // ---- The context c and the module dispatch ----
+    // (The context `c` the modules get (kkScope) and the module dispatch)
     /* kk-scope: what the kk-*.js modules use of the core, by name (each module lists them in its scope's `const {...} = c`
        line); getters, so a binding the core reassigns (data on a reset) stays current, and setters for the few the
        modules assign. store-apps/legacy-host.js hands it to them as `c`. */
@@ -474,7 +476,8 @@
     ui.locked=ICSLockscreen.secure(data);if(ui.locked)ui.view='lock';lockControls.lock();lockControls.bind(screen);
     const statusBarHeight = () => statusRoot.offsetHeight || 22.65;
     // Launcher3 and the keyguard draw under translucent system bars; apps get opaque ones.
-    // ---- The system bars ----
+    // ---- Drawing: render and renderOverlay ----
+    // (The system bars)
     function updateBarMode() {
       screen.classList.toggle('kk-translucent', ['home', 'lock', 'drawer'].includes(ui.view) && !ui.sleeping);
       // PlatLogoActivity is fullscreen; the Dessert Case hides both bars (immersive sticky).
@@ -531,7 +534,7 @@
         el.style.transform = `translateX(calc(${percent}% + ${(px + Math.round(x * d) / d - x).toFixed(4)}px))`;
       }
     }
-    // ---- render / renderOverlay ----
+    // render / renderOverlay
     function render() {
       if(ui.view!=='keep')window.KeepMore?.leave(ui);
       if(ui.kpSyncReturn&&(ui.view!=='settings'||ui.sub!=='sync-google'))ui.kpSyncReturn=false;
@@ -663,7 +666,8 @@
         default: return StoreHost.render('home', storeContext());
       }
     }
-    // ---- open / home / back ----
+    // ---- Opening, home and Back ----
+    // (open / home / back)
     function openApp(app, resume = false) {
       if (['newsstand'].includes(app) && !resume) NewsReader.open(ui);
       if (app === 'google-plus' && !resume) PlusPost.open(ui);
@@ -876,7 +880,8 @@
     const REPLIES = {1: 'Sounds good, see you then!', 2: 'Got it, thanks!', 3: 'Haha, nice 😄', 4: 'Love you! Talk soon ♥'};
 
     let suppressClickUntil = 0;
-    // ---- The click, form and input dispatch ----
+    // ---- The click, form, field and key dispatch ----
+    // (The click, form and input dispatch)
     document.addEventListener('click', event => {
       const button = event.target.closest('[data-action]');
       if (!button || !screen.contains(button)) return;
@@ -926,7 +931,8 @@
     });
 
     let pointerStart = null, eggTimer = null, dragTimer = null, dragState = null;
-    // ---- The shared pointer handling: drag and drop, page swipes, the shade pull, long presses ----
+    // ---- Gestures ----
+    // (The shared pointer handling: drag and drop, page swipes, the shade pull, long presses)
     function dragSource(...args) { return KK.module('home').api(storeContext()).dragSource(...args); }
     function startDrag(...args) { return KK.module('home').api(storeContext()).startDrag(...args); }
     function addExtraEmptyScreen(...args) { return KK.module('home').api(storeContext()).addExtraEmptyScreen(...args); }
@@ -1274,7 +1280,7 @@
       else if (event.key === 'Home' && !['INPUT','TEXTAREA'].includes(document.activeElement?.tagName)) { event.preventDefault(); if (ui.view !== 'lock') home(); }
 
     });
-    // ---- Power and volume keys ----
+    // Power and volume keys
     function powerKey() { if (ui.power === 'off') { bootUp(false); return; } if (ui.power || ui.overlay === 'power-progress') return; if(ui.locked){ui.sleeping=!ui.sleeping;lockControls.lock();render();}else if(ui.sleeping||ui.view==='lock'){ui.sleeping=false;home(false);}else lockScreen(); }
     // PhoneWindowManager: holding the key opens GlobalActions only while the screen is on; otherwise it just wakes.
     function powerHold() { if (ui.power || ui.sleeping || ui.overlay === 'power-progress') { powerKey(); return; } ui.overlay = 'power-menu'; render(); }
@@ -1338,7 +1344,8 @@
     const powerLayer = document.createElement('div'); powerLayer.id = 'power-layer'; screen.append(powerLayer);
     function renderPower() { if (ui.power === 'boot' && powerLayer.querySelector('.ga-boot')) return; powerLayer.innerHTML = ui.power === 'off' ? '<div class="ga-off"></div>' : ui.power === 'boot' ? GlobalActions.boot() : ui.safeMode ? GlobalActions.safeMode(key => i18n.t(key)) : ''; }
     screen.addEventListener('pointerdown',()=>{if(ui.sleeping){ui.sleeping=false;suppressClickUntil=Date.now()+350;if(ui.locked)render();else home(false);}},true);
-    // ---- The site controls around the phone: full screen, language, reset ----
+    // ---- The site controls around the phone ----
+    // The site controls around the phone: full screen, language, reset
     // Full screen (Fullscreen API): hides the browser chrome on phones and keeps portrait where the browser allows it.
     const fullscreenButton = document.querySelector('#fullscreen-button');
     const fullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement;
