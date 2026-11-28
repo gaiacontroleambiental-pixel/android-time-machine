@@ -772,6 +772,31 @@ const icsPlayMusicMenus = async h => {
   h.check('Shop opens the Play Store', await h.until(`!!document.querySelector('#viewport .icsp') && !document.querySelector('#viewport .pm4-app')`, 6000));
 };
 
+// 4.0.4 Play Store 3.4.7 (T38): an owned app's Rate & review, review_dialog ("Rate it!", the rating's name, Title,
+// Comment), the kept review, the details' Share to Gmail and the overflow's Accounts chooser.
+const icsPlayRateShare = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const act = (a, id) => h.ev(`(()=>{const el=document.createElement('button');el.dataset.action=${JSON.stringify(a)};el.dataset.id=${JSON.stringify(id)};document.querySelector('#viewport').firstElementChild.append(el);el.click();el.remove();return 1})()`);
+  await h.openApp('play-store');
+  await act('icsp-detail', 'camera');
+  h.check('an owned app shows Rate & review', await h.until(`/Rate & review/i.test(document.querySelector('#viewport .icsp-rate h4')?.textContent || '')`));
+  await h.tap('#viewport .icsp-rate-bar button:nth-child(4)');
+  h.check('a star opens Rate it! with its rating', await h.until(`/Rate it!/.test(document.querySelector('.icsp-dialog h3')?.textContent || '') && /Above average/.test(document.querySelector('.icsp-rate-name')?.textContent || '')`));
+  await h.tap('.icsp-dialog .icsp-rate-bar button:nth-child(5)');
+  h.check('another star changes the rating', await h.until(`/Excellent/.test(document.querySelector('.icsp-rate-name')?.textContent || '')`));
+  await h.ev(`(document.querySelector('[data-icsp-review="title"]').value = 'Sharp', document.querySelector('[data-icsp-review="comment"]').value = 'Fast shutter', 1)`);
+  await h.tap('[data-action="icsp-rate-ok"]');
+  h.check('OK keeps the review', await h.until(`/Your review/i.test(document.querySelector('#viewport .icsp-rate h4')?.textContent || '')`) && JSON.stringify((await save()).marketRated?.camera) === JSON.stringify({rating: 5, title: 'Sharp', comment: 'Fast shutter'}));
+  await h.tap('#viewport .icsp-share');
+  h.check('Share offers Gmail and Email', await h.until(`document.querySelectorAll('.icsp-dialog [data-action="icsp-share-to"]').length === 2`));
+  await h.tap('.icsp-dialog [data-action="icsp-share-to"][data-id="gmail|camera"]');
+  h.check('Gmail gets the subject and the link', await h.until(`/Check out "Camera"/.test(document.querySelector('#viewport [name="subject"]')?.value || '') && (document.querySelector('#viewport [name="body"]')?.value || '').startsWith('https://play.google.com/store/apps/details?id=')`));
+  await h.openApp('play-store');
+  await h.tap('#viewport .icsp-overflow');
+  await h.tap('[data-action="icsp-accounts"]');
+  h.check('Accounts offers the phone\'s account', await h.until(`/Choose Google Account/.test(document.querySelector('.icsp-dialog h3')?.textContent || '') && /icecream\.demo@gmail\.com/.test(document.querySelector('.icsp-dialog')?.textContent || '')`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -4055,6 +4080,7 @@ const CASES = [
   {id: 'T35', version: '4.0.4', name: 'Settings › Install from storage, Location & Google search, Use system language, Wi-Fi direct', run: icsSettingsCatchUp},
   {id: 'T36', version: '4.0.4', name: 'Google Search › menu, Searchable items, Google Search settings, Clear history', run: icsSearchSettings},
   {id: 'T37', version: '4.0.4', name: 'Play Music › context menus, playlists, Delete, thumbs, Shop', run: icsPlayMusicMenus},
+  {id: 'T38', version: '4.0.4', name: 'Play Store › Rate & review, Share, Accounts', run: icsPlayRateShare},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

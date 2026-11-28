@@ -12,7 +12,7 @@
        run on a timer with a notification while they last and "Successfully installed." afterwards. */
     function icsPlayContext() {
       const m = ui.market || {page: 'home'};
-      return {lang: i18n.language, locale: i18n.locale(), ...m, installed: data.marketInstalled || [], everInstalled: data.marketEverInstalled || [], downloading: ui.marketDownload?.id || '', phase: ui.marketDownload?.phase || '', progress: ui.marketDownload?.progress || 0, plussed: data.marketPlus || [], autoUpdate: data.marketAuto || [], prefs: {notify: true, autoUpdate: false, wifiOnly: false, widgets: true, pin: false, admob: true, ...(data.marketPrefs || {})}, unlocked: !!ui.icspUnlocked, pinStep: ui.icspPinStep, pinWrong: !!ui.icspPinWrong, filterDraft: ui.icspFilterDraft, searching: !!ui.marketSearching, editValue: ui.marketEdit || '', history: data.marketSearches || [], reviewSort: ui.reviewSort || 'helpful', reviewLatest: !!ui.reviewLatest, reviewDevice: !!ui.reviewDevice};
+      return {lang: i18n.language, locale: i18n.locale(), t: key => i18n.t(key), account: window.ICSGmail?.account, rated: data.marketRated || {}, rateDraft: ui.icspRateDraft, ...m, installed: data.marketInstalled || [], everInstalled: data.marketEverInstalled || [], downloading: ui.marketDownload?.id || '', phase: ui.marketDownload?.phase || '', progress: ui.marketDownload?.progress || 0, plussed: data.marketPlus || [], autoUpdate: data.marketAuto || [], prefs: {notify: true, autoUpdate: false, wifiOnly: false, widgets: true, pin: false, admob: true, ...(data.marketPrefs || {})}, unlocked: !!ui.icspUnlocked, pinStep: ui.icspPinStep, pinWrong: !!ui.icspPinWrong, filterDraft: ui.icspFilterDraft, searching: !!ui.marketSearching, editValue: ui.marketEdit || '', history: data.marketSearches || [], reviewSort: ui.reviewSort || 'helpful', reviewLatest: !!ui.reviewLatest, reviewDevice: !!ui.reviewDevice};
     }
     function icsPlayGo(next) { (ui.marketHistory ||= []).push({...(ui.market || {page: 'home'}), scroll: viewport.querySelector('.icsp-scroll')?.scrollTop || 0}); ui.market = {...(ui.market || {}), ...next}; ui.overlay = ''; ui.marketSearching = false; render(); }
     function icsPlayDownload(id) {
@@ -68,6 +68,21 @@
         case 'icsp-open': { const item = ICSPlay.find(id); if (item?.app) openApp(item.app); else if (StoreHost.runtime(id)) { c.storeAppsSync(); openApp(StoreHost.runtime(id)); } else toast(ICSPlay.text(i18n.language, 'Unavailable')); break; }
         case 'icsp-uninstall': ui.overlay = ''; renderOverlay(); c.storeUninstall(id); save(); render(); break;
         case 'icsp-uninstall-ask': ui.overlay = 'icsp-uninstall'; renderOverlay(); break;
+        // RateReviewSection's stars open review_dialog; OK keeps the review ("Review added.").
+        case 'icsp-rate': { const [itemId, n] = String(id).split('|'); ui.market.target = itemId; ui.icspRateDraft = Number(n) || undefined; ui.overlay = 'icsp-rate'; renderOverlay(); break; }
+        case 'icsp-rate-pick': { const title = overlayRoot.querySelector('[data-icsp-review="title"]')?.value, comment = overlayRoot.querySelector('[data-icsp-review="comment"]')?.value; ui.icspRateDraft = Number(id); renderOverlay(); if (title != null) overlayRoot.querySelector('[data-icsp-review="title"]').value = title; if (comment != null) overlayRoot.querySelector('[data-icsp-review="comment"]').value = comment; break; }
+        case 'icsp-rate-ok': { const rating = ui.icspRateDraft ?? data.marketRated?.[id]?.rating; if (!rating) break; data.marketRated = {...(data.marketRated || {}), [id]: {rating, title: String(overlayRoot.querySelector('[data-icsp-review="title"]')?.value || '').trim(), comment: String(overlayRoot.querySelector('[data-icsp-review="comment"]')?.value || '').trim()}}; save(); ui.overlay = ''; ui.icspRateDraft = undefined; renderOverlay(); render(); toast(ICSPlay.text(i18n.language, 'Review added.')); break; }
+        // Share: the chooser, then a new Gmail or Email message with share_subject and the item's link.
+        case 'icsp-share': ui.market.target = ui.market.selected; ui.overlay = 'icsp-share'; renderOverlay(); break;
+        case 'icsp-share-to': {
+          const [app, itemId] = String(id).split('|'), item = ICSPlay.find(itemId); ui.overlay = ''; renderOverlay(); if (!item) break;
+          const subject = ICSPlay.fmt(ICSPlay.text(i18n.language, 'Check out "%1$s"'), item.name), body = ICSPlay.shareLink(item);
+          openApp(app);
+          if (app === 'gmail') { ICSGmail.handle('g4-compose', '', c.gmailContext()); const d = data.gmail40?.find(m => m.id === ui.g4Id); if (d) { d.subject = subject; d.body = body; } }
+          else { c.composeEmail(); const d = data.mailbox.find(m => m.id === ui.emailId); if (d) { d.subject = subject; d.body = body; } }
+          save(); render(); break;
+        }
+        case 'icsp-accounts': ui.overlay = 'icsp-accounts'; renderOverlay(); break;
         case 'icsp-plus': { const list = data.marketPlus || []; data.marketPlus = list.includes(id) ? list.filter(x => x !== id) : [...list, id]; save(); const top = viewport.querySelector('.icsp-scroll')?.scrollTop || 0; render(); const list2 = viewport.querySelector('.icsp-scroll'); if (list2) list2.scrollTop = top; break; }
         case 'icsp-my-apps': icsPlayGo({page: 'my-apps', tab: 'INSTALLED'}); break;
         case 'icsp-settings': icsPlayGo({page: 'settings'}); break;

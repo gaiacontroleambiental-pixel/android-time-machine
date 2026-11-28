@@ -20,6 +20,22 @@
   'use strict';
   const e = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const STRINGS = {
+    "Rate & review": {"res": "Phonesky:review", "hu": "Értékelések", "de": "Bewerten", "fr": "Note et commentaire", "es": "Puntuar y comentar"},
+    "Your review": {"res": "Phonesky:my_review", "hu": "Az Ön véleménye", "de": "Ihr Bericht", "fr": "Votre avis", "es": "Tu comentario"},
+    "Rate it!": {"res": "Phonesky:review_dialog_title", "hu": "Értékelje!", "de": "Jetzt bewerten!", "fr": "Donnez votre avis !", "es": "¡Puntúalo!"},
+    "rate.0": {"res": "Phonesky:review_dialog_unrated", "hu": "Nincs értékelve", "de": "Nicht bewertet", "fr": "Aucune classification", "es": "Sin puntuar", "en": "Unrated"},
+    "rate.1": {"res": "Phonesky:review_dialog_poor", "hu": "Gyenge", "de": "Schwach", "fr": "Médiocre", "es": "Baja", "en": "Poor"},
+    "rate.2": {"res": "Phonesky:review_dialog_below_average", "hu": "Átlagon aluli", "de": "Unterdurchschnittlich", "fr": "Peu satisfaisant", "es": "Inferior a la media", "en": "Below average"},
+    "rate.3": {"res": "Phonesky:review_dialog_average", "hu": "Átlagos", "de": "Durchschnittlich", "fr": "Moyen", "es": "Media", "en": "Average"},
+    "rate.4": {"res": "Phonesky:review_dialog_above_average", "hu": "Átlag feletti", "de": "Überdurchschnittlich", "fr": "Très satisfaisant", "es": "Superior a la media", "en": "Above average"},
+    "rate.5": {"res": "Phonesky:review_dialog_excellent", "hu": "Kiváló", "de": "Hervorragend", "fr": "Excellent", "es": "Excelente", "en": "Excellent"},
+    "Title hint": {"res": "Phonesky:review_dialog_subject_hint", "hu": "Cím", "de": "Titel", "fr": "Titre", "es": "Título", "en": "Title"},
+    "Comment hint": {"res": "Phonesky:review_dialog_body_hint", "hu": "Megjegyzés", "de": "Kommentar", "fr": "Ajouter un commentaire", "es": "Comentar", "en": "Comment"},
+    "Review added.": {"res": "Phonesky:review_posted_okay", "hu": "Vélemény hozzáadva.", "de": "Erfahrungsbericht hinzugefügt", "fr": "Avis ajouté.", "es": "Comentario añadido"},
+    "Share": {"res": "Phonesky:content_description_share", "hu": "Megosztás", "de": "Teilen", "fr": "Partager", "es": "Compartir"},
+    "Share \"%1$s\" via": {"res": "Phonesky:share_dialog_title", "hu": "\"%1$s\" megosztása a következőn:", "de": "\"%1$s\" teilen über", "fr": "Partager \"%1$s\" via", "es": "Compartir \"%1$s\" a través de"},
+    "Check out \"%1$s\"": {"res": "Phonesky:share_subject", "hu": "Nézze meg a következőt: \"%1$s\"", "de": "Das könnte interessant sein: \"%1$s\"", "fr": "Découvrez \"%1$s\"", "es": "Consultar %1$s"},
+    "Choose Google Account": {"res": "Phonesky:select_account", "hu": "Google Fiók kiválasztása", "de": "Google-Konto auswählen", "fr": "Sélectionnez un compte Google", "es": "Seleccionar cuenta de Google"},
     "Google Play": {"res": "Phonesky:app_name", "hu": "Google Play", "de": "Google Play", "fr": "Google Play", "es": "Google Play"},
     "My apps": {"res": "Phonesky:my_downloads_menu", "hu": "Alkalmazásaim", "de": "Meine Apps", "fr": "Mes applications", "es": "Mis aplicaciones"},
     "Accounts": {"res": "Phonesky:menu_switch_accounts", "hu": "Fiókok", "de": "Konten", "fr": "Comptes", "es": "Cuentas"},
@@ -195,7 +211,8 @@
   function header(ctx, title, back = true) {
     const up = back ? '<button class="icsp-up" data-action="back" aria-label="Back"><i class="icsp-caret"></i><img src="assets/ps347-ic_launcher_play_store.png" alt=""></button>' : '<span class="icsp-up root"><img src="assets/ps347-ic_launcher_play_store.png" alt=""></span>';
     if (ctx.searching) return `<form class="icsp-bar searching" data-form="icsp-search">${up}<input name="query" autocomplete="off" aria-label="${e(text(ctx.lang, 'Search Google Play'))}" placeholder="${e(text(ctx.lang, 'Search Google Play'))}" value="${e(ctx.editValue || '')}"><button class="icsp-search" type="submit" aria-label="${e(text(ctx.lang, 'Search Google Play'))}"></button></form>`;
-    return `<div class="icsp-bar">${up}<b>${e(title)}</b>${ctx.noMenu ? '' : `<button class="icsp-search" data-action="icsp-search" aria-label="${e(text(ctx.lang, 'Search Google Play'))}"></button>`}${ctx.noMenu ? '' : '<button class="icsp-overflow" data-action="icsp-menu" aria-label="More options"></button>'}</div>`;
+    const share = ctx.page === 'detail' && !ctx.noMenu ? `<button class="icsp-share" data-action="icsp-share" aria-label="${e(text(ctx.lang, 'Share'))}"></button>` : '';
+    return `<div class="icsp-bar">${up}<b>${e(title)}</b>${share}${ctx.noMenu ? '' : `<button class="icsp-search" data-action="icsp-search" aria-label="${e(text(ctx.lang, 'Search Google Play'))}"></button>`}${ctx.noMenu ? '' : '<button class="icsp-overflow" data-action="icsp-menu" aria-label="More options"></button>'}</div>`;
   }
   // SearchView suggestions: catalog matches, or the recent queries.
   function suggestions(ctx) {
@@ -265,7 +282,14 @@
       <div class="icsp-info"><div class="icsp-info-row"><span>${stars(item.rating)} <small>${item.votes.toLocaleString(ctx.locale)}</small></span><span>${e(item.updated)}</span></div><div class="icsp-info-row"><span>${e(fmt(T('%s downloads'), item.downloads))}</span><span>${e(fmt(T('Size: %1$s'), item.size || ''))}</span></div>
       <div class="icsp-plus"><button data-action="icsp-plus" data-id="${e(item.id)}" class="${ctx.plussed.includes(item.id) ? 'on' : ''}" aria-label="+1"><i></i><em>${item.plus + (ctx.plussed.includes(item.id) ? 1 : 0)}</em></button><span>${ctx.plussed.includes(item.id) ? e(T("You +1'd this.")) : ''}</span></div>
       ${state === 'installed' && !item.app ? `<label class="icsp-auto"><input type="checkbox" data-icsp-auto="${e(item.id)}"${ctx.autoUpdate.includes(item.id) ? ' checked' : ''}><span>${e(T('Allow automatic updating'))}</span></label>` : ''}
-      ${(state === 'installed' ? [["What's new", item.whatsnew], ['DESCRIPTION', item.description]] : [['DESCRIPTION', item.description], ["What's new", item.whatsnew]]).filter(([, body]) => body).map(([title, body]) => `<div class="icsp-desc"><h4>${e(T(title))}</h4><p>${e(body)}</p></div>`).join('')}${reviews(item, ctx)}</div>`);
+      ${(state === 'installed' ? [["What's new", item.whatsnew], ['DESCRIPTION', item.description]] : [['DESCRIPTION', item.description], ["What's new", item.whatsnew]]).filter(([, body]) => body).map(([title, body]) => `<div class="icsp-desc"><h4>${e(T(title))}</h4><p>${e(body)}</p></div>`).join('')}${rateSection(item, ctx, state)}${reviews(item, ctx)}</div>`);
+  }
+  /* RateReviewSection (rate_review_section.xml) for an item the account owns: "Rate & review", or "Your review" once
+     rated, over a 5-star RatingBar (btn_rating_star_*_market); a star opens review_dialog with that rating. */
+  function rateSection(item, ctx, state) {
+    if (state !== 'installed' && !(ctx.everInstalled || []).includes(item.id)) return '';
+    const T = key => text(ctx.lang, key), mine = (ctx.rated || {})[item.id], r = mine?.rating || 0;
+    return `<div class="icsp-rate"><h4>${e(T(r ? 'Your review' : 'Rate & review'))}</h4><div class="icsp-rate-bar">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= r ? 'on' : ''}" data-action="icsp-rate" data-id="${e(item.id)}|${n}" aria-label="${n}"></button>`).join('')}</div>${mine?.title || mine?.comment ? `<p class="icsp-rate-text"><b>${e(mine.title || '')}</b> ${e(mine.comment || '')}</p>` : ''}</div>`;
   }
   function permissions(ctx) {
     const T = key => text(ctx.lang, key), item = find(ctx.selected);
@@ -305,7 +329,7 @@
     return home(ctx);
   }
   // The overflow menu: My apps, Accounts, Settings, Help.
-  const menu = ctx => [['icsp-my-apps', 'My apps'], ['icsp-unavailable', 'Accounts'], ['icsp-settings', 'Settings'], ['icsp-unavailable', 'Help']].map(([action, title]) => ({action, title: text(ctx.lang, title)}));
+  const menu = ctx => [['icsp-my-apps', 'My apps'], ['icsp-accounts', 'Accounts'], ['icsp-settings', 'Settings'], ['icsp-unavailable', 'Help']].map(([action, title]) => ({action, title: text(ctx.lang, title)}));
   // Holo dialogs: Sort reviews (single choice) and Options (two checkboxes with OK).
   function dialog(kind, ctx) {
     const T = key => text(ctx.lang, key), item = find(ctx.target || ctx.selected);
@@ -323,8 +347,21 @@
       return box(T('Type your PIN'), `<p class="icsp-dlg-text">${e(T(prompt))}</p><input class="icsp-pin" data-icsp-pin type="password" inputmode="numeric" maxlength="16" autocomplete="off" placeholder="${e(T(ctx.pinWrong ? 'Incorrect PIN' : 'Type PIN'))}" aria-label="${e(T('Type your PIN'))}">`,
         cancel + (step === 'edit' ? `<button data-action="icsp-pin-remove">${e(T('Remove PIN'))}</button>` : '') + `<button data-action="icsp-pin-ok">${e(T('OK'))}</button>`);
     }
+    // review_dialog: the RatingBar, the rating's name, Title and Comment (512), Cancel and OK.
+    if (kind === 'rate' && item) {
+      const r = ctx.rateDraft ?? (ctx.rated || {})[item.id]?.rating ?? 0, mine = (ctx.rated || {})[item.id] || {};
+      return box(T('Rate it!'), `<div class="icsp-rate-bar big">${[1, 2, 3, 4, 5].map(n => `<button class="${n <= r ? 'on' : ''}" data-action="icsp-rate-pick" data-id="${n}" aria-label="${n}"></button>`).join('')}</div><p class="icsp-rate-name">${e(T(`rate.${r}`))}</p><input class="icsp-field" data-icsp-review="title" value="${e(mine.title || '')}" placeholder="${e(T('Title hint'))}" aria-label="${e(T('Title hint'))}"><textarea class="icsp-field" data-icsp-review="comment" rows="4" maxlength="512" placeholder="${e(T('Comment hint'))}" aria-label="${e(T('Comment hint'))}">${e(mine.comment || '')}</textarea>`,
+        cancel + `<button data-action="icsp-rate-ok" data-id="${e(item.id)}"${r ? '' : ' disabled'}>${e(T('OK'))}</button>`);
+    }
+    // Share: ACTION_SEND text/plain through the chooser, offering the image's mail apps.
+    if (kind === 'share' && item) return box(fmt(T('Share "%1$s" via'), item.name), `<div class="icsp-dlg-list">${[['gmail', 'Gmail'], ['email', 'Email']].map(([app, name]) => `<button class="icsp-dlg-row" data-action="icsp-share-to" data-id="${app}|${e(item.id)}"><img class="icsp-share-icon" src="assets/${app}.png" alt=""><span>${e(ctx.t ? ctx.t(name) : name)}</span></button>`).join('')}</div>`, cancel);
+    // Accounts: the account chooser with the phone's one Google account.
+    if (kind === 'accounts') return box(T('Choose Google Account'), `<div class="icsp-dlg-list"><button class="icsp-dlg-row" data-action="close-overlay" role="radio" aria-checked="true"><span>${e(ctx.account || '')}</span><img src="assets/btn_radio_on_holo_dark.png" alt=""></button></div>`, cancel);
     if (kind === 'uninstall' && item) return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog icsp-dialog" role="dialog" aria-label="${e(T('Uninstall app'))}"><h3>${e(T('Uninstall app'))}</h3><p class="icsp-dlg-text">${e(T('Do you want to uninstall this app?'))}</p><div class="settings-dialog-actions"><button data-action="close-overlay">${e(T('Cancel'))}</button><button data-action="icsp-uninstall" data-id="${e(item.id)}">${e(T('OK'))}</button></div></div>`;
     return '';
   }
-  window.ICSPlay = {SECTIONS, TABS, EXTRA, VERSION, LEVELS, text, fmt, all, shown, maturity, find, installedState, render, menu, dialog};
+  // The link a Share sends: the item's play.google.com page (the package is the storefront's own).
+  const slug = value => String(value).toLowerCase().replace(/[^a-z0-9]+/g, '');
+  const shareLink = item => `https://play.google.com/store/${['apps', 'games'].includes(item.kind) || !item.kind ? 'apps' : item.kind}/details?id=${item.app ? `com.android.${slug(item.app)}` : `com.${slug(item.developer)}.${slug(item.name)}`}`;
+  window.ICSPlay = {SECTIONS, TABS, EXTRA, VERSION, LEVELS, text, fmt, all, shown, maturity, find, installedState, render, menu, dialog, shareLink};
 })();

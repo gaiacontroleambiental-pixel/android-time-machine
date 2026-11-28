@@ -18,7 +18,7 @@ From another release's image (the own image has no such file; to review): maguro
 
 ## 4.0.4 (maguro)
 
-copy: 502, same pixels: 146, resized: 135, own: 21, converted: 4, similar: 4, not traced: 2, cropped: 2, generated: 1
+copy: 505, same pixels: 146, resized: 135, own: 21, converted: 4, similar: 4, not traced: 2, cropped: 2, generated: 1
 
 From another release's image (the own image has no such file; to review): hammerhead 1, mako 2, passion 23 — the source column of the TSV names each.
 

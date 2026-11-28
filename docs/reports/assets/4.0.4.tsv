@@ -715,6 +715,8 @@ versions/4.0.4/assets/power-wifi-off.png	b280ba85b54c50e6	resized	maguro:/system
 versions/4.0.4/assets/power-wifi-on.png	471b14b360a64964	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_appwidget_settings_wifi_on_holo.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.32	145d4128d427a36d
 versions/4.0.4/assets/progress_bg_holo_dark.png	68b885728be2e1d8	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/progress_bg_holo_dark.9.png	drawable-xhdpi		68b885728be2e1d8
 versions/4.0.4/assets/progress_primary_holo_dark.png	b50563f5716ab560	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/progress_primary_holo_dark.9.png	drawable-xhdpi		b50563f5716ab560
+versions/4.0.4/assets/ps347-btn_rating_star_off_normal_market.png	a203573289da51cf	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/btn_rating_star_off_normal_market.png	drawable-hdpi		a203573289da51cf
+versions/4.0.4/assets/ps347-btn_rating_star_on_normal_market.png	e513c82cc756276e	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/btn_rating_star_on_normal_market.png	drawable-hdpi		e513c82cc756276e
 versions/4.0.4/assets/ps347-ic_ab_back.png	13fff1face45bfd7	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_ab_back.png	drawable-hdpi		13fff1face45bfd7
 versions/4.0.4/assets/ps347-ic_launcher_play_store.png	761c0765b341ddb4	copy	maguro:/system/app/Phonesky.apk!res/mipmap-xhdpi/ic_launcher_play_store.png	mipmap-xhdpi		761c0765b341ddb4
 versions/4.0.4/assets/ps347-ic_market_home_nav_apps.png	818cb3131fae26f5	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_market_home_nav_apps.png	drawable-hdpi		818cb3131fae26f5
@@ -722,6 +724,7 @@ versions/4.0.4/assets/ps347-ic_market_home_nav_books.png	45ec07991f2aa698	copy	m
 versions/4.0.4/assets/ps347-ic_market_home_nav_movies.png	216eb012dbe36545	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_market_home_nav_movies.png	drawable-hdpi		216eb012dbe36545
 versions/4.0.4/assets/ps347-ic_market_home_nav_music.png	884a73843cfd7a7f	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_market_home_nav_music.png	drawable-hdpi		884a73843cfd7a7f
 versions/4.0.4/assets/ps347-ic_menu_market_search.png	2391dc57afbaca69	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi-v11/ic_menu_market_search.png	drawable-hdpi-v11		2391dc57afbaca69
+versions/4.0.4/assets/ps347-ic_menu_market_share.png	019515b665c925c9	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi-v11/ic_menu_market_share.png	drawable-hdpi-v11		019515b665c925c9
 versions/4.0.4/assets/ps347-ic_more_arrow_righthome.png	e7e1824ad1025920	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_more_arrow_righthome.png	drawable-hdpi		e7e1824ad1025920
 versions/4.0.4/assets/ps347-ic_plusone_tall_off.png	c7ee937e195ea1ca	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_plusone_tall_off.png	drawable-hdpi		c7ee937e195ea1ca
 versions/4.0.4/assets/ps347-ic_plusone_tall_on.png	64f95cb3430236df	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_plusone_tall_on.png	drawable-hdpi		64f95cb3430236df

@@ -236,3 +236,17 @@
 .icsp-dlg-row span{flex:1}
 .icsp-dlg-row img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
 .screen .icsp-pin{display:block;width:calc(100% - calc(36 * var(--dp)));margin:0 calc(18 * var(--dp)) calc(16 * var(--dp));padding:calc(6 * var(--dp)) 0;border:0;border-bottom:calc(2 * var(--dp)) solid #33b5e5;background:none;font-size:calc(18 * var(--dp));color:#fff;outline:0}
+/* RateReviewSection and review_dialog (btn_rating_star_*_normal_market), the details' Share (ic_menu_market_share), the
+   share chooser's rows. */
+.icsp-bar .icsp-share{width:calc(48 * var(--dp));height:calc(48 * var(--dp));border:0;background:url('assets/ps347-ic_menu_market_share.png') center/calc(32 * var(--dp)) no-repeat}
+.icsp-rate{padding:calc(12 * var(--dp)) calc(16 * var(--dp));border-top:calc(1.1765 * var(--dp)) solid #3a3a3a}
+.icsp-rate h4{margin:0 0 calc(6 * var(--dp));font-size:calc(14 * var(--dp));font-weight:700;color:#aaa;text-transform:uppercase}
+.icsp-rate-bar{display:flex;gap:calc(4 * var(--dp))}
+.screen .icsp-rate-bar button{width:calc(32 * var(--dp));height:calc(32 * var(--dp));padding:0;border:0;background:url('assets/ps347-btn_rating_star_off_normal_market.png') center/contain no-repeat}
+.screen .icsp-rate-bar button.on{background-image:url('assets/ps347-btn_rating_star_on_normal_market.png')}
+.icsp-rate-bar.big{justify-content:center;padding:calc(16 * var(--dp)) 0 0}
+.screen .icsp-rate-bar.big button{width:calc(40 * var(--dp));height:calc(40 * var(--dp))}
+.icsp-rate-name{margin:calc(4 * var(--dp)) 0 0;text-align:center;color:#ddd;font-size:calc(15 * var(--dp))}
+.icsp-rate-text{margin:calc(6 * var(--dp)) 0 0;color:#ddd;font-size:calc(14 * var(--dp))}
+.screen .icsp-field{display:block;width:calc(100% - calc(32 * var(--dp)));margin:calc(8 * var(--dp)) calc(16 * var(--dp));padding:calc(6 * var(--dp)) calc(4 * var(--dp));border:0;border-bottom:calc(2 * var(--dp)) solid #33b5e5;background:none;color:#fff;font-size:calc(16 * var(--dp));resize:none;outline:0}
+.icsp-share-icon{width:calc(40 * var(--dp));height:calc(40 * var(--dp));margin-right:calc(12 * var(--dp))}
