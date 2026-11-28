@@ -708,6 +708,70 @@ const icsSearchSettings = async h => {
   h.check('Back returns to the search with no recent queries', await h.until(`!!document.querySelector('#viewport .ga-qsb') && !document.querySelector('#viewport [data-action="ga-search-run"]')`));
 };
 
+// 4.0.4 Play Music 4.1 (T37): ContextMenuManager's song, album and playlist menus, Add to playlist with a new
+// playlist, Rename and Delete, More by artist, deleting a song, the player's thumbs and the action bar's Shop.
+const icsPlayMusicMenus = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const items = () => h.ev(`[...document.querySelectorAll('.pm4-ctx-menu button')].map(b=>b.dataset.id).join()`);
+  const tab = id => h.tap(`#viewport .pm4-tabs [data-id="${id}"]`);
+  await h.openApp('play-music');
+  h.check('the library bar has Shop for music', await h.until(`!!document.querySelector('#viewport .pm4-bar [data-action="pm4-shop"]')`));
+  await tab('Songs');
+  const songs = await h.ev(`document.querySelectorAll('#viewport .pm4-song').length`);
+  await h.tap('#viewport .pm4-song-row .pm4-ctx');
+  h.check('a song\'s menu: Play, Add to playlist, More by artist, Shop for artist, Delete', await h.until(`!!document.querySelector('.pm4-ctx-menu h4')`) && await items() === 'play,addto,artist,shop,delete');
+  await h.tap('.pm4-ctx-menu [data-id="addto"]');
+  await h.tap('.pm4-dialog-list [data-id="new"]');
+  h.check('New playlist offers "Playlist 1"', await h.until(`document.querySelector('[data-pm4-name]')?.value === 'Playlist 1'`));
+  await h.tap('[data-action="pm4-name-ok"]');
+  await h.until(`!document.querySelector('.pm4-dialog')`);
+  await tab('Playlists');
+  h.check('the song lands in the new playlist', await h.until(`/Playlist 1\\s*1 /.test(document.querySelector('#viewport .pm4-tile-wrap')?.innerText || '')`));
+  await h.tap('#viewport .pm4-tile-wrap .pm4-ctx');
+  h.check('a playlist\'s menu: Play, Rename, Delete', await h.until(`!!document.querySelector('.pm4-ctx-menu')`) && await items() === 'play,rename,delete');
+  await h.tap('.pm4-ctx-menu [data-id="rename"]');
+  await h.ev(`(document.querySelector('[data-pm4-name]').value = 'Road trip', 1)`);
+  await h.tap('[data-action="pm4-name-ok"]');
+  h.check('Rename renames it', await h.until(`/Road trip/.test(document.querySelector('#viewport .pm4-tile-wrap')?.textContent || '')`));
+  await h.tap('#viewport .pm4-tile-wrap .pm4-tile');
+  await h.until(`!!document.querySelector('#viewport .pm4-group-head')`);
+  await h.tap('#viewport .pm4-song-row .pm4-ctx');
+  h.check('in a playlist a song can be removed from it', await h.until(`!!document.querySelector('.pm4-ctx-menu')`) && (await items()).includes('remove'));
+  await h.tap('.pm4-ctx-menu [data-id="remove"]');
+  h.check('Remove from playlist empties it', await h.until(`!document.querySelector('#viewport .pm4-song')`));
+  await h.key('Escape');
+  await tab('Playlists');
+  await h.tap('#viewport .pm4-tile-wrap .pm4-ctx');
+  await h.tap('.pm4-ctx-menu [data-id="delete"]');
+  h.check('Delete asks about the playlist', await h.until(`/delete playlist "Road trip"/.test(document.querySelector('.pm4-dialog')?.textContent || '')`));
+  await h.tap('[data-action="pm4-delete-ok"]');
+  h.check('the playlist is gone', await h.until(`!document.querySelector('#viewport .pm4-tile-wrap')`));
+  await tab('Albums');
+  await h.tap('#viewport .pm4-tile-wrap .pm4-ctx');
+  h.check('an album\'s menu: Play, Add to playlist, More by artist, Shop for artist', await h.until(`!!document.querySelector('.pm4-ctx-menu')`) && await items() === 'play,addto,artist,shop');
+  await h.tap('.pm4-ctx-menu [data-id="artist"]');
+  h.check('More by artist opens the artist', await h.until(`!!document.querySelector('#viewport .pm4-group-head')`));
+  await h.key('Escape');
+  await tab('Songs');
+  const title = await h.ev(`document.querySelector('#viewport .pm4-song b').textContent`);
+  await h.tap('#viewport .pm4-song-row .pm4-ctx');
+  await h.tap('.pm4-ctx-menu [data-id="delete"]');
+  h.check('Delete asks about the song', await h.until(`(document.querySelector('.pm4-dialog')?.textContent || '').includes(${JSON.stringify(JSON.stringify(title))})`));
+  await h.tap('[data-action="pm4-delete-ok"]');
+  h.check('the deleted song leaves the list', await h.until(`document.querySelectorAll('#viewport .pm4-song').length === ${songs - 1}`) && await h.ev(`document.querySelector('#viewport .pm4-song b').textContent`) !== title);
+  await h.tap('#viewport .pm4-song');
+  await h.until(`!!document.querySelector('#viewport .pm4-player')`);
+  h.check('the thumbs stay hidden until the track info is touched', !await h.ev(`!!document.querySelector('#viewport .pm4-rating')`));
+  await h.tap('#viewport .pm4-np-head');
+  h.check('touching it shows Thumbs up and Thumbs down', await h.until(`document.querySelectorAll('#viewport .pm4-thumb').length === 2`));
+  await h.tap('#viewport .pm4-thumb[data-id="up"]');
+  h.check('Thumbs up is kept', Object.values((await save()).pm4Ratings || {}).includes(5) && await h.until(`document.querySelector('#viewport .pm4-thumb[data-id="up"]')?.getAttribute('aria-pressed') === 'true'`));
+  await h.key('Escape');
+  await h.until(`!!document.querySelector('#viewport .pm4-bar [data-action="pm4-shop"]')`);
+  await h.tap('#viewport .pm4-bar [data-action="pm4-shop"]');
+  h.check('Shop opens the Play Store', await h.until(`!!document.querySelector('#viewport .icsp') && !document.querySelector('#viewport .pm4-app')`, 6000));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -3990,6 +4054,7 @@ const CASES = [
   {id: 'T34', version: '4.0.4', name: 'Gallery › cluster spinner, Group by, Set picture as (Wallpaper, Contact photo)', run: icsGallery},
   {id: 'T35', version: '4.0.4', name: 'Settings › Install from storage, Location & Google search, Use system language, Wi-Fi direct', run: icsSettingsCatchUp},
   {id: 'T36', version: '4.0.4', name: 'Google Search › menu, Searchable items, Google Search settings, Clear history', run: icsSearchSettings},
+  {id: 'T37', version: '4.0.4', name: 'Play Music › context menus, playlists, Delete, thumbs, Shop', run: icsPlayMusicMenus},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

@@ -7,7 +7,7 @@
     const {ui, data, save, render, renderOverlay, renderStatus, toast, openApp, home, viewport, overlayRoot, screen, i18n, safe, clone, deviceDate, apps, iconAssets, tracks} = c;
     // Play Music 4.1 plays the demo library through the shared engine (ui.music), like AOSP Music.
     function playMusicContext() {
-      return {tracks, music: ui.music, ui, data, lang: i18n.language, time: ICSMusic.time, save, render, renderOverlay, toast, account: window.ICSGmail?.account,
+      return {tracks, music: ui.music, ui, data, lang: i18n.language, time: ICSMusic.time, save, render, renderOverlay, toast, openApp, account: window.ICSGmail?.account,
         focus: selector => requestAnimationFrame(() => viewport.querySelector(selector)?.focus()),
         play(ids, track) { ui.music.queue = [...ids]; ui.music.track = track; ui.music.position = 0; ui.music.playing = true; ui.musicActive = true; ui.musicTrack = track; ui.musicPlaying = true; c.saveMusic(); }};
     }

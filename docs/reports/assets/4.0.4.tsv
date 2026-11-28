@@ -693,8 +693,15 @@ versions/4.0.4/assets/play-books.png	7c7f432b8cb28a87	copy	maguro:/system/app/Bo
 versions/4.0.4/assets/play-movies.png	9721dd71f870002b	copy	maguro:/system/app/Videos.apk!res/mipmap-hdpi/ic_launcher_videos.png	mipmap-hdpi		9721dd71f870002b
 versions/4.0.4/assets/play-music.png	3d96682036494780	copy	maguro:/system/app/Music2.apk!res/mipmap-xhdpi/ic_launcher_play_music.png	mipmap-xhdpi		3d96682036494780
 versions/4.0.4/assets/play-store.svg	60fd6aec6825a802	own	Wikimedia Commons "Google Play Store (2012-2014).svg", CC BY-SA 3.0, view box cropped (THIRD_PARTY_NOTICES.md)			
+versions/4.0.4/assets/pm4-btn_context_menu_normal_holo_dark.png	cc3a75a4a7a98c36	copy	maguro:/system/app/Music2.apk!res/drawable-xhdpi/btn_context_menu_normal_holo_dark.png	drawable-xhdpi		cc3a75a4a7a98c36
+versions/4.0.4/assets/pm4-btn_context_menu_pressed_holo_dark.png	91dac9f68c7b4804	copy	maguro:/system/app/Music2.apk!res/drawable-xhdpi/btn_context_menu_pressed_holo_dark.png	drawable-xhdpi		91dac9f68c7b4804
+versions/4.0.4/assets/pm4-btn_rating_minus_off_normal.png	6c2ba4f5dfb09713	copy	maguro:/system/app/Music2.apk!res/drawable-hdpi/btn_rating_minus_off_normal.png	drawable-hdpi		6c2ba4f5dfb09713
+versions/4.0.4/assets/pm4-btn_rating_minus_on_normal.png	566c55575d9d916d	copy	maguro:/system/app/Music2.apk!res/drawable-hdpi/btn_rating_minus_on_normal.png	drawable-hdpi		566c55575d9d916d
+versions/4.0.4/assets/pm4-btn_rating_plus_off_normal.png	1700699d04494e7f	copy	maguro:/system/app/Music2.apk!res/drawable-hdpi/btn_rating_plus_off_normal.png	drawable-hdpi		1700699d04494e7f
+versions/4.0.4/assets/pm4-btn_rating_plus_on_normal.png	9c3e637f1eb5234b	copy	maguro:/system/app/Music2.apk!res/drawable-hdpi/btn_rating_plus_on_normal.png	drawable-hdpi		9c3e637f1eb5234b
 versions/4.0.4/assets/pm4-ic_menu_moreoverflow_normal_holo_dark.png	07bb0bd851279451	copy	maguro:/system/app/Music2.apk!res/drawable-xhdpi/ic_menu_moreoverflow_normal_holo_dark.png	drawable-xhdpi		07bb0bd851279451
 versions/4.0.4/assets/pm4-ic_menu_search_holo_dark.png	b7dd866df8b22453	copy	maguro:/system/app/Music2.apk!res/drawable-xhdpi/ic_menu_search_holo_dark.png	drawable-xhdpi		b7dd866df8b22453
+versions/4.0.4/assets/pm4-ic_menu_shop_holo_dark.png	008a34f530e72ebb	copy	maguro:/system/app/Music2.apk!res/drawable-xhdpi/ic_menu_shop_holo_dark.png	drawable-xhdpi		008a34f530e72ebb
 versions/4.0.4/assets/power-bluetooth-off.png	4a18f92c9b8b7e8f	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_appwidget_settings_bluetooth_off_holo.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.18	427a71dc2adddd2f
 versions/4.0.4/assets/power-bluetooth-on.png	b346f4c0763e97ca	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_appwidget_settings_bluetooth_on_holo.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.30	726f56cf21d908e1
 versions/4.0.4/assets/power-brightness-full.png	5925756241bfbe93	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_appwidget_settings_brightness_full_holo.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.38	8e7ee3f51050fdd0
