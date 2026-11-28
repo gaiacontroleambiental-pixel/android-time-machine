@@ -204,6 +204,7 @@ versions/4.0.4/assets/g4-ic_menu_mark_read_holo_light.png	8c46faaad74b960b	same 
 versions/4.0.4/assets/g4-ic_menu_mark_unread_holo_light.png	f2a8524fd2cd9182	same pixels	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/ic_menu_mark_unread_holo_light.png	drawable-xhdpi		529111c3cc359f73
 versions/4.0.4/assets/g4-ic_menu_moreoverflow_normal_holo_light.png	1bef2d14cada3e90	same pixels	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_menu_moreoverflow_normal_holo_light.png	drawable-xhdpi		4d600c2c5ee39df9
 versions/4.0.4/assets/g4-ic_menu_refresh_holo_light.png	8d3a491532adb21f	same pixels	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/ic_menu_refresh_holo_light.png	drawable-xhdpi		6d7462b6a0c01443
+versions/4.0.4/assets/g4-ic_menu_revert_holo_dark.png	5adfba8b0f0861b1	copy	maguro:/system/app/Gmail.apk!res/drawable-xhdpi/ic_menu_revert_holo_dark.png	drawable-xhdpi		5adfba8b0f0861b1
 versions/4.0.4/assets/g4-ic_menu_search_holo_light.png	34fe991f08243982	same pixels	maguro:/system/app/Gmail.apk!res/drawable-xhdpi/ic_menu_search_holo_light.png	drawable-xhdpi		4d548fc7350917df
 versions/4.0.4/assets/g4-ic_menu_send_holo_light.png	89a13d71a8c0add8	same pixels	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/ic_menu_send_holo_light.png	drawable-xhdpi		94dff62000b430e1
 versions/4.0.4/assets/g4-ic_menu_star_holo_light.png	2aaa98d7d406ecf6	same pixels	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/ic_menu_star_holo_light.png	drawable-xhdpi		8c3bf8a8b1d8d328
@@ -211,6 +212,7 @@ versions/4.0.4/assets/g4-ic_menu_trash_holo_light.png	cb34c3f464e31ae9	same pixe
 versions/4.0.4/assets/g4-ic_reply_all_holo_dark.png	8b25eabfb4b7e5f7	same pixels	maguro:/system/app/Gmail.apk!res/drawable-xhdpi/ic_reply_all_holo_dark.png	drawable-xhdpi		3bf99779a75eebb9
 versions/4.0.4/assets/g4-ic_reply_holo_dark.png	71602992e9970b33	same pixels	maguro:/system/app/Gmail.apk!res/drawable-xhdpi/ic_reply_holo_dark.png	drawable-xhdpi		dc5e13f3ca1b1ffd
 versions/4.0.4/assets/g4-ic_spam_normal_holo_light.png	89de090532f8ff8f	same pixels	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/ic_spam_normal_holo_light.png	drawable-xhdpi		9bbd6df9b7ec5157
+versions/4.0.4/assets/g4-panel_undo_holo.png	8247c818e47d755e	copy	maguro:/system/app/Gmail.apk!res/drawable-xhdpi/panel_undo_holo.9.png	drawable-xhdpi		8247c818e47d755e
 versions/4.0.4/assets/g4-spinner_ab_default_holo_light.png	366f1c086affb5e8	same pixels	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/spinner_ab_default_holo_light.9.png	drawable-xhdpi		4d0afe62a0c137a4
 versions/4.0.4/assets/ga-bk-23-Merriweather.ttf	74cb5e7deaded85d	copy	maguro:/system/app/BooksTablet.apk!assets/fonts/Merriweather.ttf			74cb5e7deaded85d
 versions/4.0.4/assets/ga-bk-23-OFLGoudyStMTT.ttf	1d8d7c56c65c7106	copy	maguro:/system/app/BooksTablet.apk!assets/fonts/OFLGoudyStMTT.ttf			1d8d7c56c65c7106

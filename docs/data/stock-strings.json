@@ -6149,7 +6149,13 @@
    "Remove \"%s\" from My Library?": "BooksTablet:remove_book_dialog_message",
    "Remove \"%s\" from this device only?": "BooksTablet:remove_from_device_only_confirmation",
    "Remove": "BooksTablet:remove_label",
-   "Cancel": "framework:cancel"
+   "Cancel": "framework:cancel",
+   "Search in book": "BooksTablet:search_inside_volume_hint",
+   "No results found.": "BooksTablet:search_inside_volume_no_results",
+   "Done with this search": "BooksTablet:menu_reader_search_exit",
+   "Return to page %1$s": "BooksTablet:exit_search_return_to_page",
+   "Stay on this page": "BooksTablet:exit_search_stay_on_current_page",
+   "Reader search": "BooksTablet:menu_search"
   },
   "camera": {
    "pref_camera_flashmode_title": "CameraGoogle:pref_camera_flashmode_title",
@@ -6437,6 +6443,15 @@
    "timeout.1": "Settings:@array/bluetooth_visibility_timeout_entries:1",
    "timeout.2": "Settings:@array/bluetooth_visibility_timeout_entries:2",
    "timeout.3": "Settings:@array/bluetooth_visibility_timeout_entries:3"
+  },
+  "gmailundo": {
+   "Undo": "Gmail:undo",
+   "archived one": "Gmail:@plurals/conversation_archived:one",
+   "archived other": "Gmail:@plurals/conversation_archived:other",
+   "deleted one": "Gmail:@plurals/conversation_deleted:one",
+   "deleted other": "Gmail:@plurals/conversation_deleted:other",
+   "muted one": "Gmail:@plurals/conversation_muted:one",
+   "muted other": "Gmail:@plurals/conversation_muted:other"
   }
  }
 }

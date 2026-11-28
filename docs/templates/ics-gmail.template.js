@@ -68,6 +68,15 @@
       return `<div class="g4-row${item.read ? ' read' : ''}${on ? ' checked' : ''}"><button type="button" class="g4-row-main" data-action="g4-open" data-id="${e(item.id)}"><span class="g4-line1"><span class="g4-caret">${caret(item)}</span><b>${who}</b>${item.attachment ? `<img class="g4-clip" src="assets/g4-ic_attachment_holo_light.png" alt="">` : ''}<time>${e(when(item, locale, now))}</time></span><span class="g4-line2"><strong>${e(item.subject || '—')}</strong>${item.body ? `${e(T(lang, '%s — %s').slice(2, -2))}${e(item.body.replace(/\s+/g, ' '))}` : ''}</span></button><button type="button" class="g4-check" data-action="g4-select" data-id="${e(item.id)}" role="checkbox" aria-checked="${on}" aria-label="${e(item.from)}">${ICON(on ? 'btn_check_on_normal_holo_light' : 'btn_check_off_normal_holo_light')}</button><button type="button" class="g4-star" data-action="g4-star" data-id="${e(item.id)}" aria-label="${e(T(lang, item.starred ? 'Remove star' : 'Add star'))}">${ICON(item.starred ? 'btn_star_on_normal_gmail_holo_light' : 'btn_star_off_normal_gmail_holo_light')}</button></div>`;
     }).join('');
   }
+  /* undo_bar.xml (panel_undo_holo, 48 dp): the conversation_archived / _deleted / _muted plural with its count in bold,
+     the #aaaaaa separator, ic_menu_revert_holo_dark and UNDO. */
+  const U = (lang, key) => { const row = globalThis.StockStrings?.gmailundo?.[key]; return row ? AndroidStrings.pick(row, lang, row.en || key) : key; };
+  function undoBar(ctx) {
+    const u = ctx.ui.g4Undo; if (!u) return '';
+    const n = u.items.length, text = AndroidStrings.format(U(ctx.lang, `${u.kind} ${AndroidStrings.quantity(n, ctx.lang) === 'one' ? 'one' : 'other'}`), n).replace(/<(?!\/?b>)[^>]*>/g, '');
+    const html = text.split(/(<b>|<\/b>)/).reduce((out, part, i, all) => part === '<b>' || part === '</b>' ? out : out + (all[i - 1] === '<b>' ? `<b>${e(part)}</b>` : e(part)), '');
+    return `<div class="g4-undo" role="status"><span class="g4-undo-text">${html}</span><button class="g4-undo-btn" data-action="g4-undo"><img src="assets/g4-ic_menu_revert_holo_dark.png" alt=""><span>${e(U(ctx.lang, 'Undo'))}</span></button></div>`;
+  }
   function listView(ctx) {
     const {data, ui, lang} = ctx, mail = data.gmail40, label = ui.g4Label || 'Inbox', selected = ui.g4Selected || [];
     const searching = ui.g4Query !== undefined;
@@ -83,7 +92,7 @@
     const actions = selected.length
       ? btn('g4-archive', T(lang, 'Archive'), 'ic_menu_archive_holo_light') + btn('g4-delete', T(lang, 'Delete'), 'ic_menu_trash_holo_light') + btn('g4-labels', T(lang, 'Change labels'), 'ic_menu_labels_holo_light') + (anyUnread ? btn('g4-read', T(lang, 'Mark read'), 'ic_menu_mark_read_holo_light') : btn('g4-unread', T(lang, 'Mark unread'), 'ic_menu_mark_unread_holo_light')) + btn('g4-star-selected', T(lang, allStarred ? 'Remove star' : 'Star'), 'ic_menu_star_holo_light') + more(ctx, 'selection')
       : btn('g4-compose', T(lang, 'Compose'), 'ic_menu_compose_normal_holo_light') + btn('g4-search', T(lang, 'Search'), 'ic_menu_search_holo_light') + btn('g4-labels', T(lang, 'Show all labels'), 'ic_menu_labels_holo_light') + btn('g4-refresh', T(lang, 'Refresh'), 'ic_menu_refresh_holo_light') + more(ctx, 'list');
-    return `<div class="app-view g4-app">${head}<div class="g4-scroll email-scroll">${rows(ctx, items)}</div>${bottom(actions)}</div>`;
+    return `<div class="app-view g4-app">${head}<div class="g4-scroll email-scroll">${rows(ctx, items)}</div>${undoBar(ctx)}${bottom(actions)}</div>`;
   }
   // The hybrid conversation view: conversation_view_header.xml (14 sp bold subject, the label spans on its baseline with
   // the important caret), MessageHeaderView (an expanded message on header_convo_view_sender_bg_holo #0099cc: the 48 sp
@@ -163,6 +172,8 @@
     const {data, ui} = ctx, mail = data.gmail40;
     const targets = () => ui.sub === 'conversation' ? [ui.g4Id] : ui.g4Selected || [];
     const done = () => { ui.g4Selected = []; if (ui.sub === 'conversation') ui.sub = ''; ui.overlay = ''; ctx.save(); ctx.renderOverlay(); ctx.render(); };
+    // Archive, Delete and Mute leave the undo bar for a while; UNDO puts the conversations back as they were.
+    const remember = kind => { const items = mail.filter(m => targets().includes(m.id)).map(m => ({id: m.id, label: m.label, muted: !!m.muted})); const u = ui.g4Undo = {kind, items}; globalThis.clearTimeout?.(ui.g4UndoTimer); ui.g4UndoTimer = globalThis.setTimeout?.(() => { if (ui.g4Undo === u) { ui.g4Undo = null; if (ui.view === 'gmail') ctx.render(); } }, 6000); };
     switch (action) {
       case 'g4-open': { const item = mail.find(m => m.id === id); if (!item) break; ui.g4Id = id; if (item.label === 'Drafts') { ui.sub = 'compose'; } else { item.read = true; ui.sub = 'conversation'; } ctx.save(); ctx.render(); break; }
       case 'g4-select': ui.g4Selected = (ui.g4Selected || []).includes(id) ? ui.g4Selected.filter(x => x !== id) : [...(ui.g4Selected || []), id]; ctx.render(); break;
@@ -172,11 +183,12 @@
       case 'g4-read': mail.filter(m => targets().includes(m.id)).forEach(m => { m.read = true; }); done(); break;
       case 'g4-important': case 'g4-not-important': mail.filter(m => targets().includes(m.id)).forEach(m => { m.important = action === 'g4-important'; }); done(); break;
       // Mute takes the conversation out of the inbox; Report spam moves it to Spam.
-      case 'g4-mute': mail.filter(m => targets().includes(m.id)).forEach(m => { m.muted = true; if (m.label === 'Inbox') m.label = 'All mail'; }); done(); break;
+      case 'g4-mute': remember('muted'); mail.filter(m => targets().includes(m.id)).forEach(m => { m.muted = true; if (m.label === 'Inbox') m.label = 'All mail'; }); done(); break;
       case 'g4-spam': mail.filter(m => targets().includes(m.id)).forEach(m => { m.label = 'Spam'; }); done(); break;
       case 'g4-more': ui.g4Menu = id || 'list'; ui.overlay = 'g4-more'; ctx.renderOverlay(); break;
-      case 'g4-archive': mail.filter(m => targets().includes(m.id) && m.label === 'Inbox').forEach(m => { m.label = 'All mail'; }); done(); break;
-      case 'g4-delete': mail.filter(m => targets().includes(m.id)).forEach(m => { m.label = 'Trash'; }); done(); break;
+      case 'g4-undo': { const u = ui.g4Undo; ui.g4Undo = null; globalThis.clearTimeout?.(ui.g4UndoTimer); if (u) u.items.forEach(x => { const m = mail.find(y => y.id === x.id); if (m) { m.label = x.label; m.muted = x.muted; } }); ctx.save(); ctx.render(); break; }
+      case 'g4-archive': remember('archived'); mail.filter(m => targets().includes(m.id) && m.label === 'Inbox').forEach(m => { m.label = 'All mail'; }); done(); break;
+      case 'g4-delete': remember('deleted'); mail.filter(m => targets().includes(m.id)).forEach(m => { m.label = 'Trash'; }); done(); break;
       case 'g4-unread': mail.filter(m => targets().includes(m.id)).forEach(m => { m.read = false; }); done(); break;
       case 'g4-labels': if (targets().length) { ui.overlay = 'g4-move'; ctx.renderOverlay(); } else { ui.overlay = ''; ctx.renderOverlay(); ui.sub = 'labels'; ctx.render(); } break;
       case 'g4-move-to': mail.filter(m => targets().includes(m.id)).forEach(m => { if (id === 'Starred') m.starred = true; else if (id === 'Important') m.important = true; else m.label = id; }); done(); break;

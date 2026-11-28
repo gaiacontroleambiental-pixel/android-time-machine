@@ -995,6 +995,40 @@ const icsCredsDockBt = async h => {
   h.check('Show received files opens Inbound transfers, empty', await h.until(`/Inbound transfers/.test(document.querySelector('#viewport .actionbar')?.textContent || '') && /Transfer history is empty/.test(document.querySelector('#viewport')?.textContent || '')`));
 };
 
+// 4.0.4 ICS-only extras (T44): Gmail's undo bar after Archive (UNDO puts the conversation back) and Play Books' search
+// inside a book (results, the scrub bar's next, Done with this search back to the page it started on).
+const icsUndoBookSearch = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const act = (a, id = '') => h.ev(`(()=>{const el=document.createElement('button');el.dataset.action=${JSON.stringify(a)};el.dataset.id=${JSON.stringify(id)};document.querySelector('#viewport').firstElementChild.append(el);el.click();el.remove();return 1})()`);
+  await h.openApp('gmail');
+  await h.until(`!!document.querySelector('#viewport [data-action="g4-open"]')`);
+  const rows = await h.ev(`document.querySelectorAll('#viewport [data-action="g4-open"]').length`), first = await h.ev(`document.querySelector('#viewport [data-action="g4-open"]').dataset.id`);
+  await act('g4-select', first);
+  await h.tap('#viewport [data-action="g4-archive"]');
+  h.check('Archive leaves "1 archived." with UNDO', await h.until(`/1 archived/.test(document.querySelector('#viewport .g4-undo')?.textContent || '') && !!document.querySelector('#viewport .g4-undo b')`) && await h.ev(`document.querySelectorAll('#viewport [data-action="g4-open"]').length`) === rows - 1);
+  await h.tap('#viewport .g4-undo-btn');
+  h.check('UNDO puts the conversation back', await h.until(`document.querySelectorAll('#viewport [data-action="g4-open"]').length === ${rows} && !document.querySelector('#viewport .g4-undo')`));
+  await h.openApp('play-books');
+  await h.until(`!!document.querySelector('#viewport .ga-bk-slot')`);
+  await h.tap('#viewport .ga-bk-slot[style*="--d:0"]');
+  await h.until(`!!document.querySelector('#viewport .ga-bk-reader')`);
+  const start = await h.ev(`document.querySelector('#viewport .ga-page small').textContent`);
+  await h.tap('#viewport [data-action="ga-bk-find"]');
+  h.check('Search opens the SearchView with Search in book', await h.until(`document.querySelector('#viewport .ga-bk-sv input')?.placeholder === 'Search in book'`));
+  await h.type('#viewport .ga-bk-sv input', 'the');
+  await h.ev(`(document.querySelector('#viewport .ga-bk-sv').requestSubmit(), 1)`);
+  h.check('the results list the pages with their passages', await h.until(`document.querySelectorAll('#viewport .ga-bk-hit').length > 1`));
+  await h.tap('#viewport .ga-bk-hit');
+  h.check('a result opens its page with the scrub bar', await h.until(`!!document.querySelector('#viewport .ga-bk-scrub') && (document.querySelector('#viewport .ga-bk-scrub small')?.textContent || '').startsWith('1 / ')`));
+  await h.tap('#viewport .ga-bk-scrub [data-id="1"]');
+  h.check('next walks to the second result', await h.until(`(document.querySelector('#viewport .ga-bk-scrub small')?.textContent || '').startsWith('2 / ')`));
+  await h.tap('#viewport .ga-books-bar [data-action="ga-menu"]');
+  await h.tap('[data-action="ga-bk-find-exit"]');
+  h.check('Done with this search offers to return to the page', await h.until(`/Return to page/.test(document.querySelector('#viewport .ga-bk-exit')?.textContent || '')`));
+  await h.tap('#viewport [data-action="ga-bk-find-done"][data-id="return"]');
+  h.check('Return goes back to where the search started', await h.until(`!document.querySelector('#viewport .ga-bk-scrub')`) && await h.ev(`document.querySelector('#viewport .ga-page small').textContent`) === start);
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -4284,6 +4318,7 @@ const CASES = [
   {id: 'T41', version: '4.0.4', name: 'Play Movies › rentals, Watch, begin / resume, pin, Google Search', run: icsMoviesRentals},
   {id: 'T42', version: '4.0.4', name: 'Clock alarm long-press menu, Set date picker, ZonePicker', run: icsClockDateZone},
   {id: 'T43', version: '4.0.4', name: 'Trusted credentials, Clear credentials, Dock, Bluetooth menu', run: icsCredsDockBt},
+  {id: 'T44', version: '4.0.4', name: 'Gmail undo bar, Play Books search inside', run: icsUndoBookSearch},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

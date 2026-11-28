@@ -522,3 +522,14 @@
 .ga-mv-track{flex:1;height:calc(4 * var(--dp));background:#ffffff40}
 .ga-mv-track b{display:block;height:100%;background:#33b5e5}
 .ga-mv-top{margin:calc(8 * var(--dp)) calc(8 * var(--dp)) 0;padding-bottom:calc(4 * var(--dp));border-bottom:calc(1 * var(--dp)) solid #ffffff26;font-weight:400;font-size:calc(16 * var(--dp));color:#ccc;text-transform:uppercase}
+/* Play Books' search inside: the results under the bar (the page in bold, the passage), search_scrub_bar.xml (60 dp,
+   previous / the query and the place / next) and the exit question. */
+.ga-bk-hits{position:absolute;left:0;right:0;top:calc(48 * var(--dp));bottom:0;z-index:8;overflow-y:auto;background:#fff}
+.screen .ga-bk-hit{display:flex;gap:calc(12 * var(--dp));width:100%;padding:calc(10 * var(--dp)) calc(16 * var(--dp));border:0;border-bottom:calc(1 * var(--dp)) solid #0000001a;background:none;color:#222;text-align:left;font-size:calc(15 * var(--dp))}
+.ga-bk-hit b{flex:none;min-width:calc(28 * var(--dp));color:#33b5e5}
+.ga-bk-nohits{margin:0;padding:calc(16 * var(--dp));color:#555}
+.ga-bk-scrub{position:absolute;left:0;right:0;bottom:0;z-index:7;display:flex;align-items:center;height:calc(60 * var(--dp));background:#000c;color:#fff}
+.screen .ga-bk-scrub button{width:calc(56 * var(--dp));height:100%;border:0;background:none;color:#fff;font-size:calc(28 * var(--dp))}
+.screen .ga-bk-scrub button:disabled{color:#ffffff40}
+.ga-bk-scrub span{flex:1;display:flex;flex-direction:column;align-items:center;font-size:calc(14 * var(--dp))}
+.ga-bk-scrub small{color:#ccc}

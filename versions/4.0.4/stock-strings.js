@@ -457,7 +457,13 @@ window.StockStrings = {
   "Remove \"%s\" from My Library?": {"res": "BooksTablet:remove_book_dialog_message", "hu": "Szeretné eltávolítani a(z) \"%s\" című könyvet a Saját könyvtárából? Ha újra szeretné olvasni, ismét hozzáadhatja saját polcához a Google Play internetes olvasó segítségével. A Google Play megjegyzi a vásárlásait.", "de": "\"%s\" aus \"Meine Bibliothek\" entfernen? Falls Sie das Buch erneut lesen möchten, fügen Sie es über den Google Play Web Reader wieder zu Ihrem Bücherregal hinzu. Ihre Käufe werden in Google Play gespeichert.", "fr": "Supprimer \"%s\" de \"Ma bibliothèque\" ? Pour le lire de nouveau, rajoutez-le à votre étagère à l'aide du lecteur Web Google Play. Google Play mémorise vos achats.", "es": "¿Quieres eliminar \"%s\" de Mi biblioteca? Para volver a leerlo, vuelve a añadirlo a la estantería con el lector web de Google Play. Este servicio recuerda tus compras.", "en": "Remove \"%s\" from My Library? To read it again, add it back to your shelf using Google Play web reader. Google Play remembers your purchases."},
   "Remove \"%s\" from this device only?": {"res": "BooksTablet:remove_from_device_only_confirmation", "hu": "Csak erről az eszközről szeretné eltávolítani a(z) \"%s\" c. könyvet? Érintse meg a borítót az újbóli letöltéshez.", "de": "Möchten Sie \"%s\" nur von diesem Gerät entfernen? Berühren Sie das Cover, um es erneut herunterzuladen.", "fr": "Voulez-vous supprimer \"%s\" de cet appareil uniquement ? Appuyez sur la couverture pour le télécharger de nouveau.", "es": "¿Quieres eliminar \"%s\" solo de este dispositivo? Toca la cubierta para volver a descargarlo.", "en": "Would you like to remove \"%s\" from this device only? Touch the cover to download it again."},
   "Remove": {"res": "BooksTablet:remove_label", "hu": "Eltávolítás", "de": "Entfernen", "fr": "Supprimer", "es": "Eliminar"},
-  "Cancel": {"res": "framework:cancel", "hu": "Mégse", "de": "Abbruch", "fr": "Annuler", "es": "Cancelar"}
+  "Cancel": {"res": "framework:cancel", "hu": "Mégse", "de": "Abbruch", "fr": "Annuler", "es": "Cancelar"},
+  "Search in book": {"res": "BooksTablet:search_inside_volume_hint", "hu": "Keresés a könyvben", "de": "In Buch suchen", "fr": "Rechercher dans livre", "es": "Buscar en el libro"},
+  "No results found.": {"res": "BooksTablet:search_inside_volume_no_results", "hu": "Nincs találat.", "de": "Keine Ergebnisse gefunden", "fr": "Aucun résultat trouvé.", "es": "No se han encontrado resultados."},
+  "Done with this search": {"res": "BooksTablet:menu_reader_search_exit", "hu": "Végeztem ezzel a kereséssel", "de": "Fertig mit dieser Suche", "fr": "Recherche terminée", "es": "He terminado la búsqueda"},
+  "Return to page %1$s": {"res": "BooksTablet:exit_search_return_to_page", "hu": "Visszatérés a(z) %1$s oldalra", "de": "Zurück zu Seite %1$s", "fr": "Revenir à la page %1$s", "es": "Volver a la página %1$s"},
+  "Stay on this page": {"res": "BooksTablet:exit_search_stay_on_current_page", "hu": "Ezen az oldalon maradok", "de": "Auf dieser Seite bleiben", "fr": "Rester sur cette page", "es": "Permanecer en esta página"},
+  "Reader search": {"res": "BooksTablet:menu_search", "hu": "Keresés", "de": "Suche", "fr": "Rechercher", "es": "Buscar", "en": "Search"}
  },
  "camera": {
   "pref_camera_flashmode_title": {"res": "CameraGoogle:pref_camera_flashmode_title", "hu": "Vakumód", "de": "Blitzmodus", "fr": "Mode Flash", "es": "Flash", "en": "Flash mode"},
@@ -745,5 +751,14 @@ window.StockStrings = {
   "timeout.1": {"res": "Settings:@array/bluetooth_visibility_timeout_entries:1", "hu": "5 perc", "de": "5 Minuten", "fr": "Cinq minutes", "es": "5 minutos", "en": "5 minutes"},
   "timeout.2": {"res": "Settings:@array/bluetooth_visibility_timeout_entries:2", "hu": "1 óra", "de": "1 Stunde", "fr": "Une heure", "es": "1 hora", "en": "1 hour"},
   "timeout.3": {"res": "Settings:@array/bluetooth_visibility_timeout_entries:3", "hu": "Soha ne legyen időtúllépés", "de": "Kein Timeout", "fr": "Aucun délai", "es": "Siempre visible", "en": "Never time out"}
+ },
+ "gmailundo": {
+  "Undo": {"res": "Gmail:undo", "hu": "Visszavonás", "de": "Rückgängig", "fr": "Annuler", "es": "Deshacer"},
+  "archived one": {"res": "Gmail:@plurals/conversation_archived:one", "hu": "<b>%1$d</b> archiválva.", "de": "<b>%1$d</b> archiviert", "fr": "<b>%1$d</b> conversation archivée.", "es": "Se ha archivado <b>%1$d</b> conversación.", "en": "<b>%1$d</b> archived."},
+  "archived other": {"res": "Gmail:@plurals/conversation_archived:other", "hu": "<b>%1$d</b> archiválva.", "de": "<b>%1$d</b> archiviert", "fr": "<b>%1$d</b> conversations archivées.", "es": "Se han archivado <b>%1$d</b> conversaciones.", "en": "<b>%1$d</b> archived."},
+  "deleted one": {"res": "Gmail:@plurals/conversation_deleted:one", "hu": "<b>%1$d</b> törölve.", "de": "<b>%1$d</b> gelöscht", "fr": "<b>%1$d</b> conversation supprimée.", "es": "Se ha eliminado <b>%1$d</b> conversación.", "en": "<b>%1$d</b> deleted."},
+  "deleted other": {"res": "Gmail:@plurals/conversation_deleted:other", "hu": "<b>%1$d</b> törölve.", "de": "<b>%1$d</b> gelöscht", "fr": "<b>%1$d</b> conversations supprimées.", "es": "Se han eliminado <b>%1$d</b> conversaciones.", "en": "<b>%1$d</b> deleted."},
+  "muted one": {"res": "Gmail:@plurals/conversation_muted:one", "hu": "<b>%1$d</b> lezárva.", "de": "<b>%1$d</b> wird ignoriert", "fr": "<b>%1$d</b> conversation ignorée.", "es": "Se ha silenciado <b>%1$d</b> conversación.", "en": "<b>%1$d</b> muted."},
+  "muted other": {"res": "Gmail:@plurals/conversation_muted:other", "hu": "<b>%1$d</b> lezárva.", "de": "<b>%1$d</b> wird ignoriert", "fr": "<b>%1$d</b> conversations ignorées.", "es": "Se han silenciado <b>%1$d</b> conversaciones.", "en": "<b>%1$d</b> muted."}
  }
 };

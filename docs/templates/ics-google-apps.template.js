@@ -563,7 +563,8 @@
     }
     // Play Books: the share chooser or the About popup, the SearchView, then the offline panel.
     if (ctx.view === 'play-books') {
-      if (ui.gaBkPopup) ui.gaBkPopup = null; else if (ui.gaBkDialog) ui.gaBkDialog = ''; else if (ui.gaBkAbout) ui.gaBkAbout = false; else if (ui.gaBkSearch) { ui.gaBkSearch = false; ui.gaBkQ = ''; } else if (ui.gaBkOffline && ui.gaSub !== 'read') ui.gaBkOffline = false; else return false;
+      const f = ui.gaBkFind;
+      if (f?.ask) f.ask = false; else if (f && (f.editing || f.list)) { if (f.hits && !f.editing) f.list = false; else if (f.hits) f.editing = false; else ui.gaBkFind = null; } else if (ui.gaBkPopup) ui.gaBkPopup = null; else if (ui.gaBkDialog) ui.gaBkDialog = ''; else if (ui.gaBkAbout) ui.gaBkAbout = false; else if (ui.gaBkSearch) { ui.gaBkSearch = false; ui.gaBkQ = ''; } else if (ui.gaBkOffline && ui.gaSub !== 'read') ui.gaBkOffline = false; else return false;
       ctx.render(); return true;
     }
     if (ctx.view !== 'youtube') return false;
@@ -761,7 +762,8 @@
     // is disabled without a speech engine (getSpeechIsAvailable).
     if (ctx.view === 'play-books' && ui.gaSub === 'read') {
       const b = readingBook(ui), bk = (action, key, extra = {}) => ({action, title: BS(lang, key), id: '', ...extra});
-      return [bk('ga-bk-options', 'Display options'), bk('ga-bk-about', 'About the book'), bk('ga-bk-share', 'Share'), bk('ga-bk-keep', 'Available offline', {checked: !!(ctx.data?.gaBkPinned || {})[b.id]}),
+      const findOn = ui.gaBkFind && ui.gaBkFind.book === b.id && ui.gaBkFind.hits;
+      return [...(findOn ? [bk('ga-bk-find-exit', 'Done with this search')] : []), bk('ga-bk-options', 'Display options'), bk('ga-bk-about', 'About the book'), bk('ga-bk-share', 'Share'), bk('ga-bk-keep', 'Available offline', {checked: !!(ctx.data?.gaBkPinned || {})[b.id]}),
         bk('ga-bk-aloud', ui.gaBkAloud ? 'Stop reading aloud' : 'Read aloud', {disabled: !globalThis.speechSynthesis}), bk('ga-unsupported', 'Help')];
     }
     // home.xml's overflow, then fragment_carousel.xml's: Make available offline is hidden while its panel shows.
@@ -890,8 +892,18 @@
       const b = BOOKS.find(x => x.id === ui.gaBook) || BOOKS[0], page = Math.min((data.gaBookPages || {})[b.id] || 0, b.pages.length - 1), pr = bookPrefs(data);
       const text = b.pages[page].split('\n').filter(Boolean).map((p, i) => b.starts.includes(page) ? `<h3${i ? ' class="sub"' : ''}>${e(p)}</h3>` : `<p>${e(p)}</p>`).join('');
       const style = `--bk-zoom:${pr.textZoom};--bk-lh:${(pr.lineHeight / 1.55).toFixed(4)};--bk-dim:${pr.brightness < 0 ? 0 : ((100 - pr.brightness) / 100 * .7).toFixed(3)}`;
-      const bar = head('ga-books-bar', 'play-books', b.title, icon('ga-bk-toc', BS(lang, 'Contents'), 'ga-bk-ic_menu_toc_light') + more(true), true).replace('<h2>', '<h2 class="ga-bk-title" data-action="ga-bk-about-popup" role="button">');
-      return `<div class="app-view ga-app ga-books ga-bk-reader ga-bk-${pr.theme === '1' ? 'night' : 'day'} ga-bk-face-${e(pr.typeface)} ga-bk-just-${e(pr.justification)}${ui.gaBkAloud ? ' ga-bk-aloud' : ''}" style="${style}">${bar}<button class="ga-page" data-action="ga-book-turn"><span class="ga-bk-text">${text}</span><small>${page + 1} / ${b.pages.length}</small></button>${ui.gaBkToc ? bookContents(b, page) : ''}${ui.gaBkOptions ? bookSettings(lang, ui, pr) : ''}${ui.gaBkAbout ? aboutPopup(lang, b) : ''}${ui.gaBkDialog === 'share' ? bookShare(ctx, b) : ''}<div class="ga-bk-dim"></div></div>`;
+      /* Search inside (fragment_reader.xml's Search, ifRoom|collapseActionView): the SearchView with
+         search_inside_volume_hint, the matching pages (list_item_search_within_volume: the page, the passage), then
+         search_scrub_bar.xml's previous / next while the results are walked; Done with this search ends it. */
+      const finding = ui.gaBkFind && ui.gaBkFind.book === b.id ? ui.gaBkFind : null;
+      const bar = finding?.editing
+        ? `<form class="ga-bar ga-books-bar ga-bk-sv" data-form="ga-bk-find"><button type="button" class="ga-home" data-action="ga-bk-find-close" aria-label="${e(BS(lang, 'Reader search'))}"><img class="ga-back" src="assets/ga-fw-ic_ab_back_holo_light.png" alt=""><img src="assets/play-books.png" alt=""></button><input name="query" value="${e(finding.q || '')}" placeholder="${e(BS(lang, 'Search in book'))}" autocomplete="off" spellcheck="false" aria-label="${e(BS(lang, 'Search in book'))}"></form>`
+        : head('ga-books-bar', 'play-books', b.title, icon('ga-bk-find', BS(lang, 'Reader search'), 'ga-bk-ic_menu_search_light') + icon('ga-bk-toc', BS(lang, 'Contents'), 'ga-bk-ic_menu_toc_light') + more(true), true).replace('<h2>', '<h2 class="ga-bk-title" data-action="ga-bk-about-popup" role="button">');
+      const hits = finding?.hits, listOpen = finding && hits && finding.list;
+      const results = listOpen ? `<div class="ga-bk-hits" role="listbox">${hits.length ? hits.map((h, i) => `<button type="button" class="ga-bk-hit" data-action="ga-bk-find-go" data-id="${i}"><b>${h.page + 1}</b><span>${e(h.snippet)}</span></button>`).join('') : `<p class="ga-bk-nohits">${e(BS(lang, 'No results found.'))}</p>`}</div>` : '';
+      const scrub = finding && hits?.length && !finding.list ? `<div class="ga-bk-scrub"><button type="button" data-action="ga-bk-find-step" data-id="-1" aria-label="Previous"${finding.at > 0 ? '' : ' disabled'}>‹</button><span><b>${e(finding.q)}</b><small>${finding.at + 1} / ${hits.length}</small></span><button type="button" data-action="ga-bk-find-step" data-id="1" aria-label="Next"${finding.at < hits.length - 1 ? '' : ' disabled'}>›</button></div>` : '';
+      const exitAsk = finding?.ask ? `<button type="button" class="nwp-scrim" data-action="ga-bk-find-ask" data-id="" aria-label="${e(T(lang, 'Cancel'))}"></button><div class="nwp-dialog ga-bk-exit" role="dialog" aria-label="${e(BS(lang, 'Done with this search'))}"><div class="nwp-choices"><button type="button" data-action="ga-bk-find-done" data-id="return"><span>${e(AndroidStrings.format(BS(lang, 'Return to page %1$s'), finding.from + 1))}</span></button><button type="button" data-action="ga-bk-find-done" data-id="stay"><span>${e(BS(lang, 'Stay on this page'))}</span></button></div></div>` : '';
+      return `<div class="app-view ga-app ga-books ga-bk-reader ga-bk-${pr.theme === '1' ? 'night' : 'day'} ga-bk-face-${e(pr.typeface)} ga-bk-just-${e(pr.justification)}${ui.gaBkAloud ? ' ga-bk-aloud' : ''}" style="${style}">${bar}<button class="ga-page" data-action="ga-book-turn"><span class="ga-bk-text">${text}</span><small>${page + 1} / ${b.pages.length}</small></button>${ui.gaBkToc ? bookContents(b, page) : ''}${ui.gaBkOptions ? bookSettings(lang, ui, pr) : ''}${ui.gaBkAbout ? aboutPopup(lang, b) : ''}${ui.gaBkDialog === 'share' ? bookShare(ctx, b) : ''}${results}${scrub}${exitAsk}<div class="ga-bk-dim"></div></div>`;
     }
     /* The library (Theme.Light: the action bar overlays carousel_bg; home.xml's Shop and Search in the bar).
        LocalPreferences' default view mode is "carousel": the covers on a turntable over volume_detail_view.xml (the btn_pin
@@ -1236,6 +1248,16 @@
       case 'ga-bk-keep': { const b = readingBook(ui); ctx.closeOverlay(); (data.gaBkPinned ||= {})[b.id] = !data.gaBkPinned[b.id]; ctx.save(); ctx.render(); break; }
       case 'ga-bk-aloud': ctx.closeOverlay(); if (ui.gaBkAloud) stopAloud(ui); else { ui.gaBkAloud = readingBook(ui).id; speakPage(ctx); } ctx.render(); break;
       // The library: Search, Refresh (a forced sync: the status bar's sync icon), Make available offline.
+      case 'ga-bk-find': { const b = readingBook(ui); ui.gaBkFind = {book: b.id, editing: true, q: '', from: Math.min((data.gaBookPages || {})[b.id] || 0, b.pages.length - 1)}; ctx.render(); ctx.focus?.('.ga-bk-sv input'); break; }
+      case 'ga-bk-find-close': if (ui.gaBkFind?.hits) { ui.gaBkFind.editing = false; ui.gaBkFind.list = false; } else ui.gaBkFind = null; ctx.render(); break;
+      case 'ga-bk-find-go': case 'ga-bk-find-step': {
+        const f = ui.gaBkFind; if (!f?.hits?.length) break;
+        f.at = action === 'ga-bk-find-go' ? Number(id) : Math.max(0, Math.min(f.hits.length - 1, f.at + Number(id)));
+        f.list = false; f.editing = false; data.gaBookPages = {...(data.gaBookPages || {}), [f.book]: f.hits[f.at].page}; ctx.save(); ctx.render(); break;
+      }
+      case 'ga-bk-find-exit': ctx.closeOverlay(); if (ui.gaBkFind) ui.gaBkFind.ask = true; ctx.render(); break;
+      case 'ga-bk-find-ask': if (ui.gaBkFind) ui.gaBkFind.ask = false; ctx.render(); break;
+      case 'ga-bk-find-done': { const f = ui.gaBkFind; ui.gaBkFind = null; if (f && id === 'return') { data.gaBookPages = {...(data.gaBookPages || {}), [f.book]: f.from}; ctx.save(); } ctx.render(); break; }
       case 'ga-bk-search': ui.gaBkSearch = true; ui.gaBkQ = ''; ctx.render(); ctx.focus?.('.ga-bk-sv input'); break;
       case 'ga-bk-suggest': ui.gaBkSearch = false; ui.gaBkQ = ''; ui.gaBook = id; ui.gaSub = 'read'; ctx.render(); break;
       case 'ga-bk-search-online': { const query = ui.gaBkQ || ''; ui.gaBkSearch = false; ui.gaBkQ = ''; ctx.play({page: 'search', query}); break; }
@@ -1297,6 +1319,14 @@
     }
     if (form === 'ga-yt-search') { const q = String(values.get('query') || '').trim(); if (q) ytRunSearch(ctx, q); return true; }
     // Books' SearchView: a query goes to the Play Store's book search (startSearch).
+    // Search inside: the pages whose text holds the query, each with its passage.
+    if (form === 'ga-bk-find') {
+      const f = ui.gaBkFind, q = String(values.get('query') || '').trim(); if (!f || !q) return true;
+      const b = BOOKS.find(x => x.id === f.book) || BOOKS[0], low = q.toLocaleLowerCase();
+      f.q = q; f.editing = false; f.list = true; f.at = 0;
+      f.hits = b.pages.map((text, page) => ({page, at: text.toLocaleLowerCase().indexOf(low), text})).filter(h => h.at >= 0).map(h => ({page: h.page, snippet: `${h.at > 30 ? '…' : ''}${h.text.slice(Math.max(0, h.at - 30), h.at + q.length + 50).replace(/\s+/g, ' ')}${h.at + q.length + 50 < h.text.length ? '…' : ''}`}));
+      ctx.render(); return true;
+    }
     if (form === 'ga-bk-search') { const q = String(values.get('query') || '').trim(); if (q) { ui.gaBkSearch = false; ui.gaBkQ = ''; ctx.play({page: 'search', query: q}); } return true; }
     // The Upload button asks for upload_policy first if it was never set.
     if (form === 'ga-yt-upload') { if (ytPref(data, 'upload_policy', -1) < 0) { ui.gaYtDialog = {kind: 'policy', pick: 0}; ctx.render(); } else ytUploadNow(ctx); return true; }

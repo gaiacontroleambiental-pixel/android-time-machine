@@ -161,3 +161,8 @@
 .g4p-static{cursor:default}
 .g4p-list{max-height:calc(330 * var(--dp));overflow-y:auto;scrollbar-width:none}
 .screen input.g4p-input{text-align:center;background:transparent;color:#000;color-scheme:light}
+/* undo_bar.xml: panel_undo_holo (a dark rounded panel), 48 dp, the message, the #aaaaaa separator, revert and UNDO. */
+.g4-undo{position:absolute;left:calc(8 * var(--dp));right:calc(8 * var(--dp));bottom:calc(64 * var(--dp));z-index:5;display:flex;align-items:center;height:calc(48 * var(--dp));border-style:solid;border-width:calc(6 * var(--dp));border-image:url('assets/g4-panel_undo_holo.png') 12 fill / calc(6 * var(--dp)) stretch;color:#fff;font-size:calc(16 * var(--dp))}
+.g4-undo-text{flex:1;min-width:0;padding:0 calc(12 * var(--dp));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen .g4-undo-btn{display:flex;align-items:center;height:100%;padding:0 calc(12 * var(--dp)) 0 calc(8 * var(--dp));border:0;border-left:calc(1 * var(--dp)) solid #aaaaaa;background:none;color:#fff;font:700 calc(14 * var(--dp)) RobotoICS,Roboto,sans-serif;text-transform:uppercase}
+.g4-undo-btn img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
