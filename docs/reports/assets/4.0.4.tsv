@@ -746,6 +746,7 @@ versions/4.0.4/assets/setting-data.png	d46b5c7b3a15f0f9	resized	maguro:/system/a
 versions/4.0.4/assets/setting-date.png	8b71d43be4608ce2	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_date_time.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.75	594c75c39fea03f4
 versions/4.0.4/assets/setting-development.png	d121ade6aed9fcd8	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_development.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 1.43	8af3406a85c8e52c
 versions/4.0.4/assets/setting-display.png	bc4204395d7d5037	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_display.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.91	3e9cd4250583198a
+versions/4.0.4/assets/setting-dock.png	84b82ceaa5962037	copy	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_dock.png	drawable-xhdpi		84b82ceaa5962037
 versions/4.0.4/assets/setting-language.png	1123945f78686ea2	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_language.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.76	b9b8eda9009798e1
 versions/4.0.4/assets/setting-location.png	4f29d56b9fe0b38c	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_location.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 1.37	5e208cc69698b65b
 versions/4.0.4/assets/setting-security.png	b1124d23933b8dbc	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_security.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.69	6998de7aad4090ab

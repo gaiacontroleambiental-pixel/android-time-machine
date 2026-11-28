@@ -955,6 +955,46 @@ const icsClockDateZone = async h => {
   h.check('a zone is chosen and Date & time shows it', (await save()).settings?.timeZone === 'Asia/Tokyo' && await h.until(`!!document.querySelector('#viewport [data-id="autoTime"]')`));
 };
 
+// 4.0.4 ICS-only extras (T43): Trusted credentials (the image's 134 system CAs, a certificate's view, Disable with its
+// question), Clear credentials off with an empty store, the Dock header and page, and Bluetooth's menu (Search for
+// devices on the bar, Rename phone, Visibility timeout, Show received files).
+const icsCredsDockBt = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const sub = id => h.ev(`(()=>{const el=document.createElement('button');el.dataset.action='settings-sub';el.dataset.id=${JSON.stringify(id)};document.querySelector('#viewport').firstElementChild.append(el);el.click();el.remove();return 1})()`);
+  await h.openApp('settings');
+  await sub('security');
+  h.check('Clear credentials is off while the store is empty', await h.until(`document.querySelector('#viewport [data-action="creds-reset"]')?.disabled === true`));
+  await h.tap('#viewport [data-action="settings-sub"][data-id="trusted-creds"]');
+  h.check('Trusted credentials lists the image\'s 134 system CAs, all trusted', await h.until(`document.querySelectorAll('#viewport .cred-row').length === 134 && !document.querySelector('#viewport .cred-row [aria-checked="false"]')`));
+  await h.tap('#viewport .cred-row');
+  h.check('a certificate opens its view with Disable', await h.until(`/Issued to:/.test(document.querySelector('.cred-view')?.textContent || '') && /Disable/.test(document.querySelector('.cred-dialog [data-action="cred-ask"]')?.textContent || '')`));
+  await h.tap('.cred-dialog [data-action="cred-ask"]');
+  h.check('Disable asks first', await h.until(`/Disable the system CA certificate\?/.test(document.querySelector('.cred-dialog p')?.textContent || '')`));
+  await h.tap('.cred-dialog [data-action="cred-apply"]');
+  h.check('the certificate is no longer trusted', ((await save()).disabledCaCerts || []).length === 1 && await h.until(`document.querySelector('#viewport .cred-row [aria-checked]')?.getAttribute('aria-checked') === 'false'`));
+  await h.tap('#viewport .cred-tabs [data-id="user"]');
+  h.check('User lists none', await h.until(`document.querySelectorAll('#viewport .cred-row').length === 0`));
+  await sub('');
+  h.check('Settings has the Dock header under SYSTEM', await h.until(`!!document.querySelector('#viewport [data-action="settings-sub"][data-id="dock"]')`));
+  await h.tap('#viewport [data-action="settings-sub"][data-id="dock"]');
+  h.check('Dock shows Audio off and Dock insert sound', await h.until(`/Phone not docked/.test(document.querySelector('#viewport .settings-row[disabled]')?.textContent || '') && !!document.querySelector('#viewport [data-id="dockSounds"]')`));
+  await h.tap('#viewport [data-id="dockSounds"]');
+  h.check('Dock insert sound is kept', (await save()).settings?.dockSounds === true);
+  await sub('bluetooth');
+  if (!await h.ev(`!!document.querySelector('#viewport .bt-search')`)) { await h.tap('#viewport [data-action="toggle-setting"][data-id="bluetooth"], #viewport .connectivity-switch'); }
+  h.check('the bar offers Search for devices', await h.until(`/Search for devices/i.test(document.querySelector('#viewport .bt-search')?.textContent || '')`));
+  await h.tap('#viewport .bt-search');
+  h.check('it reads Searching… while it scans', await h.until(`/Searching/i.test(document.querySelector('#viewport .bt-search')?.textContent || '')`));
+  await h.tap('#viewport .connectivity-overflow');
+  h.check('the overflow holds Rename phone, Visibility timeout, Show received files', await h.until(`[...document.querySelectorAll('.holo-menu button')].map(b=>b.textContent).join()==='Rename phone,Visibility timeout,Show received files'`));
+  await h.tap('.holo-menu [data-action="bluetooth-timeout"]');
+  await h.tap('[data-action="bluetooth-timeout-pick"][data-id="2"]');
+  h.check('Visibility timeout keeps 1 hour', (await save()).settings?.btTimeout === 2);
+  await h.tap('#viewport .connectivity-overflow');
+  await h.tap('.holo-menu [data-id="bt-received"]');
+  h.check('Show received files opens Inbound transfers, empty', await h.until(`/Inbound transfers/.test(document.querySelector('#viewport .actionbar')?.textContent || '') && /Transfer history is empty/.test(document.querySelector('#viewport')?.textContent || '')`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -4243,6 +4283,7 @@ const CASES = [
   {id: 'T40', version: '4.0.4', name: 'Gmail Help, Talk status and picture, Google+ Refresh, Earth Clear Search Results', run: icsSmallCatchUps},
   {id: 'T41', version: '4.0.4', name: 'Play Movies › rentals, Watch, begin / resume, pin, Google Search', run: icsMoviesRentals},
   {id: 'T42', version: '4.0.4', name: 'Clock alarm long-press menu, Set date picker, ZonePicker', run: icsClockDateZone},
+  {id: 'T43', version: '4.0.4', name: 'Trusted credentials, Clear credentials, Dock, Bluetooth menu', run: icsCredsDockBt},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

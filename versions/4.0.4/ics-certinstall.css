@@ -5,3 +5,15 @@
 .cert-error{margin:0;color:#f00;font-weight:700;font-size:calc(14 * var(--dp))}
 .cert-info{margin:0;font-size:calc(14 * var(--dp));opacity:.8}
 .screen .cert-form input{height:calc(40 * var(--dp));padding:0 calc(4 * var(--dp));border:0;border-bottom:calc(2 * var(--dp)) solid #33b5e5;background:none;color:inherit;font-size:calc(16 * var(--dp));outline:0}
+/* ics-credentials.js: TrustedCredentialsSettings' System / User tabs (Holo tab indicator), trusted_credential.xml rows
+   and SslCertificate's view in its dialog. */
+.cred-tabs{display:flex;border-bottom:calc(1 * var(--dp)) solid #ffffff26}
+.screen .cred-tabs button{flex:1;height:calc(48 * var(--dp));border:0;border-bottom:calc(2 * var(--dp)) solid transparent;background:none;color:#fff;font:700 calc(14 * var(--dp)) RobotoICS,Roboto,sans-serif;text-transform:uppercase}
+.screen .cred-tabs button.on{border-bottom:calc(4 * var(--dp)) solid #33b5e5}
+.cred-row .row-copy small{overflow-wrap:anywhere}
+.cred-dialog p{margin:0;padding:calc(16 * var(--dp))}
+.cred-view{max-height:calc(320 * var(--dp));overflow-y:auto;padding:calc(4 * var(--dp)) calc(16 * var(--dp)) calc(12 * var(--dp))}
+.cred-view h4{margin:calc(10 * var(--dp)) 0 calc(4 * var(--dp));font-size:calc(15 * var(--dp));font-weight:700}
+.cred-line{display:flex;flex-direction:column;margin:0 0 calc(4 * var(--dp));font-size:calc(14 * var(--dp))}
+.cred-line span{color:#aaa}
+.cred-line b{font-weight:400;overflow-wrap:anywhere}

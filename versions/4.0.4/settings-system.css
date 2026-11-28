@@ -22,3 +22,6 @@
 .sx-zone-more{width:calc(48 * var(--dp));height:calc(48 * var(--dp));border:0;background:none}
 .sx-zone-more img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
 .sx-zone[aria-pressed="true"] .row-copy{color:#33b5e5}
+/* BluetoothSettings' Search for devices: an action bar item shown with its text (no icon). */
+.screen .actionbar .bt-search{height:calc(48 * var(--dp));padding:0 calc(10 * var(--dp));border:0;background:none;color:#fff;font:700 calc(12 * var(--dp)) RobotoICS,Roboto,sans-serif;text-transform:uppercase;white-space:nowrap}
+.screen .actionbar .bt-search:disabled{color:#ffffff4d}

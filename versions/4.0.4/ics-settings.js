@@ -24,6 +24,11 @@
     open: () => { c.ui.overlay = 'cert-install'; c.renderOverlay(); c.overlayRoot.querySelector('[data-cert-name]')?.focus(); },
     close: () => { if (c.ui.overlay === 'cert-install') { c.ui.overlay = ''; c.renderOverlay(); } },
     lockSettings: () => { c.ui.sub = 'security'; c.render(); c.lockControls.open(); }});
+  // Trusted credentials and Clear credentials (ics-credentials.js): a page here, its dialogs the overlay 'cred'.
+  const credContext = c => ({ui: c.ui, data: c.data, language: c.i18n.language, locale: c.i18n.locale(), save: c.save, render: c.render, toast: message => c.toast(message),
+    open: () => { c.ui.overlay = 'cred'; c.renderOverlay(); }, close: () => { if (c.ui.overlay === 'cred') { c.ui.overlay = ''; c.renderOverlay(); } }});
+  // Dock and Bluetooth's menu in the image's words (stock-strings.js, group btdock).
+  const BD = (c, key) => { const row = window.StockStrings?.btdock?.[key]; return row ? AndroidStrings.pick(row, c.i18n.language, row.en || key) : key; };
   // Wireless & networks' toggle_wifi_p2p (wifi_p2p_settings_title) in the image's words.
   const WIFI_P2P = {res: 'Settings:wifi_p2p_settings_title', en: 'Wi-Fi direct', hu: 'Közvetlen Wi-Fi', de: 'Wi-Fi Direct', fr: 'Wi-Fi Direct', es: 'Wi-Fi Direct'};
   function helpers(c) {
@@ -31,7 +36,7 @@
     const actionbar = (title, right = '') => `<div class="actionbar"><button class="up" data-action="${ui.view === 'settings' && !ui.sub ? 'noop' : 'back'}" aria-label="${ui.view === 'settings' && !ui.sub ? 'Settings' : 'Back'}">${ui.view === 'settings' ? `${ui.sub ? '<img class="up-chevron" src="assets/ic_ab_back_holo_dark.png" alt="">' : ''}<img class="settings-header-icon" src="assets/settings.png" alt="">` : '‹'}</button><h2>${safe(title)}</h2>${right}</div>`;
     const content = (inner, theme = '') => `<div class="app-content ${theme}">${inner}</div>`;
     const appView = (title, inner, theme = '', right = '') => `<div class="app-view ${ui.view === 'settings' ? `settings-app ${!ui.sub ? 'settings-main' : ''}` : ''}">${actionbar(title, right)}${content(inner, ui.view === 'settings' ? `settings-dark ${theme}` : theme)}</div>`;
-    const settingIcon = (id, fallback) => ui.view === 'settings' && ['wireless','bluetooth','data','sound','display','storage','battery','apps','language','date','about','sync','location','security','backup','accessibility','development'].includes(id) ? `<img src="assets/setting-${id}.png${id === 'bluetooth' ? '?v=2' : ''}" alt="">` : fallback;
+    const settingIcon = (id, fallback) => ui.view === 'settings' && ['wireless','bluetooth','data','sound','display','storage','battery','apps','language','dock','date','about','sync','location','security','backup','accessibility','development'].includes(id) ? `<img src="assets/setting-${id}.png${id === 'bluetooth' ? '?v=2' : ''}" alt="">` : fallback;
     const row = (title, subtitle, action, id, icon = '') => `<button class="settings-row" data-action="${action}" data-id="${safe(id)}"><span class="row-icon">${icon === null ? '' : settingIcon(id, icon)}</span><span class="row-copy">${safe(title)}${subtitle ? `<small>${safe(subtitle)}</small>` : ''}</span><span class="chevron">›</span></button>`;
     // Accessibility texts from the image's Settings (stock-strings.js).
     const a11yContext = () => ({ui, data, t: key => i18n.t(key), language: i18n.language, locale: i18n.locale(), now: deviceDate, save, render, renderOverlay, toast});
@@ -55,7 +60,8 @@
     }
     function renderBluetoothSettings() {
       const deviceRow = (name, paired) => `<button class="settings-row network-row" data-action="bluetooth-pair" data-id="${safe(name)}"><span class="network-signal"><img src="assets/${name === 'Car Audio' ? 'ic_bt_headphones_a2dp' : 'ic_bt_headset_hfp'}.png" alt=""></span><span class="row-copy">${safe(name)}${paired ? '<small>Paired</small>' : ''}</span>${paired ? '<img class="bt-config-icon" src="assets/ic_bt_config.png" alt="">' : ''}</button>`;
-      return appView('Bluetooth', `<div class="connectivity-page">${data.settings.bluetooth ? `<button class="settings-row network-row" data-action="toggle-setting" data-id="bluetoothVisible"><span class="network-signal"><img src="assets/ic_bt_cellphone.png" alt=""></span><span class="row-copy">${safe(data.settings.bluetoothName || 'Galaxy Nexus')}<small>${data.settings.bluetoothVisible ? i18n.t('Visible to nearby Bluetooth devices') : i18n.t('Not visible to other Bluetooth devices')}</small></span></button>${data.settings.pairedDevice ? `${label('PAIRED DEVICES')}${deviceRow(data.settings.pairedDevice, true)}` : ''}${label('AVAILABLE DEVICES')}${ui.bluetoothScanned ? ['Wireless Headset','Car Audio'].filter(name => name !== data.settings.pairedDevice).map(name => deviceRow(name, false)).join('') : '<p class="connectivity-empty small">Tap Scan to find nearby devices</p>'}` : '<p class="connectivity-empty">Turn on Bluetooth to see nearby devices</p>'}</div>`, '', connectivitySwitch('bluetooth', 'Bluetooth', true) + connectivityMenu('bluetooth'));
+      const search = data.settings.bluetooth ? `<button class="bt-search" data-action="bluetooth-scan"${ui.bluetoothSearching ? ' disabled' : ''}>${safe(BD(c, ui.bluetoothSearching ? 'Searching…' : 'Search for devices'))}</button>` : '';
+      return appView('Bluetooth', `<div class="connectivity-page">${data.settings.bluetooth ? `<button class="settings-row network-row" data-action="toggle-setting" data-id="bluetoothVisible"><span class="network-signal"><img src="assets/ic_bt_cellphone.png" alt=""></span><span class="row-copy">${safe(data.settings.bluetoothName || 'Galaxy Nexus')}<small>${data.settings.bluetoothVisible ? i18n.t('Visible to nearby Bluetooth devices') : i18n.t('Not visible to other Bluetooth devices')}</small></span></button>${data.settings.pairedDevice ? `${label('PAIRED DEVICES')}${deviceRow(data.settings.pairedDevice, true)}` : ''}${label('AVAILABLE DEVICES')}${ui.bluetoothScanned ? ['Wireless Headset','Car Audio'].filter(name => name !== data.settings.pairedDevice).map(name => deviceRow(name, false)).join('') : '<p class="connectivity-empty small">Tap Scan to find nearby devices</p>'}` : '<p class="connectivity-empty">Turn on Bluetooth to see nearby devices</p>'}</div>`, '', search + connectivitySwitch('bluetooth', 'Bluetooth', true) + connectivityMenu('bluetooth'));
     }
 
     function renderSettings() {
@@ -65,6 +71,12 @@
       if(a11y)return a11y.full||appView(a11y.title,a11y.body,'sx-page icsa-page',a11y.right);
       // Music effects: MusicFX's ActivityMusic (*-musicfx.js).
       if(s==='musicfx'){const fx=MusicFX.render(musicFxContext());return appView(fx.title,fx.body,'mfx-page',fx.right);}
+      // DockSettings (dock_settings.xml): Audio, off while the phone is not docked, and Dock insert sound.
+      if (s === 'dock') return appView(BD(c, 'Dock'), `<button class="settings-row" disabled><span class="row-copy">${safe(BD(c, 'Audio'))}<small>${safe(BD(c, 'Phone not docked'))}</small></span></button><button class="settings-row" data-action="toggle-setting" data-id="dockSounds" role="checkbox" aria-checked="${!!data.settings.dockSounds}"><span class="row-copy">${safe(BD(c, 'Dock insert sound'))}<small>${safe(BD(c, data.settings.dockSounds ? 'Dock sound on' : 'Dock sound off'))}</small></span><img class="holo-checkbox" src="assets/btn_check_${data.settings.dockSounds ? 'on' : 'off'}_holo_dark.png" alt=""></button>`, 'sx-page');
+      // Show received files: Bluetooth's BluetoothOppTransferHistory, "Inbound transfers", empty here.
+      if (s === 'bt-received') { return appView(BD(c, 'Inbound transfers'), `<p class="connectivity-empty">${safe(BD(c, 'Transfer history is empty.'))}</p>`, 'sx-page'); }
+      const creds=ICSCredentials.page(credContext(c));
+      if(creds)return appView(creds.title,creds.body,'sx-page cred-page');
       const certs=ICSCertInstall.page(certContext(c));
       if(certs)return appView(certs.title,certs.body,'sx-page');
       const system=ICSSystemSettings.render(data,ui,key=>i18n.t(key),i18n.locale());
@@ -86,7 +98,7 @@
       // Language & input and its pages (ics-language.js, from language_settings.xml and the IME / TTS / Voice Search preferences).
       const language=ICSLanguage.render(data,ui,i18n.locale());
       if(language)return appView(language.title,language.body,'lng-page',language.right||'');
-      return appView('Settings', `${label('WIRELESS & NETWORKS')}${connectivityRow('Wi-Fi', 'wifi')}${connectivityRow('Bluetooth', 'bluetooth')}${row('Data usage', '', 'settings-sub', 'data', '◕')}${row('More...', '', 'settings-sub', 'wireless', null)}${label('DEVICE')}${row('Sound', '', 'settings-sub', 'sound', '♫')}${row('Display', '', 'settings-sub', 'display', '☼')}${row('Storage', '', 'settings-sub', 'storage', '▤')}${row('Battery', '', 'settings-sub', 'battery', '◧')}${row('Apps', '', 'settings-sub', 'apps', '▦')}${label('PERSONAL')}${row('Accounts & sync', '', 'settings-sub', 'sync', '↻')}${row('Location services', '', 'settings-sub', 'location', '◎')}${row('Security', '', 'settings-sub', 'security', '◉')}${row('Language & input', '', 'settings-sub', 'language', '◎')}${row('Backup & reset', '', 'settings-sub', 'backup', '↻')}${label('SYSTEM')}${row('Date & time', '', 'settings-sub', 'date', '◷')}${row('Accessibility', '', 'settings-sub', 'accessibility', '◉')}${row('Developer options', '', 'settings-sub', 'development', '⚙')}${row('About phone', '', 'settings-sub', 'about', '◉')}`);
+      return appView('Settings', `${label('WIRELESS & NETWORKS')}${connectivityRow('Wi-Fi', 'wifi')}${connectivityRow('Bluetooth', 'bluetooth')}${row('Data usage', '', 'settings-sub', 'data', '◕')}${row('More...', '', 'settings-sub', 'wireless', null)}${label('DEVICE')}${row('Sound', '', 'settings-sub', 'sound', '♫')}${row('Display', '', 'settings-sub', 'display', '☼')}${row('Storage', '', 'settings-sub', 'storage', '▤')}${row('Battery', '', 'settings-sub', 'battery', '◧')}${row('Apps', '', 'settings-sub', 'apps', '▦')}${label('PERSONAL')}${row('Accounts & sync', '', 'settings-sub', 'sync', '↻')}${row('Location services', '', 'settings-sub', 'location', '◎')}${row('Security', '', 'settings-sub', 'security', '◉')}${row('Language & input', '', 'settings-sub', 'language', '◎')}${row('Backup & reset', '', 'settings-sub', 'backup', '↻')}${label('SYSTEM')}${row(BD(c, 'Dock'), '', 'settings-sub', 'dock', null).replace('<span class="row-icon"></span>', `<span class="row-icon">${settingIcon('dock', '')}</span>`)}${row('Date & time', '', 'settings-sub', 'date', '◷')}${row('Accessibility', '', 'settings-sub', 'accessibility', '◉')}${row('Developer options', '', 'settings-sub', 'development', '⚙')}${row('About phone', '', 'settings-sub', 'about', '◉')}`);
     }
 
     return {actionbar, content, appView, settingIcon, row, a11yContext, A11Y, HOLD_NAMES, toggleRow, connectivitySwitch, connectivityRow, wirelessRow, wirelessCheckRow, label, musicFxContext, devContext, allWifiNetworks, connectivityMenu, renderWifiSettings, renderBluetoothSettings, renderSettings};
@@ -109,13 +121,14 @@
         return ICSSystemSettings.overlay(data,ui,key=>i18n.t(key));
       }
       if (ui.overlay === 'cert-install') return ICSCertInstall.overlay(certContext(c));
+      if (ui.overlay === 'cred') return ICSCredentials.overlay(credContext(c));
       if (ui.overlay.startsWith('sd-')) {
         return ICSSettingsDetail.overlay(data,ui,key=>i18n.t(key));
       }
       if (ui.overlay === 'connectivity-menu') {
         const wifi = ui.connectivityMenu === 'wifi';
         const enabled = data.settings[wifi ? 'wifi' : 'bluetooth'];
-        return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu">${wifi ? `<button data-action="wifi-scan" ${enabled ? '' : 'disabled'}>Scan</button><button data-action="wifi-add" ${enabled ? '' : 'disabled'}>Add network</button><button data-action="settings-sub" data-id="wifi-advanced">Advanced</button>` : `<button data-action="bluetooth-scan" ${enabled ? '' : 'disabled'}>Scan</button><button data-action="bluetooth-rename" ${enabled ? '' : 'disabled'}>Rename phone</button><button data-action="bluetooth-files">Show received files</button>`}</div>`;
+        return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu">${wifi ? `<button data-action="wifi-scan" ${enabled ? '' : 'disabled'}>Scan</button><button data-action="wifi-add" ${enabled ? '' : 'disabled'}>Add network</button><button data-action="settings-sub" data-id="wifi-advanced">Advanced</button>` : `<button data-action="bluetooth-rename" ${enabled ? '' : 'disabled'} data-no-translate>${safe(BD(c, 'Rename phone'))}</button><button data-action="bluetooth-timeout" ${enabled ? '' : 'disabled'} data-no-translate>${safe(BD(c, 'Visibility timeout'))}</button><button data-action="settings-sub" data-id="bt-received" data-no-translate>${safe(BD(c, 'Show received files'))}</button>`}</div>`;
       }
       if (ui.overlay === 'wifi-add') {
         return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><form class="settings-dialog" data-form="wifi-add" role="dialog" aria-label="Add network"><h3>Add network</h3><label>Network SSID<input name="ssid" required maxlength="32" autocomplete="off"></label><label>Security<select name="security"><option value="Open" data-i18n="None">None</option><option value="WPA2">WPA/WPA2 PSK</option></select></label><label>Password<input name="password" type="password" autocomplete="off"></label><div class="settings-dialog-actions"><button type="button" data-action="close-overlay">Cancel</button><button type="submit">Save</button></div></form>`;
@@ -125,7 +138,12 @@
         return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog" role="dialog" aria-label="Bluetooth pairing request"><h3>${safe(ui.bluetoothTarget)}</h3>${paired ? '<p>Paired</p>' : '<p>Bluetooth pairing request</p><p>Passkey: 123456</p>'}<div class="settings-dialog-actions"><button data-action="close-overlay">Cancel</button><button data-action="bluetooth-confirm">${paired ? 'Unpair' : 'Pair'}</button></div></div>`;
       }
       if (ui.overlay === 'bluetooth-rename') {
-        return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><form class="settings-dialog" data-form="bluetooth-rename" role="dialog" aria-label="Rename phone"><h3>Rename phone</h3><input name="name" aria-label="Device name" maxlength="40" required value="${safe(data.settings.bluetoothName || 'Galaxy Nexus')}"><div class="settings-dialog-actions"><button type="button" data-action="close-overlay">Cancel</button><button type="submit">Rename</button></div></form>`;
+        return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><form class="settings-dialog" data-form="bluetooth-rename" role="dialog" aria-label="${safe(BD(c, 'Rename phone'))}" data-no-translate><h3>${safe(BD(c, 'Rename phone'))}</h3><input name="name" aria-label="Device name" maxlength="40" required value="${safe(data.settings.bluetoothName || 'Galaxy Nexus')}"><div class="settings-dialog-actions"><button type="button" data-action="close-overlay">${safe(BD(c, 'Cancel'))}</button><button type="submit">${safe(BD(c, 'Rename'))}</button></div></form>`;
+      }
+      // Visibility timeout: bluetooth_visibility_timeout_entries (2 minutes, 5 minutes, 1 hour, Never time out).
+      if (ui.overlay === 'bluetooth-timeout') {
+        const at = Number(data.settings.btTimeout || 0);
+        return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog" role="dialog" aria-label="${safe(BD(c, 'Visibility timeout'))}" data-no-translate><h3>${safe(BD(c, 'Visibility timeout'))}</h3>${[0, 1, 2, 3].map(i => `<button class="settings-row bt-timeout" data-action="bluetooth-timeout-pick" data-id="${i}" role="radio" aria-checked="${i === at}"><span class="row-copy">${safe(BD(c, 'timeout.' + i))}</span><img class="holo-checkbox" src="assets/btn_radio_${i === at ? 'on' : 'off'}_holo_dark.png" alt=""></button>`).join('')}<div class="settings-dialog-actions"><button data-action="close-overlay">${safe(BD(c, 'Cancel'))}</button></div></div>`;
       }
       if (ui.overlay === 'bluetooth-files') {
         return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog" role="dialog" aria-label="Received files"><h3>Received files</h3><p>No received files</p><div class="settings-dialog-actions"><button data-action="close-overlay">OK</button></div></div>`;
@@ -149,6 +167,7 @@
       const {ui, data, save, render, renderOverlay, renderStatus, toast, openApp, home, viewport, overlayRoot, screen, i18n, safe, clone, deviceDate, apps} = c;
       const {a11yContext, musicFxContext, devContext, allWifiNetworks} = helpers(c), {id} = button.dataset;
       if (action.startsWith('cert-') && ICSCertInstall.handle(action, id, certContext(c))) return true;
+      if ((action.startsWith('cred-') || action === 'creds-reset') && ICSCredentials.handle(action, id, credContext(c))) return true;
       if (action.startsWith('lng-') && ICSLanguage.handle(action, id, {data, ui, save, render, renderOverlay, toast: text => toast(i18n.t(text))})) return true;
       if (action.startsWith('dev-') && JBDeveloperOptions.handle(action, id, devContext())) return true;
       if (action.startsWith('mfx-') && MusicFX.handle(action, id, musicFxContext())) return true;
@@ -186,7 +205,10 @@
           save(); ui.overlay = ''; render(); break;
         }
         case 'wifi-forget': data.settings.wifiNetwork = ''; save(); ui.overlay = ''; render(); break;
-        case 'bluetooth-scan': ui.bluetoothScanned = true; ui.overlay = ''; render(); break;
+        // Search for devices: "Searching…" on the bar while the scan runs, then the devices found.
+        case 'bluetooth-scan': ui.bluetoothScanned = true; ui.bluetoothSearching = true; ui.overlay = ''; renderOverlay(); render(); setTimeout(() => { ui.bluetoothSearching = false; if (ui.view === 'settings' && ui.sub === 'bluetooth') render(); }, 2500); break;
+        case 'bluetooth-timeout': ui.overlay = 'bluetooth-timeout'; renderOverlay(); break;
+        case 'bluetooth-timeout-pick': data.settings.btTimeout = Number(id) || 0; save(); ui.overlay = ''; renderOverlay(); break;
         case 'bluetooth-pair': ui.bluetoothTarget = id; ui.overlay = 'bluetooth-pair'; renderOverlay(); break;
         case 'set-language': i18n.setLanguage(id); location.reload(); break;
         // Date & time (4.0): Set date / Set time open the framework's pickers, ZonePicker sets the zone.
@@ -285,6 +307,7 @@
       if(ui.view==='settings'&&ui.sub==='lock-setup'){c.lockControls.cancel();return true;}
       // CertInstaller: Back cancels its dialog and leaves its file list.
       if (ui.overlay === 'cert-install') { ICSCertInstall.handle('cert-cancel', '', certContext(c)); return true; }
+      if ((ui.overlay === 'cred' || (ui.view === 'settings' && ui.sub === 'trusted-creds')) && ICSCredentials.back(credContext(c))) return true;
       if (ui.overlay) return false;
       if (ui.view === 'settings' && ICSCertInstall.back(certContext(c))) return true;
       if(ui.view==='settings' && ['apn','operators','tether-help','device-admin'].includes(ui.sub)){ui.sub={apn:'mobile-networks',operators:'mobile-networks','tether-help':'tethering','device-admin':'security'}[ui.sub];render();return true;}
@@ -294,6 +317,7 @@
       if (ui.view === 'settings' && ['easter', 'about-status', 'about-legal', 'about-safety'].includes(ui.sub)) { ui.sub = 'about'; ui.easterNyan = false; render(); return true; }
       if (ui.view === 'settings' && ['vpn', 'tethering', 'beam', 'mobile-networks'].includes(ui.sub)) { ui.sub = 'wireless'; render(); return true; }
       if (ui.view === 'settings' && ui.sub === 'wifi-advanced') { ui.sub = 'wifi'; render(); return true; }
+      if (ui.view === 'settings' && ui.sub === 'bt-received') { ui.sub = 'bluetooth'; render(); return true; }
       // Language & input's pages go back to their parent screen.
       if (ui.view === 'settings' && String(ui.sub).startsWith('lng-')) { ui.sub = {'lng-latin-adv': 'lng-latin', 'lng-subtypes': 'lng-latin', 'lng-tts-engine': 'lng-tts'}[ui.sub] || 'language'; render(); return true; }
       if (ui.view === 'settings' && ui.sub === 'sync-google') { ui.sub = 'sync'; render(); return true; }
