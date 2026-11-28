@@ -591,6 +591,52 @@ const icsClockSettings = async h => {
   h.check('for the snooze duration', alarm && Math.abs(alarm.snoozedUntil - Date.now() - 5 * 60000) < 15000, JSON.stringify(alarm));
 };
 
+// 4.0.4 Gallery (T34): the albums' cluster spinner, an album's Group by (its clusters, Back through them), photo.xml's
+// menu order, Set picture as › Wallpaper (CropImage, then the wallpaper) and › Contact photo (Contacts' picker).
+const icsGallery = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return JSON.parse(localStorage.getItem(k))})()`);
+  const title = () => h.ev(`document.querySelector('#viewport .gallery-header h2, #viewport .gallery-header .gallery-spinner')?.innerText || ''`);
+  await h.openApp('gallery');
+  h.check('the albums open under the cluster spinner', await h.until(`/Albums/.test(document.querySelector('#viewport .gallery-spinner')?.textContent || '')`));
+  await h.tap('#viewport .gallery-spinner');
+  h.check('the spinner lists Albums, Locations, Times, People, Tags', await h.until(`[...document.querySelectorAll('.gallery-cluster-menu button')].map(b=>b.textContent).join()==='Albums,Locations,Times,People,Tags'`));
+  await h.tap('.gallery-cluster-menu [data-id="tag"]');
+  h.check('Tags groups every picture as Untagged', await h.until(`/Untagged/.test(document.querySelector('#viewport .gallery-album')?.textContent || '')`));
+  await h.tap('#viewport .gallery-spinner'); await h.tap('.gallery-cluster-menu [data-id="album"]');
+  await h.until(`!!document.querySelector('#viewport .gallery-album[data-id="pictures"]')`);
+  await h.tap('#viewport .gallery-album[data-id="pictures"]');
+  await h.tap('#viewport [data-action="gallery-menu"]');
+  await h.tap('.media-menu [data-action="gallery-groupby"]');
+  h.check('Group by offers the five clusters', await h.until(`[...document.querySelectorAll('.gallery-groupby button')].map(b=>b.textContent).join()==='By album,By location,By time,By people,By tags'`));
+  await h.tap('.gallery-groupby [data-id="location"]');
+  h.check('the album\'s clusters show under its name', await h.until(`/Pictures\\nLocation/.test(document.querySelector('#viewport .gallery-header h2')?.innerText || '') && /No location/.test(document.querySelector('#viewport .gallery-album')?.textContent || '')`));
+  await h.tap('#viewport .gallery-album');
+  h.check('a cluster opens as an album', await h.until(`document.querySelectorAll('#viewport .gallery-photo-grid button').length === 4`) && /No location/.test(await title()));
+  await h.tap('#viewport .gallery-photo-grid button');
+  await h.until(`!!document.querySelector('#viewport .gallery-stage')`);
+  const photo = await h.ev(`[...document.querySelectorAll('#viewport .gallery-filmstrip .selected')].length`);
+  await h.tap('#viewport [data-action="gallery-menu"]');
+  h.check('the photo menu follows photo.xml', await h.until(`[...document.querySelectorAll('.media-menu button')].map(b=>b.dataset.action).join()==='photo-delete,gallery-slideshow,gallery-rotate,gallery-rotate,gallery-crop,gallery-details,gallery-setas'`));
+  await h.tap('.media-menu [data-action="gallery-setas"]');
+  h.check('Set picture as offers Contact photo and Wallpaper', await h.until(`[...document.querySelectorAll('.gallery-setas button')].map(b=>b.innerText).join()==='Contact photo,Wallpaper'`));
+  await h.tap('.gallery-setas [data-id="wallpaper"]');
+  h.check('Wallpaper opens the crop screen', await h.until(`!!document.querySelector('#viewport .gallery-crop')`));
+  await h.tap('#viewport [data-action="gallery-crop-save"]');
+  h.check('Crop sets the cropped wallpaper', await h.until(`!document.querySelector('#viewport .gallery-crop')`, 4000) && !!(await save()).customWallpaperPhoto?.crop);
+  h.check('no copy is added to the album', await h.ev(`document.querySelectorAll('#viewport .gallery-filmstrip button').length`) === 4 && !!photo);
+  await h.tap('#viewport [data-action="gallery-menu"]');
+  await h.tap('.media-menu [data-action="gallery-setas"]');
+  await h.tap('.gallery-setas [data-id="contact"]');
+  h.check('Contact photo lists the contacts', await h.until(`document.querySelectorAll('#viewport .gallery-contact-row').length > 0 && /Choose a contact/.test(document.querySelector('#viewport .gallery-header h2')?.textContent || '')`));
+  const id = await h.ev(`document.querySelector('#viewport .gallery-contact-row').dataset.id`), selected = (await save()).photos.length && await h.ev('1');
+  await h.tap('#viewport .gallery-contact-row');
+  h.check('the picture becomes the contact\'s photo', await h.until(`!!document.querySelector('#viewport .gallery-stage')`) && (await save()).contacts.find(c => String(c.id) === id)?.photo != null && !!selected);
+  await h.key('Escape'); await h.key('Escape');
+  h.check('Back returns through the clusters to the album', await h.until(`/Pictures\\nLocation/.test(document.querySelector('#viewport .gallery-header h2')?.innerText || '')`));
+  await h.key('Escape');
+  h.check('then to the album', await h.until(`(document.querySelector('#viewport .gallery-header h2')?.innerText || '') === 'Pictures'`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -3867,6 +3913,7 @@ const CASES = [
   {id: 'T31', version: '4.0.4', name: 'Messaging › Attach: Audio, Capture picture / video, Record audio, Slideshow', run: icsMmsAttach},
   {id: 'T32', version: '4.0.4', name: 'Calendar › Settings and Calendars to display', run: calendarSettingsICS},
   {id: 'T33', version: '4.0.4', name: 'Clock › alarm list menu, Settings, default ringtone, volume key snooze', run: icsClockSettings},
+  {id: 'T34', version: '4.0.4', name: 'Gallery › cluster spinner, Group by, Set picture as (Wallpaper, Contact photo)', run: icsGallery},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

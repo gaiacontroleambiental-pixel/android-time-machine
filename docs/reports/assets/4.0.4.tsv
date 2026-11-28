@@ -739,6 +739,8 @@ versions/4.0.4/assets/setting-sync.png	7a44dff3e42d52b4	resized	maguro:/system/a
 versions/4.0.4/assets/setting-wifi.png	0bd09ea6571db7e5	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_wifi.png	drawable-xhdpi	resized 96×96 → 72×72, mean difference 1.49	43cd78c383e4cefc
 versions/4.0.4/assets/setting-wireless.png	fa6b07a174e89ae2	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_wireless.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.66	e7e3fcd057c8476b
 versions/4.0.4/assets/settings.png	c62897b4fa64b9ab	same pixels	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_launcher_settings.png	drawable-xhdpi		69ce68e4c32d1f20
+versions/4.0.4/assets/spinner_ab_default_holo_dark.png	820000c45a8bf16f	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/spinner_ab_default_holo_dark.9.png	drawable-xhdpi		820000c45a8bf16f
+versions/4.0.4/assets/spinner_ab_pressed_holo_dark.png	d2c1ad28a2a16cdd	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/spinner_ab_pressed_holo_dark.9.png	drawable-xhdpi		d2c1ad28a2a16cdd
 versions/4.0.4/assets/sr-gradient_bg.png	a5bf77070a479269	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/gradient_bg.png	drawable-hdpi		a5bf77070a479269
 versions/4.0.4/assets/sr-ic_launcher_soundrecorder.png	6341416287f562af	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/ic_launcher_soundrecorder.png	drawable-hdpi		6341416287f562af
 versions/4.0.4/assets/sr-play.png	68e73afaf6f2ab97	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/play.png	drawable-hdpi		68e73afaf6f2ab97

@@ -4,6 +4,8 @@
    - albums, the photo page (a sideways swipe or the computer's arrow keys move through the album, the slideshow moves
      every 3 s), zoom, rotate, Crop (CropImage saves a cropped copy beside the picture), Delete, Set as wallpaper, Share
      to Messaging, the clips' movie player
+   - the albums' cluster spinner (Albums, Locations, Times, People, Tags), an album's Group by (its clusters in an
+     AlbumSetPage), Set picture as (Contact photo through Contacts' picker, Wallpaper through CropImage)
    - GET_CONTENT for Email's and Gmail's Attach file: a picked picture goes back to the app that asked; Back returns
      without one. */
 (() => {
@@ -51,10 +53,19 @@
         // GET_CONTENT hands the picture back to whichever app asked: Email or Gmail.
         case 'gallery-pick': { const photo = data.photos.find(p => p.id === Number(id)), caller = ui.galleryPick; ui.galleryPick = ''; ui.sub = ''; openApp(caller, true); if (caller === 'gmail') ICSGmail.attach(cx.gmailContext(), photo); else ICSEmail.attach(cx.emailContext(), photo); render(); break; }
         case 'gallery-pick-cancel': { const caller = ui.galleryPick || 'email'; ui.galleryPick = ''; ui.sub = ''; openApp(caller, true); break; }
-        case 'photo': ui.selectedPhoto=Number(id);ui.galleryAlbum=ICSMedia.album(data.photos.find(p=>p.id===Number(id))||{});ui.sub='photo';ui.galleryZoom=false;render();break;
+        case 'photo': ui.selectedPhoto=Number(id);if(!ICSMedia.photos(data,ui.galleryAlbum).some(p=>p.id===Number(id)))ui.galleryAlbum=ICSMedia.album(data.photos.find(p=>p.id===Number(id))||{});ui.sub='photo';ui.galleryZoom=false;render();break;
         case 'gallery-step': galleryStep(cx, Number(id));break;
         case 'gallery-photo-zoom': ui.galleryZoom=!ui.galleryZoom;render();break;
         case 'gallery-menu': case 'gallery-share': case 'gallery-details': ui.overlay=action;renderOverlay();break;
+        case 'gallery-cluster-menu': ui.overlay='gallery-cluster';renderOverlay();break;
+        case 'gallery-cluster': ui.galleryCluster=id;ui.overlay='';renderOverlay();ui.sub='';render();break;
+        case 'gallery-groupby': ui.overlay='gallery-groupby';renderOverlay();break;
+        // AlbumPage.doCluster: the album's pictures clustered in an AlbumSetPage.
+        case 'gallery-groupby-pick': ui.overlay='';renderOverlay();ui.galleryScope=ui.galleryAlbum;ui.galleryScopeCluster=id;ui.sub='albumset';render();break;
+        case 'gallery-setas': ui.selectedPhoto=Number(id)||ui.selectedPhoto;ui.overlay='gallery-setas';renderOverlay();break;
+        // Wallpaper: CropImage with set-as-wallpaper; Contact photo: Contacts' picker, then the picture is the contact's.
+        case 'gallery-setas-pick': ui.overlay='';renderOverlay();if(id==='wallpaper'){ui.galleryZoom=false;ui.gallerySlideshow=false;ui.galleryCrop={...ICSMedia.cropDefault(),purpose:'wallpaper'};}else ui.sub='setas-contact';render();break;
+        case 'gallery-setas-contact': {const person=(data.contacts||[]).find(p=>String(p.id)===String(id));if(person){person.photo=ui.selectedPhoto;save();}ui.sub='photo';render();break;}
         // PhotoPage's Crop starts CropImage; Crop saves <name>-<n>.jpg beside the picture with its title and date
         // (saveLocalImage), and REQUEST_CROP's result shows the new picture. Cancel, Up and Back leave it unsaved.
         case 'gallery-crop': {const photo=data.photos.find(p=>p.id===Number(id));ui.overlay='';if(photo&&!photo.video){ui.selectedPhoto=photo.id;ui.galleryZoom=false;ui.gallerySlideshow=false;ui.galleryCrop=ICSMedia.cropDefault();}render();break;}
@@ -62,6 +73,12 @@
         case 'gallery-crop-save': {
           const photo=data.photos.find(p=>p.id===ui.selectedPhoto),c=ui.galleryCrop;
           if(!photo||!c){ui.galleryCrop=null;render();break;}
+          // Set picture as › Wallpaper: the selection becomes the wallpaper ("Setting wallpaper…"), no copy is saved.
+          if(c.purpose==='wallpaper'){
+            ui.overlay='gallery-wallpaper-saving';renderOverlay();
+            setTimeout(()=>{const data=cx.data;data.wallpaper=11;delete data.liveWallpaper;data.customWallpaper=photo.colors;data.customWallpaperPhoto={...clone(photo),id:Date.now(),source:clone(photo),crop:{x:c.x,y:c.y,w:c.w,h:c.h},rotation:0,zoom:1};save();ui.galleryCrop=null;if(ui.overlay==='gallery-wallpaper-saving')ui.overlay='';render();renderOverlay();},600);
+            break;
+          }
           ui.overlay='gallery-crop-saving';renderOverlay();
           setTimeout(()=>{
             const data=cx.data, copy={...clone(photo),id:Date.now(),album:ICSMedia.album(photo),source:clone(photo),crop:{x:c.x,y:c.y,w:c.w,h:c.h},rotation:0,zoom:1};
@@ -91,12 +108,16 @@
       const {ui, render, openApp} = c;
       // The Gallery's picker (GET_CONTENT from Email's Attach file) returns without a picture.
       if (ui.view === 'gallery' && ui.galleryPick && !ui.sub && !ui.overlay) { const caller = ui.galleryPick; ui.galleryPick = ''; openApp(caller, true); return true; }
-      if (ui.overlay === 'gallery-crop-saving') return true;
+      if (ui.overlay === 'gallery-crop-saving' || ui.overlay === 'gallery-wallpaper-saving') return true;
       if (ui.overlay) return false;
       if (ui.view === 'gallery' && ui.galleryCrop) { ui.galleryCrop=null;render();return true; }
       if (ui.view === 'gallery' && ui.gallerySlideshow) { ui.gallerySlideshow=false;render();return true; }
       if (ui.view === 'gallery' && ui.sub === 'movie') { ui.sub='photo';ui.galleryMovie=null;render();return true; }
       if (ui.view === 'gallery' && ui.sub === 'photo') { ui.sub='album';ui.galleryZoom=false;render();return true; }
+      if (ui.view === 'gallery' && ui.sub === 'setas-contact') { ui.sub='photo';render();return true; }
+      // A clustered album set returns to its album; a cluster's album to its set.
+      if (ui.view === 'gallery' && ui.sub === 'albumset') { ui.sub='album';ui.galleryAlbum=ui.galleryScope;render();return true; }
+      if (ui.view === 'gallery' && ui.sub === 'album') { const k=ICSMedia.parseKey(ui.galleryAlbum); if (k && k.scope) { ui.sub='albumset';ui.galleryScope=k.scope;ui.galleryScopeCluster=k.cluster;render();return true; } }
       return false;
     },
     // The photo page follows a sideways drag and moves to the next or previous picture past 53 dp.

@@ -4,7 +4,27 @@
   const e=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const palettes=[['#96c8d0','#e8ad7a','#364e59'],['#223850','#ce6979','#101d32'],['#67aab6','#f3d3a0','#21617a']];
   const album=photo=>photo.album || (photo.id<=4?'pictures':'camera');
-  const photos=(data,key)=>data.photos.filter(p=>!key||album(p)===key);
+  /* GalleryActionBar.sClusterItems (the IMM76I odex's <clinit>): the action bar's spinner titles, the Group by dialog's
+     titles and the clusterBy subtitle of a clustered album; no size cluster in this release. */
+  const CLUSTERS=[['album','Albums','By album',''],['location','Locations','By location','Location'],['time','Times','By time','Time'],['people','People','By people',''],['tag','Tags','By tags','']];
+  const base=(data,key)=>data.photos.filter(p=>!key||album(p)===key);
+  // A cluster's key is cluster|scope|id (scope '' is every picture, else the album or cluster it was grouped from).
+  const parseKey=key=>{const parts=String(key||'').split('|');return parts.length<3?null:{cluster:parts[0],scope:parts.slice(1,-1).join('|'),id:parts.at(-1)};};
+  /* FilterUtils' clustering of a set: By album its albums, LocationClustering one "No location" group (no picture here
+     has a place), TimeClustering a group per capture day, FaceClustering none, TagClustering "Untagged". */
+  function groups(data,cluster,scope='',locale='en-US') {
+    const list=photos(data,scope),key=id=>`${cluster}|${scope}|${id}`;
+    if(cluster==='location')return list.length?[{key:key('none'),name:'No location',translate:true,items:list}]:[];
+    if(cluster==='people')return [];
+    if(cluster==='tag')return list.length?[{key:key('none'),name:'Untagged',translate:true,items:list}]:[];
+    if(cluster==='time'){
+      const map=new Map();
+      for(const p of list){const day=p.created?new Date(p.created):null,id=day?`${day.getFullYear()}-${day.getMonth()+1}-${day.getDate()}`:'unknown';if(!map.has(id))map.set(id,{key:key(id),name:day?day.toLocaleDateString(locale,{month:'short',day:'numeric',year:'numeric'}):'Unknown',translate:!day,items:[]});map.get(id).items.push(p);}
+      return [...map.values()];
+    }
+    return ['camera','pictures'].map(id=>({key:scope?key(id):id,name:id==='camera'?'Camera':'Pictures',translate:true,camera:id==='camera',items:list.filter(p=>album(p)===id)})).filter(g=>g.items.length);
+  }
+  function photos(data,key){const k=parseKey(key);return k?groups(data,k.cluster,k.scope).find(g=>g.key===key)?.items||[]:base(data,key);}
   function settings(data) { return {flash:'auto',balance:'auto',exposure:0,scene:'auto',location:false,size:'2592x1944',focus:'auto',zoom:1,front:false,...data.cameraSettings}; }
   function scene(data) { const s=settings(data);return {colors:palettes[s.front?1:0],zoom:s.zoom,balance:s.balance,exposure:s.exposure,front:s.front}; }
   // A cropped copy (CropImage's saved picture) keeps its source and the crop as fractions of the source's picture;
@@ -44,6 +64,8 @@
   // Gallery2's own strings (stock-strings.js, group gallery): crop_action, crop_label, menu/crop.xml's cancel and
   // crop_save_text, saving_image.
   const G=(key,lang)=>{const row=window.StockStrings?.gallery?.[key];return row ? AndroidStrings.pick(row, lang, key) :key;};
+  const groupName=(g,t,lang)=>!g.translate?g.name:window.StockStrings?.gallery?.[g.name]?G(g.name,lang):t(g.name);
+  const setName=(data,key,t,lang)=>{const k=parseKey(key);if(!k)return t(key==='camera'?'Camera':'Pictures');const g=groups(data,k.cluster,k.scope,lang).find(g=>g.key===key);return g?groupName(g,t,lang):'';};
   // CropImage (com.android.gallery3d.app): the overlay action bar titled crop_label with menu/crop.xml's Cancel and Crop
   // (ifRoom|withText), and the CropView: the picture fitted to the view, HighlightRectangle's selection (setInitRectangle:
   // 0.3 either side of the centre on both axes when no aspect is asked for) outlined 3 px #008aff over a #a0000000
@@ -84,14 +106,25 @@
   function gallery(data,ui,t,lang) {
     if(ui.sub==='photo'&&ui.galleryCrop&&data.photos.some(p=>p.id===ui.selectedPhoto))return crop(data,ui,t,lang);
     const photo=data.photos.find(p=>p.id===ui.selectedPhoto),inPhoto=ui.sub==='photo',inAlbum=ui.sub==='album';
-    const items=photos(data,ui.galleryAlbum),title=inPhoto?photo?.name||t('Photo unavailable'):inAlbum?t(ui.galleryAlbum==='camera'?'Camera':'Pictures'):t('Albums');
+    // Set picture as › Contact photo: Contacts' ContactSelectionActivity ("Choose a contact") lists the contacts.
+    if(ui.sub==='setas-contact'){
+      const people=[...(data.contacts||[])].sort((a,b)=>String(a.name).localeCompare(String(b.name),lang)),pic=c=>{const ph=c.photo!=null&&data.photos.find(p=>String(p.id)===String(c.photo));return ph?image(ph):'assets/ic_contact_picture_holo_dark.png';};
+      return `<div class="app-view gallery-app gallery-setas-contacts"><header class="gallery-header">${icon('back','Back','people.png')}<h2 data-no-translate>${e(G('Choose a contact',lang))}</h2></header><div class="gallery-scroll">${people.map(c=>`<button class="gallery-contact-row" data-action="gallery-setas-contact" data-id="${c.id}"><img src="${pic(c)}" alt=""><span data-no-translate>${e(c.name)}</span></button>`).join('')}</div></div>`;
+    }
+    const items=photos(data,ui.galleryAlbum),title=inPhoto?photo?.name||t('Photo unavailable'):inAlbum?setName(data,ui.galleryAlbum,t,lang):t('Albums');
     // GET_CONTENT (Email's Attach file): AlbumSetPage titles the picker select_image and shows menu/pickup.xml's Cancel.
     if(ui.galleryPick&&!inPhoto)return `<div class="app-view gallery-app">${`<header class="gallery-header">${icon('back','Back','gallery.png')}<h2>${e(inAlbum?title:t('Select photo'))}</h2><button class="gallery-pick-cancel" data-action="gallery-pick-cancel">${e(t('Cancel'))}</button></header>`}<div class="gallery-scroll ${inAlbum?'gallery-photo-grid':'gallery-albums'}">${inAlbum?items.map(p=>`<button data-action="gallery-pick" data-id="${p.id}" aria-label="${e(p.name)}">${art(p)}</button>`).join(''):['camera','pictures'].map(key=>{const group=photos(data,key);return group.length?`<button class="gallery-album" data-action="gallery-album" data-id="${key}">${art(group[0])}<span><img src="assets/gallery-frame_overlay_gallery_${key==='camera'?'camera':'folder'}.png" alt="">${e(t(key==='camera'?'Camera':'Pictures'))}<small>${group.length}</small></span></button>`:'';}).join('')}</div></div>`;
     const header=`<header class="gallery-header">${icon('back','Back','gallery.png')}<h2>${e(title)}</h2>${inPhoto?icon('gallery-share','Share','gallery-ic_menu_share_holo_light.png'):!inAlbum?icon('gallery-camera','Camera','gallery-ic_menu_camera_holo_light.png'):icon('gallery-slideshow','Slideshow','gallery-ic_menu_slideshow_holo_light.png')}${(inPhoto||inAlbum)?icon('gallery-menu','More options','ic_menu_overflow.png'):''}</header>`;
     if(ui.sub==='movie'&&photo?.video&&window.ICSMovie)return ICSMovie.render(photo,{ui,t,art:art(photo),header:`<header class="gallery-header icm-bar">${icon('back','Back','gallery.png')}<h2>${e(photo.name)}</h2>${icon('gallery-share','Share','gallery-ic_menu_share_holo_light.png')}</header>`});
     if(inPhoto && photo)return `<div class="app-view gallery-app ${ui.gallerySlideshow?'gallery-slideshow':''}">${header}<div class="gallery-stage" data-gallery-swipe><button data-action="gallery-photo-zoom" class="gallery-image ${ui.galleryZoom?'zoomed':''}" aria-label="Zoom">${art(photo)}</button>${window.ICSMovie?ICSMovie.play(photo,t('Play video')):''}<button class="gallery-previous" data-action="gallery-step" data-id="-1" aria-label="Previous photo">‹</button><button class="gallery-next" data-action="gallery-step" data-id="1" aria-label="Next photo">›</button>${ui.gallerySlideshow?'<button class="gallery-stop" data-action="gallery-stop">Stop slideshow</button>':''}</div><div class="gallery-filmstrip">${items.map(p=>`<button class="${p.id===photo.id?'selected':''}" data-action="photo" data-id="${p.id}" aria-label="${e(p.name)}">${art(p)}</button>`).join('')}</div></div>`;
     if(inAlbum)return `<div class="app-view gallery-app">${header}<div class="gallery-scroll gallery-photo-grid">${items.map(p=>`<button data-action="photo" data-id="${p.id}" aria-label="${e(p.name)}">${art(p)}${window.ICSMovie?ICSMovie.slot(p):''}</button>`).join('')||'<p class="empty-note">No photos</p>'}</div></div>`;
-    return `<div class="app-view gallery-app">${header}<div class="gallery-scroll gallery-albums">${['camera','pictures'].map(key=>{const group=photos(data,key);return group.length?`<button class="gallery-album" data-action="gallery-album" data-id="${key}">${art(group[0])}<span><img src="assets/gallery-frame_overlay_gallery_${key==='camera'?'camera':'folder'}.png" alt="">${e(t(key==='camera'?'Camera':'Pictures'))}<small>${group.length}</small></span></button>`:'';}).join('')||'<p class="empty-note">No photos</p>'}</div></div>`;
+    /* AlbumSetPage: at the top GalleryActionBar's list navigation (Albums, Locations, Times, People, Tags) clusters every
+       picture; from Group by it shows the album's clusters under the album's name with the cluster as the subtitle. */
+    const scoped=ui.sub==='albumset',cluster=scoped?ui.galleryScopeCluster||'album':ui.galleryCluster||'album',spec=CLUSTERS.find(c=>c[0]===cluster)||CLUSTERS[0];
+    const sets=groups(data,cluster,scoped?ui.galleryScope||'':'',lang);
+    const head=scoped?`<h2 class="gallery-two-line" data-no-translate>${e(setName(data,ui.galleryScope,t,lang))}${spec[3]?`<small>${e(G(spec[3],lang))}</small>`:''}</h2>`:`<button class="gallery-spinner" data-action="gallery-cluster-menu" data-no-translate>${e(G(spec[1],lang))}</button>`;
+    const setHeader=`<header class="gallery-header">${icon('back','Back','gallery.png')}${head}${icon('gallery-camera','Camera','gallery-ic_menu_camera_holo_light.png')}</header>`;
+    return `<div class="app-view gallery-app">${setHeader}<div class="gallery-scroll gallery-albums">${sets.map(g=>`<button class="gallery-album" data-action="gallery-album" data-id="${e(g.key)}">${art(g.items[0])}<span><img src="assets/gallery-frame_overlay_gallery_${g.camera?'camera':'folder'}.png" alt="">${e(groupName(g,t,lang))}<small>${g.items.length}</small></span></button>`).join('')||(data.photos.length?'':'<p class="empty-note">No photos</p>')}</div></div>`;
   }
   /* Camera (CameraGoogle 4.0.4), portrait camera.xml: preview_frame.xml (the preview, focus_indicator's 120 dp ring,
      indicator_bar.xml's 48 dp bar along its bottom) over camera_control.xml's 76 dp bg_camera_pattern panel (mode_picker's
@@ -155,7 +188,16 @@
     const p=data.photos.find(p=>p.id===ui.selectedPhoto),s=settings(data);
     const menu=body=>`<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu media-menu">${body}</div>`;
     const item=(action,label,id='')=>`<button data-action="${action}" data-id="${e(id)}">${e(t(label))}</button>`;
-    if(ui.overlay==='gallery-menu')return menu(ui.sub==='photo'?item('gallery-slideshow','Slideshow')+item('gallery-rotate','Rotate left','-90')+item('gallery-rotate','Rotate right','90')+(p&&!p.video?`<button data-action="gallery-crop" data-id="${p.id}">${e(G('Crop',lang))}</button>`:'')+item('gallery-details','Details')+item('photo-wallpaper','Set wallpaper',p?.id)+item('photo-delete','Delete',p?.id):item('gallery-slideshow','Slideshow'));
+    const image_=p&&!p.video;
+    if(ui.overlay==='gallery-menu')return menu(ui.sub==='photo'?item('photo-delete','Delete',p?.id)+item('gallery-slideshow','Slideshow')+(image_?item('gallery-rotate','Rotate left','-90')+item('gallery-rotate','Rotate right','90')+`<button data-action="gallery-crop" data-id="${p.id}">${e(G('Crop',lang))}</button>`:'')+item('gallery-details','Details')+(image_?`<button data-action="gallery-setas" data-id="${p.id}" data-no-translate>${e(G('Set picture as',lang))}</button>`:''):`<button data-action="gallery-groupby" data-no-translate>${e(G('Group by',lang))}</button>`);
+    // GalleryActionBar's list navigation, and showClusterDialog's "Group by" (FilterUtils.setupMenuItems: By album only
+    // in a plain album, an applied cluster left out).
+    if(ui.overlay==='gallery-cluster'){const now=ui.galleryCluster||'album';return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu media-menu gallery-cluster-menu" role="listbox" data-no-translate>${CLUSTERS.map(([id,label])=>`<button data-action="gallery-cluster" data-id="${id}" role="option" aria-selected="${id===now}">${e(G(label,lang))}</button>`).join('')}</div>`;}
+    if(ui.overlay==='gallery-groupby'){const k=parseKey(ui.galleryAlbum),applied=new Set();for(let x=k;x;x=parseKey(x.scope))applied.add(x.cluster);const rows=CLUSTERS.filter(([id])=>!applied.has(id)&&(id!=='album'||!k));return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog gallery-groupby" role="dialog" aria-label="${e(G('Group by',lang))}" data-no-translate><h3>${e(G('Group by',lang))}</h3>${rows.map(([id,,label])=>`<button class="gallery-dialog-row" data-action="gallery-groupby-pick" data-id="${id}">${e(G(label,lang))}</button>`).join('')}</div>`;}
+    // Set picture as: Intent.createChooser over ACTION_ATTACH_DATA's two handlers in the image, Contacts'
+    // AttachPhotoActivity ("Contact photo") and Gallery's Wallpaper ("Wallpaper").
+    if(ui.overlay==='gallery-setas')return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog gallery-setas" role="dialog" aria-label="${e(G('Set picture as',lang))}" data-no-translate><h3>${e(G('Set picture as',lang))}</h3>${[['contact','people.png','Contact photo'],['wallpaper','gallery.png','Wallpaper']].map(([id,src,label])=>`<button class="gallery-dialog-row" data-action="gallery-setas-pick" data-id="${id}"><img src="assets/${src}" alt=""><span>${e(G(label,lang))}</span></button>`).join('')}</div>`;
+    if(ui.overlay==='gallery-wallpaper-saving')return `<div class="ga-scrim"></div><div class="ga-dialog ga-alert" role="alertdialog" aria-label="${e(G('Setting wallpaper…',lang))}"><div class="ga-progress"><span class="ga-spinner" aria-hidden="true"><img src="assets/ga-spinner_48_outer_holo.png" alt=""><img src="assets/ga-spinner_48_inner_holo.png" alt=""></span><span>${e(G('Setting wallpaper…',lang))}</span></div></div>`;
     if(ui.overlay==='gallery-crop-saving')return `<div class="ga-scrim"></div><div class="ga-dialog ga-alert" role="alertdialog" aria-label="${e(G('Saving picture…',lang))}"><div class="ga-progress"><span class="ga-spinner" aria-hidden="true"><img src="assets/ga-spinner_48_outer_holo.png" alt=""><img src="assets/ga-spinner_48_inner_holo.png" alt=""></span><span>${e(G('Saving picture…',lang))}</span></div></div>`;
     if(ui.overlay==='gallery-share')return menu(item('gallery-share-message','Messaging'));
     if(ui.overlay==='camera-setting')return cameraPopup(data,ui);
@@ -163,5 +205,5 @@
     if(ui.overlay==='gallery-details')return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog media-details" role="dialog" aria-label="Details"><h3>Details</h3><dl><dt>Name</dt><dd>${e(p?.name)}</dd><dt>Album</dt><dd>${e(t(album(p||{})==='camera'?'Camera':'Pictures'))}</dd><dt>Dimensions</dt><dd>${p?size(p).join(' × '):''}</dd><dt>Rotation</dt><dd>${p?.rotation||0}°</dd>${p?.created?`<dt>Date</dt><dd>${e(new Date(p.created).toLocaleString(locale))}</dd>`:''}</dl><div class="settings-dialog-actions">${item('close-overlay','OK')}</div></div>`;
     return '';
   }
-  window.ICSMedia={size,image,art,album,photos,settings,scene,gallery,camera,overlay,cropDefault,cropDrag,PREF};
+  window.ICSMedia={CLUSTERS,groups,parseKey,size,image,art,album,photos,settings,scene,gallery,camera,overlay,cropDefault,cropDrag,PREF};
 })();
