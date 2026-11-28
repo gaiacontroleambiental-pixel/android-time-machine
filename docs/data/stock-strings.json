@@ -5842,7 +5842,8 @@
    "@text_scale:2": "GoogleEarth:@array/settings_text_scale:2",
    "Show Terrain": "GoogleEarth:settings_use_terrain",
    "Use elevation data to show the view in 3D": "GoogleEarth:settings_use_terrain_summary_on",
-   "Don't show the terrain surface": "GoogleEarth:settings_use_terrain_summary_off"
+   "Don't show the terrain surface": "GoogleEarth:settings_use_terrain_summary_off",
+   "Clear Search Results": "GoogleEarth:menu_clear"
   },
   "maps": {
    "Maps": "Maps:MAPS_APP_NAME",

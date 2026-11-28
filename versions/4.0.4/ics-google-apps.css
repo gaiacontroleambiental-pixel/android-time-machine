@@ -483,3 +483,16 @@
 .ga-books .ga-bk-popup{right:auto;z-index:31;background:#fafafa;border-color:#00000026;color:#222}
 .ga-books .ga-bk-popup button{color:#222}
 .ga-bk-remove p{margin:0;padding:calc(16 * var(--dp));font-size:calc(16 * var(--dp))}
+/* Talk's SetStatusFragment (set_status_fragment_phone.xml): the 80 dp avatar beside the presence button, the white
+   80 dp Status message field and the recent statuses button. */
+.ga-tk-status{background:#000;color:#fff}
+.ga-tk-status-row{display:flex;height:calc(80 * var(--dp))}
+.screen .ga-tk-avatar{flex:none;width:calc(80 * var(--dp));height:calc(80 * var(--dp));padding:0;border:0;background:#222}
+.ga-tk-avatar img{width:100%;height:100%;object-fit:cover}
+.screen .ga-tk-presence{flex:1;border:0;color:#fff;font-size:calc(22 * var(--dp));text-align:left;padding:0 calc(16 * var(--dp))}
+.screen .ga-tk-status-input{display:block;width:100%;height:calc(80 * var(--dp));padding:0 calc(16 * var(--dp));border:0;background:#fff;color:#000;font-size:calc(18 * var(--dp));outline:0;box-sizing:border-box}
+.screen .ga-tk-recent{display:block;width:100%;height:calc(80 * var(--dp));border:0;border-bottom:calc(1 * var(--dp)) solid #ffffff26;background:none;color:#fff;font-size:calc(18 * var(--dp));text-align:left;padding:0 calc(16 * var(--dp))}
+.ga-tk-recent:disabled{color:#ffffff4d}
+/* Google+'s Stream bar while it refreshes: the indeterminate progress in the Refresh icon's place. */
+.ga-gp-refreshing{flex:none;width:calc(24 * var(--dp));height:calc(24 * var(--dp));margin:0 calc(12 * var(--dp));border:calc(3 * var(--dp)) solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:ga-gp-spin .8s linear infinite}
+@keyframes ga-gp-spin{to{transform:rotate(360deg)}}

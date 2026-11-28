@@ -269,6 +269,7 @@ versions/4.0.4/assets/ga-gp-home_screen_profile_icon_default.png	03970a7ac26f89c
 versions/4.0.4/assets/ga-gp-home_screen_stream_icon_default.png	f2e5e1212b8487f9	copy	maguro:/system/app/PlusOne.apk!res/drawable-xhdpi/home_screen_stream_icon_default.png	drawable-xhdpi		f2e5e1212b8487f9
 versions/4.0.4/assets/ga-gp-ic_comment.png	f506edc650077569	copy	maguro:/system/app/PlusOne.apk!res/drawable-xhdpi/ic_comment.png	drawable-xhdpi		f506edc650077569
 versions/4.0.4/assets/ga-gp-ic_menu_new_post_action_bar.png	c0d62822bc3af83b	copy	maguro:/system/app/PlusOne.apk!res/drawable-xhdpi/ic_menu_new_post_action_bar.png	drawable-xhdpi		c0d62822bc3af83b
+versions/4.0.4/assets/ga-gp-ic_menu_refresh.png	31fc8351c868378f	copy	maguro:/system/app/PlusOne.apk!res/drawable-xhdpi-v11/ic_menu_refresh.png	drawable-xhdpi-v11		31fc8351c868378f
 versions/4.0.4/assets/ga-ic_audio_phone.png	6b75f3d1e7bc6cdb	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_audio_phone.png	drawable-xhdpi		6b75f3d1e7bc6cdb
 versions/4.0.4/assets/ga-ic_audio_ring_notif.png	d1d2d68b2f15c829	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_audio_ring_notif.png	drawable-xhdpi		d1d2d68b2f15c829
 versions/4.0.4/assets/ga-ic_audio_ring_notif_mute.png	9f5ee32e3421794b	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_audio_ring_notif_mute.png	drawable-xhdpi		9f5ee32e3421794b

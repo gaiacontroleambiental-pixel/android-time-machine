@@ -98,6 +98,8 @@
       if (ui.view === 'play-books' && ui.gaSub === 'read' && (ui.gaBkSpin || ui.gaBkOptions || ui.gaBkToc)) { if (ui.gaBkSpin) ui.gaBkSpin = ''; else if (ui.gaBkOptions) ui.gaBkOptions = false; else ui.gaBkToc = false; render(); return true; }
       if (ui.view === 'play-books') { ui.gaBkSpin = ''; ui.gaBkOptions = false; ui.gaBkToc = false; }
       // Talk: an open dialog first; Friend info returns to its chat, Blocked friends to Talk settings.
+      // Talk's status screen: its dialog first.
+      if (ui.view === 'talk' && ui.gaSub === 'status' && ui.gaTkStatusDialog) { ui.gaTkStatusDialog = ''; render(); return true; }
       if (ui.view === 'talk' && (ui.gaTkDialog || ui.gaSub === 'info' || ui.gaSub === 'blocked')) { if (ui.gaTkDialog) ui.gaTkDialog = null; else ui.gaSub = ui.gaSub === 'info' ? 'chat' : 'settings'; render(); return true; }
       if (ui.view === 'google-plus' && !ui.overlay && PlusPost.back(ui)) { render(); return true; }
       if ((ui.view === 'youtube' || ui.view === 'play-movies' || ui.view === 'play-books' || ui.view === 'search') && !ui.overlay && ICSGoogleApps.back(googleAppsContext())) return true;

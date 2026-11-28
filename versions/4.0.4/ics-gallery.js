@@ -6,7 +6,7 @@
      to Messaging, the clips' movie player
    - the albums' cluster spinner (Albums, Locations, Times, People, Tags), an album's Group by (its clusters in an
      AlbumSetPage), Set picture as (Contact photo through Contacts' picker, Wallpaper through CropImage)
-   - GET_CONTENT for Email's and Gmail's Attach file: a picked picture goes back to the app that asked; Back returns
+   - GET_CONTENT for Email's and Gmail's Attach file and Talk's Change picture: a picked picture goes back to the app that asked; Back returns
      without one. */
 (() => {
   'use strict';
@@ -51,7 +51,7 @@
         case 'gallery-camera': openApp('camera'); break;
         case 'gallery-album': ui.galleryAlbum=id; ui.sub='album';ui.gallerySlideshow=false;render();break;
         // GET_CONTENT hands the picture back to whichever app asked: Email or Gmail.
-        case 'gallery-pick': { const photo = data.photos.find(p => p.id === Number(id)), caller = ui.galleryPick; ui.galleryPick = ''; ui.sub = ''; openApp(caller, true); if (caller === 'gmail') ICSGmail.attach(cx.gmailContext(), photo); else ICSEmail.attach(cx.emailContext(), photo); render(); break; }
+        case 'gallery-pick': { const photo = data.photos.find(p => p.id === Number(id)), caller = ui.galleryPick; ui.galleryPick = ''; ui.sub = ''; openApp(caller, true); if (caller === 'talk') { if (photo) data.talkAvatar = clone(photo); ui.gaSub = 'status'; save(); render(); break; } if (caller === 'gmail') ICSGmail.attach(cx.gmailContext(), photo); else ICSEmail.attach(cx.emailContext(), photo); render(); break; }
         case 'gallery-pick-cancel': { const caller = ui.galleryPick || 'email'; ui.galleryPick = ''; ui.sub = ''; openApp(caller, true); break; }
         case 'photo': ui.selectedPhoto=Number(id);if(!ICSMedia.photos(data,ui.galleryAlbum).some(p=>p.id===Number(id)))ui.galleryAlbum=ICSMedia.album(data.photos.find(p=>p.id===Number(id))||{});ui.sub='photo';ui.galleryZoom=false;render();break;
         case 'gallery-step': galleryStep(cx, Number(id));break;

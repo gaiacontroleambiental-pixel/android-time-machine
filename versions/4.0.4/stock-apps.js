@@ -133,7 +133,8 @@
       if (ctx.ui?.mapsMenu === 'layers') return [['traffic', 'Traffic'], ['satellite', 'Satellite'], ['terrain', 'Terrain'], ['bicycling', 'Bicycling']].map(([id, key]) => ({action: 'maps-layer', id, title: mp(key)})).concat([{action: 'maps-layer', id: '', title: mp('Clear map')}]);
       return [{action: 'maps-clear', title: mp('Clear map')}, {action: 'mps-settings', id: 'settings', title: mp('Settings')}, {action: 'sa-unsupported', title: mp('Help')}];
     }
-    if (view === 'earth') { const ea = key => S(ctx, 'earth', key); return [['Settings', 'earth-settings'], ['Help'], ['Terms Of Service']].map(([key, action = 'sa-unsupported']) => ({action, title: ea(key)})); }
+    // main.xml's overflow: Settings, Help, Clear Search Results (shown after a search), Terms Of Service.
+    if (view === 'earth') { const ea = key => S(ctx, 'earth', key); return [['Settings', 'earth-settings'], ['Help'], ...(ctx.ui?.earthQuery ? [['Clear Search Results', 'earth-clear']] : []), ['Terms Of Service']].map(([key, action = 'sa-unsupported']) => ({action, title: ea(key)})); }
     // main_menu.xml (Refresh, Settings), webview_menu.xml on a story (Share story), none on the settings.
     if (view === 'news-weather') { const n = key => S(ctx, 'news', key); return ctx.ui?.newsSub === 'settings' ? [] : ctx.ui?.newsSub === 'story' ? [{action: 'news-share', title: n('Share story')}] : [{action: 'sa-news-refresh', title: n('Refresh')}, {action: 'news-settings', title: n('Settings')}]; }
     return [];

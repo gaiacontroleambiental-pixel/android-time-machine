@@ -45,6 +45,14 @@
     "No posts found.": {"res": "PlusOne:no_posts", "hu": "Nincsenek bejegyzések.", "de": "Keine Beiträge gefunden", "fr": "Aucun post", "es": "No hay publicaciones."},
     "Just now": {"res": "PlusOne:posted_just_now", "hu": "Most", "de": "Jetzt gerade", "fr": "À l'instant", "es": "Ahora mismo"},
     "Friends list": {"res": "Talk:menu_view_roster", "hu": "Ismerőslista", "de": "Kontaktliste", "fr": "Liste d'amis", "es": "Lista de amigos"},
+    "Talk: Status": {"res": "Talk:set_status_activity_title", "hu": "Állapot", "de": "Status", "fr": "État", "es": "Estado", "en": "Status"},
+    "Talk: Status message": {"res": "Talk:custom_status_hint", "hu": "Állapotüzenet", "de": "Statusnachricht", "fr": "Disponibilité", "es": "Mensaje de estado", "en": "Status message"},
+    "Talk: recent statuses": {"res": "Talk:choose_custom_status", "hu": "Váltás nemrég használt állapotra...", "de": "Zu einem vor Kurzem verwendeten Status wechseln...", "fr": "Sélectionnez une disponibilité récemment utilisée…", "es": "Cambiar a un estado utilizado recientemente", "en": "Change to a recently-used status…"},
+    "Talk: Clear history": {"res": "Talk:clear_status_list", "hu": "Előzmények törlése", "de": "Verlauf löschen", "fr": "Effacer l'historique", "es": "Borrar historial", "en": "Clear history"},
+    "Talk: Change picture": {"res": "Talk:change_avatar_dialog_title", "hu": "Kép megváltoztatása", "de": "Bild ändern", "fr": "Changer d'image", "es": "Cambiar imagen", "en": "Change picture"},
+    "Talk: Select from Gallery": {"res": "Talk:pick_photo", "hu": "Kiválasztás a Galériából", "de": "Aus Galerie auswählen", "fr": "Sélectionner une image dans la galerie", "es": "Seleccionar de la galería", "en": "Select from Gallery"},
+    "Talk: Take with Camera": {"res": "Talk:take_photo", "hu": "Készítés kamerával", "de": "Mit der Kamera aufnehmen", "fr": "Utiliser l'appareil photo", "es": "Usar la cámara", "en": "Take with Camera"},
+    "Talk: Remove": {"res": "Talk:remove_photo", "hu": "Eltávolítás", "de": "Entfernen", "fr": "Supprimer", "es": "Eliminar", "en": "Remove"},
     "Available": {"res": "Talk:presence_available", "hu": "Elérhető", "de": "Verfügbar", "fr": "Disponible", "es": "Disponible"},
     "Busy": {"res": "Talk:presence_busy", "hu": "Elfoglalt", "de": "Nicht verfügbar", "fr": "Ne pas déranger", "es": "Ocupado/a"},
     "Away": {"res": "Talk:presence_away", "hu": "Nincs a gépnél", "de": "Nicht da", "fr": "Absent", "es": "Ausente"},
@@ -197,6 +205,11 @@
     "Display options": {"res": "Talk:menu_sort_header", "hu": "Megjelenítési beállítások", "de": "Anzeigeoptionen", "fr": "Options d'affichage", "es": "Mostrar opciones"},
     "End all chats": {"res": "Talk:menu_leave_all_chats", "hu": "Minden csevegés befejezése", "de": "Alle Chats beenden", "fr": "Quitter tous les chats", "es": "Finalizar todos los chats"},
     "Sign out": {"res": "Talk:menu_sign_out", "hu": "Kijelentkezés", "de": "Abmelden", "fr": "Se déconnecter", "es": "Salir"},
+    "G+: Refresh": {"res": "PlusOne:menu_refresh", "hu": "Frissítés", "de": "Aktualisieren", "fr": "Actualiser", "es": "Actualizar", "en": "Refresh"},
+    "G+: Search": {"res": "PlusOne:menu_search", "hu": "Keresés", "de": "Suchen", "fr": "Rechercher", "es": "Buscar", "en": "Search"},
+    "G+: Check in": {"res": "PlusOne:menu_checkin", "hu": "Bejelentkezés", "de": "Check-in", "fr": "Check-in", "es": "Registrar una visita", "en": "Check in"},
+    "G+: Choose circles": {"res": "PlusOne:menu_select_circles", "hu": "Körök kiválasztása", "de": "Kreise wählen", "fr": "Choisir des cercles", "es": "Elegir círculos", "en": "Choose circles"},
+    "G+: Help": {"res": "PlusOne:menu_home_help", "hu": "Súgó", "de": "Hilfe", "fr": "Aide", "es": "Ayuda", "en": "Help"},
     "Invites": {"res": "Talk:menu_show_invites", "hu": "Meghívások", "de": "Einladungen", "fr": "Invités", "es": "Invitados"},
     "Friend info": {"res": "Talk:menu_user_info", "hu": "Ismerős adatai", "de": "Kontaktinfo", "fr": "Infos sur l'ami", "es": "Información de tu amigo/a"},
     "Add to chat": {"res": "Talk:menu_add_contact", "hu": "Hozzáadás a csevegéshez", "de": "Zum Chatten einladen", "fr": "Ajouter au chat", "es": "Añadir al chat"},
@@ -376,7 +389,9 @@
     if (sub === 'stream') {
       const tab = ui.gaStream || 'All circles', plus = data.gaPlus || [];
       const posts = tab === 'Nearby' ? POSTS.slice(0, 1) : tab === "What's hot" ? POSTS.slice(2) : POSTS;
-      return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Stream'), newPost + more(), true)}${tabs(['All circles', 'Nearby', "What's hot"].map(t => [t, T(lang, t)]), tab, 'ga-stream')}<div class="ga-scroll ga-gp-stream">${[...(tab === 'All circles' && ctx.plus ? window.PlusPost.posts(ctx.plus) : []), ...posts].map(p => `<article class="ga-post"><header><img src="${AVATAR.gplus}" alt=""><span><b>${e(p.name)}</b><small>${e(p.time)}</small></span></header><p>${e(p.text)}</p>${ctx.plus && p.mine ? window.PlusPost.place(ctx.plus, p) : ''}${p.photo != null && window.StockApps ? `<div class="ga-gp-photo">${StockApps.thumb(p.photo)}</div>` : ''}<footer><button class="ga-plus${plus.includes(p.id) ? ' on' : ''}" data-action="ga-plus" data-id="${p.id}">+${p.plus + (plus.includes(p.id) ? 1 : 0)}</button><span><img src="assets/ga-gp-ic_comment.png" alt=""> ${p.comments ?? 0}</span>${ctx.plus ? window.PlusPost.del(ctx.plus, p) : ''}</footer></article>`).join('')}</div>${window.PlusPost?.overlay(ctx.plus) || ''}</div>`;
+      // streams_menu.xml: Refresh and New post always on the bar; a refresh turns the icon into the bar's progress.
+      const refresh = ui.gaGpRefreshing ? '<span class="ga-gp-refreshing" role="progressbar"></span>' : icon('ga-gp-refresh', T(lang, 'G+: Refresh'), 'ga-gp-ic_menu_refresh');
+      return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Stream'), refresh + newPost + more(), true)}${tabs(['All circles', 'Nearby', "What's hot"].map(t => [t, T(lang, t)]), tab, 'ga-stream')}<div class="ga-scroll ga-gp-stream">${[...(tab === 'All circles' && ctx.plus ? window.PlusPost.posts(ctx.plus) : []), ...posts].map(p => `<article class="ga-post"><header><img src="${AVATAR.gplus}" alt=""><span><b>${e(p.name)}</b><small>${e(p.time)}</small></span></header><p>${e(p.text)}</p>${ctx.plus && p.mine ? window.PlusPost.place(ctx.plus, p) : ''}${p.photo != null && window.StockApps ? `<div class="ga-gp-photo">${StockApps.thumb(p.photo)}</div>` : ''}<footer><button class="ga-plus${plus.includes(p.id) ? ' on' : ''}" data-action="ga-plus" data-id="${p.id}">+${p.plus + (plus.includes(p.id) ? 1 : 0)}</button><span><img src="assets/ga-gp-ic_comment.png" alt=""> ${p.comments ?? 0}</span>${ctx.plus ? window.PlusPost.del(ctx.plus, p) : ''}</footer></article>`).join('')}</div>${window.PlusPost?.overlay(ctx.plus) || ''}</div>`;
     }
     if (sub === 'photos') return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Photos'), '', true)}<div class="ga-scroll ga-gp-photos"><h3>${e(T(lang, 'Your albums'))}</h3><div class="ga-grid">${(data.photos || []).map(p => `<span class="ga-photo" style="background:linear-gradient(135deg,${p.colors?.[0] || '#555'},${p.colors?.[2] || '#222'})"><em>${e(p.name)}</em></span>`).join('')}</div></div></div>`;
     if (sub === 'circles') return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Circles'), '', true)}<div class="ga-scroll">${(data.contacts || []).map(c => `<div class="ga-person"><img src="${AVATAR.gplus}" alt=""><b>${e(c.name)}</b></div>`).join('')}</div></div>`;
@@ -457,9 +472,31 @@
     return `<div class="app-view ga-app ga-talk nwp">${head('ga-tk-lightbar', 'talk', T(lang, 'Blocked friends'), '', true)}<div class="nwp-list">${list.length ? list.map(c => `<button class="nwp-row" data-action="ga-talk-unblock" data-id="${c.id}"><span><b>${e(c.name)}</b></span></button>`).join('') : `<p class="ga-tk-empty">${e(T(lang, "You haven't blocked any friends."))}</p>`}</div></div>`;
   }
   const PRESENCE = {1: 'Available', 2: 'Away', 3: 'Busy', 4: 'Offline'};
+  /* SetStatusFragment on a phone (set_status_fragment_phone.xml): the 80 dp avatar, the presence button on its
+     colour (holo_green_light, holo_red_light, grey for Invisible), the white Status message field and "Change to a
+     recently-used status…"; the avatar opens AvatarPicker's "Change picture" (Select from Gallery, Take with Camera,
+     and Remove once there is a picture). */
+  const PRESENCE_COLOR = {Available: '#99cc00', Busy: '#ff4444', Invisible: '#888888'};
+  const talkAvatar = data => data.talkAvatar && window.ICSMedia ? ICSMedia.image(data.talkAvatar) : AVATAR.talk;
+  function talkStatus(ctx) {
+    const {ui, lang, data} = ctx, status = ui.gaPresence || 'Available', d = ui.gaTkStatusDialog;
+    const rows = (items, action) => items.map(([id, label, on]) => `<button type="button" data-action="${action}" data-id="${e(id)}"${on === undefined ? '' : ` role="radio" aria-checked="${on}"`}><span>${e(label)}</span>${on === undefined ? '' : `<i class="mps-radio${on ? ' on' : ''}"></i>`}</button>`).join('');
+    const box = (title, body) => `<button type="button" class="mps-scrim" data-action="ga-tk-status-dialog" data-id="" aria-label="${e(T(lang, 'Cancel'))}"></button><div class="mps-dialog ga-tk-status-dialog" role="dialog" aria-label="${e(title)}"><h3>${e(title)}</h3><div class="mps-choices">${body}</div></div>`;
+    const dialog = d === 'avatar' ? box(T(lang, 'Talk: Change picture'), rows([['pick', T(lang, 'Talk: Select from Gallery')], ['take', T(lang, 'Talk: Take with Camera')], ...(data.talkAvatar ? [['remove', T(lang, 'Talk: Remove')]] : [])], 'ga-tk-avatar'))
+      : d === 'presence' ? box(T(lang, 'Talk: Status'), rows(['Available', 'Busy', 'Invisible'].map(p => [p, T(lang, p), p === status]), 'ga-tk-presence-pick'))
+      : d === 'recent' ? box(T(lang, 'Talk: recent statuses'), rows([...(data.talkRecent || []).map(m => [m, m]), ['', T(lang, 'Talk: Clear history')]], 'ga-tk-recent-pick')) : '';
+    return `<div class="app-view ga-app ga-talk ga-tk-status mps-dark">${head('ga-talk-bar', 'talk', T(lang, 'Talk: Status'), '', true)}<div class="ga-tk-status-row"><button class="ga-tk-avatar" data-action="ga-tk-status-dialog" data-id="avatar" aria-label="${e(T(lang, 'Talk: Change picture'))}"><img src="${talkAvatar(data)}" alt=""></button><button class="ga-tk-presence" style="background:${PRESENCE_COLOR[status]}" data-action="ga-tk-status-dialog" data-id="presence">${e(T(lang, status))}</button></div><input class="ga-tk-status-input" data-ga-tk-status value="${e(data.talkStatus || '')}" placeholder="${e(T(lang, 'Talk: Status message'))}" aria-label="${e(T(lang, 'Talk: Status message'))}" maxlength="140"><button class="ga-tk-recent" data-action="ga-tk-status-dialog" data-id="recent"${(data.talkRecent || []).length ? '' : ' disabled'}>${e(T(lang, 'Talk: recent statuses'))}</button>${dialog}</div>`;
+  }
+  // The status message is kept as it is typed; a finished one joins the recent statuses.
+  globalThis.document?.addEventListener('input', event => { if (talkCtx?.ui.view === 'talk' && event.target.matches?.('[data-ga-tk-status]')) { talkCtx.data.talkStatus = event.target.value; talkCtx.save(); } });
+  globalThis.document?.addEventListener('change', event => {
+    if (talkCtx?.ui.view !== 'talk' || !event.target.matches?.('[data-ga-tk-status]')) return;
+    const m = event.target.value.trim(); if (m) { talkCtx.data.talkRecent = [m, ...(talkCtx.data.talkRecent || []).filter(x => x !== m)].slice(0, 10); talkCtx.save(); }
+  });
   function talk(ctx) {
     const {ui, lang, data} = ctx, chats = data.talkChats || [];
     talkCtx = ctx;
+    if (ui.gaSub === 'status') return talkStatus(ctx);
     if (ui.gaSub === 'settings') return talkSettings(ctx);
     if (ui.gaSub === 'blocked') return talkBlocked(ctx);
     if (ui.gaSub === 'info') return talkInfo(ctx);
@@ -483,7 +520,7 @@
       return `<div class="app-view ga-app ga-talk">${head('ga-talk-bar', 'talk', AndroidStrings.format(T(lang, 'Chats matching "%1$s"'), ui.gaTalkQ || ''), '', true)}<div class="ga-tk-results-head"><span></span><span>${hits.length}</span></div><div class="ga-scroll ga-tk-results">${hits.map(({c, m}) => `<button class="ga-tk-hit" data-action="ga-talk-open" data-id="${c.id}"><b>${e(c.name)}</b><span>${e(m.body)}</span><small><img src="assets/ga-tk-ic_email_caret_double.png" alt="">${e(m.mine ? ctx.account : c.name)}</small></button>`).join('')}</div></div>`;
     }
     const status = ctx.ui.gaPresence || 'Available';
-    return `<div class="app-view ga-app ga-talk">${head('ga-talk-bar', 'talk', T(lang, 'Friends list'), icon('ga-talk-search', T(lang, 'Search'), 'ga-tk-ic_menu_search_holo_dark') + icon('ga-talk-add', T(lang, 'Add friend'), 'ga-tk-ic_menu_add_buddy_holo_light') + more())}<button class="ga-talk-self" data-action="ga-presence"><img src="${AVATAR.talk}" alt=""><span><b>${e(ctx.account)}</b><small><i class="dot ${status.toLowerCase()}"></i>${e(T(lang, status))}</small></span></button><div class="ga-scroll">${talkFriends(ctx).map(c => { const p = PRESENCE[c.id] || 'Offline'; return `<button class="ga-buddy ${p === 'Offline' ? 'off' : ''}" data-action="ga-talk-open" data-id="${c.id}"><img src="${AVATAR.talk}" alt=""><span><b>${e(talkName(data, c))}</b><small>${e(T(lang, p))}</small></span><i class="dot ${p.toLowerCase()}"></i></button>`; }).join('')}</div>${talkDialog(ctx)}</div>`;
+    return `<div class="app-view ga-app ga-talk">${head('ga-talk-bar', 'talk', T(lang, 'Friends list'), icon('ga-talk-search', T(lang, 'Search'), 'ga-tk-ic_menu_search_holo_dark') + icon('ga-talk-add', T(lang, 'Add friend'), 'ga-tk-ic_menu_add_buddy_holo_light') + more())}<button class="ga-talk-self" data-action="ga-tk-status"><img src="${talkAvatar(data)}" alt=""><span><b>${e(ctx.account)}</b><small><i class="dot ${status.toLowerCase()}"></i>${e(data.talkStatus || T(lang, status))}</small></span></button><div class="ga-scroll">${talkFriends(ctx).map(c => { const p = PRESENCE[c.id] || 'Offline'; return `<button class="ga-buddy ${p === 'Offline' ? 'off' : ''}" data-action="ga-talk-open" data-id="${c.id}"><img src="${AVATAR.talk}" alt=""><span><b>${e(talkName(data, c))}</b><small>${e(T(lang, p))}</small></span><i class="dot ${p.toLowerCase()}"></i></button>`; }).join('')}</div>${talkDialog(ctx)}</div>`;
   }
 
   // ---- YouTube 3.5.5 ----
@@ -735,6 +772,7 @@
         bk('ga-bk-aloud', ui.gaBkAloud ? 'Stop reading aloud' : 'Read aloud', {disabled: !globalThis.speechSynthesis}), bk('ga-unsupported', 'Help')];
     }
     // home.xml's overflow, then fragment_carousel.xml's: Make available offline is hidden while its panel shows.
+    if (ctx.view === 'google-plus' && ui.gaSub === 'stream' && !ui.gppDraft && !ui.gppPrefs) return [item('ga-unsupported', 'G+: Search'), item('ga-unsupported', 'G+: Check in'), item('ga-unsupported', 'G+: Choose circles'), item('gpp-settings', 'Settings'), item('ga-unsupported', 'Send feedback'), item('ga-unsupported', 'G+: Help')];
     if (ctx.view === 'google-plus') return ui.gppDraft || ui.gppPrefs ? [] : [item('gpp-settings', 'Settings'), item('ga-unsupported', 'Send feedback'), item('ga-unsupported', 'Sign out')];
     if (ctx.view === 'play-books') return [['ga-bk-refresh', 'Refresh'], ['ga-unsupported', 'Accounts'], ['ga-unsupported', 'Help'], ...(ui.gaBkOffline ? [] : [['ga-bk-offline', 'Make available offline']]), ctx.data?.gaBkView === 'list' ? ['ga-bk-view', 'View as carousel'] : ['ga-bk-view', 'View as list']].map(([action, key]) => ({action, title: BS(lang, key), id: ''}));
     if (ctx.view === 'search') return [item('ga-qsb-page', 'QSB: Settings', 'settings'), item('ga-qsb-help', 'QSB: Help')];
@@ -1028,8 +1066,23 @@
     switch (action) {
       case 'ga-gp-open': if (['stream', 'photos', 'circles'].includes(id)) { ui.gaSub = id; ctx.render(); } else if (id === 'messenger') ctx.openApp('messenger'); else ctx.toast('This feature is not part of the simulator.'); break;
       case 'ga-stream': ui.gaStream = id; ctx.render(); break;
+      case 'ga-gp-refresh': ui.gaGpRefreshing = true; ctx.render(); setTimeout(() => { ui.gaGpRefreshing = false; if (ui.view === 'google-plus') ctx.render(); }, 1200); break;
       case 'ga-plus': { const list = data.gaPlus || []; data.gaPlus = list.includes(id) ? list.filter(x => x !== id) : [...list, id]; ctx.save(); ctx.render(); break; }
       case 'ga-presence': ui.gaPresence = {Available: 'Busy', Busy: 'Invisible', Invisible: 'Available'}[ui.gaPresence || 'Available']; ctx.render(); break;
+      case 'ga-tk-status': ui.gaSub = 'status'; ui.gaTkStatusDialog = ''; ctx.render(); break;
+      case 'ga-tk-status-dialog': ui.gaTkStatusDialog = id || ''; ctx.render(); break;
+      case 'ga-tk-presence-pick': ui.gaPresence = id; ui.gaTkStatusDialog = ''; ctx.render(); break;
+      case 'ga-tk-recent-pick': if (id) data.talkStatus = id; else data.talkRecent = []; ui.gaTkStatusDialog = ''; ctx.save(); ctx.render(); break;
+      // AvatarPicker: the Gallery's picker (GET_CONTENT) or the Camera's capture request, then back to the status.
+      case 'ga-tk-avatar': {
+        ui.gaTkStatusDialog = '';
+        if (id === 'remove') { delete data.talkAvatar; ctx.save(); ctx.render(); break; }
+        if (id === 'pick') { ctx.openApp('gallery'); ui.galleryPick = 'talk'; ui.galleryAlbum = ''; ui.sub = ''; ctx.render(); break; }
+        const home = () => { ctx.openApp('talk', true); ui.gaSub = 'status'; ctx.render(); };
+        ctx.openApp('camera'); ui.cameraMode = 'camera'; ui.icsPano = null;
+        const intent = {type: 'image', taken: null, done() { data.talkAvatar = JSON.parse(JSON.stringify(intent.taken)); ui.camIntent = null; ctx.save(); home(); }, cancel() { ui.camIntent = null; home(); }};
+        ui.camIntent = intent; ctx.render(); break;
+      }
       case 'ga-talk-open': ui.gaChat = id; ui.gaSub = 'chat'; ctx.render(); break;
       case 'ga-talk-search': ui.gaSub = 'search'; ui.gaTalkQ = ''; ctx.render(); ctx.focus?.('.ga-tk-sv input'); break;
       case 'ga-talk-search-run': ui.gaTalkQ = id; ui.gaSub = 'results'; ctx.render(); break;

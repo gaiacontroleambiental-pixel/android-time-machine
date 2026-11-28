@@ -829,6 +829,61 @@ const icsBooksPopup = async h => {
   h.check('About this book opens its store page', await h.until(`!!document.querySelector('#viewport .icsp-detail, #viewport .icsp')`));
 };
 
+// 4.0.4 small catch-ups (T40): Gmail's Help (the help page in the browser), Talk's status screen (presence, status
+// message, recent statuses, Change picture through the Camera and Remove), Google+'s Stream Refresh and its menu, and
+// Earth's Clear Search Results after a search.
+const icsSmallCatchUps = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const act = (a, id = '') => h.ev(`(()=>{const el=document.createElement('button');el.dataset.action=${JSON.stringify(a)};el.dataset.id=${JSON.stringify(id)};document.querySelector('#viewport').firstElementChild.append(el);el.click();el.remove();return 1})()`);
+  await h.openApp('gmail');
+  await h.until(`!!document.querySelector('#viewport .g4-app')`);
+  await act('g4-more', 'list');
+  h.check('Gmail\'s overflow offers Help', await h.until(`!!document.querySelector('[data-action="g4-help"]')`));
+  await h.tap('[data-action="g4-help"]');
+  h.check('Help opens the help page in the browser', await h.until(`[...document.querySelectorAll('#viewport input')].some(i => i.value.includes('google.com/support/mobile')) || (document.querySelector('#viewport')?.innerText || '').includes('google.com/support/mobile')`, 6000));
+  await h.openApp('talk');
+  await h.tap('#viewport .ga-talk-self');
+  h.check('the own row opens the status screen', await h.until(`!!document.querySelector('#viewport .ga-tk-status-row')`));
+  await h.tap('#viewport .ga-tk-presence');
+  await h.tap('.ga-tk-status-dialog [data-id="Busy"]');
+  h.check('the presence list sets Busy', await h.until(`/Busy/.test(document.querySelector('#viewport .ga-tk-presence')?.textContent || '')`));
+  await h.type('#viewport [data-ga-tk-status]', 'At the gym');
+  await h.ev(`(document.querySelector('[data-ga-tk-status]').dispatchEvent(new Event('change',{bubbles:true})), 1)`);
+  h.check('the status message is kept and joins the recent ones', (await save()).talkStatus === 'At the gym' && ((await save()).talkRecent || [])[0] === 'At the gym');
+  await h.tap('#viewport .ga-tk-avatar');
+  h.check('Change picture offers Gallery and Camera', await h.until(`[...document.querySelectorAll('.ga-tk-status-dialog button')].map(b=>b.dataset.id).join()==='pick,take'`));
+  await h.tap('.ga-tk-status-dialog [data-id="take"]');
+  await h.until(`!!document.querySelector('#viewport .camera-capture .camera-shutter')`, 6000); await h.sleep(600);
+  await h.tap('#viewport .camera-shutter');
+  await h.until(`!!document.querySelector('#viewport [data-action="cam-review-done"]')`, 6000);
+  await h.tap('#viewport [data-action="cam-review-done"]');
+  h.check('the picture taken becomes the avatar', await h.until(`!!document.querySelector('#viewport .ga-tk-status-row')`, 6000) && !!(await save()).talkAvatar);
+  await h.tap('#viewport .ga-tk-avatar');
+  await h.tap('.ga-tk-status-dialog [data-id="remove"]');
+  h.check('Remove takes it away', !(await save()).talkAvatar);
+  await h.key('Escape');
+  h.check('the friends list shows the status message', await h.until(`/At the gym/.test(document.querySelector('#viewport .ga-talk-self')?.textContent || '')`));
+  await h.openApp('google-plus');
+  await act('ga-gp-open', 'stream');
+  await h.until(`!!document.querySelector('#viewport .ga-gp-stream')`);
+  h.check('the Stream bar has Refresh', await h.until(`!!document.querySelector('#viewport [data-action="ga-gp-refresh"]')`));
+  await h.tap('#viewport [data-action="ga-gp-refresh"]');
+  h.check('Refresh shows its progress, then the icon again', await h.until(`!!document.querySelector('#viewport .ga-gp-refreshing')`) && await h.until(`!!document.querySelector('#viewport [data-action="ga-gp-refresh"]')`, 4000));
+  await h.tap('#viewport .ga-gp-bar [data-action="ga-menu"]');
+  h.check('the Stream overflow follows streams_menu', await h.until(`document.querySelectorAll('.ga-holo-menu button').length === 6`));
+  await h.key('Escape');
+  await h.openApp('earth');
+  await h.until(`!!document.querySelector('#viewport [data-action="earth-search-open"]')`, 6000);
+  await h.tap('#viewport [data-action="earth-search-open"]');
+  await h.type('#viewport .sa-earth-field input', 'Paris');
+  await h.ev(`(document.querySelector('#viewport .sa-earth-field').requestSubmit(), 1)`);
+  await h.tap('#viewport .sa-earth6-bar [data-action="sa-menu"]');
+  h.check('after a search the menu has Clear Search Results', await h.until(`!!document.querySelector('[data-action="earth-clear"]')`));
+  await h.tap('[data-action="earth-clear"]');
+  await h.tap('#viewport .sa-earth6-bar [data-action="sa-menu"]');
+  h.check('Clear Search Results clears it and leaves the menu', await h.until(`!!document.querySelector('.holo-menu') && !document.querySelector('[data-action="earth-clear"]')`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -4114,6 +4169,7 @@ const CASES = [
   {id: 'T37', version: '4.0.4', name: 'Play Music › context menus, playlists, Delete, thumbs, Shop', run: icsPlayMusicMenus},
   {id: 'T38', version: '4.0.4', name: 'Play Store › Rate & review, Share, Accounts', run: icsPlayRateShare},
   {id: 'T39', version: '4.0.4', name: 'Play Books › book popup: About, Make available offline, Remove', run: icsBooksPopup},
+  {id: 'T40', version: '4.0.4', name: 'Gmail Help, Talk status and picture, Google+ Refresh, Earth Clear Search Results', run: icsSmallCatchUps},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

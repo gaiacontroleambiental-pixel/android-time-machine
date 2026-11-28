@@ -198,7 +198,7 @@
   function menuItems(ctx, menu) {
     const {data, ui} = ctx, picked = menu === 'selection' ? data.gmail40.filter(m => (ui.g4Selected || []).includes(m.id)) : data.gmail40.filter(m => m.id === ui.g4Id);
     const important = picked.length && picked.every(m => m.important);
-    const help = [['g4-settings', 'Settings'], ['g4-unsupported', 'Help'], ['g4-unsupported', 'Send feedback']];
+    const help = [['g4-settings', 'Settings'], ['g4-help', 'Help'], ['g4-unsupported', 'Send feedback']];
     const mark = [important ? ['g4-not-important', 'Mark not important'] : ['g4-important', 'Mark important'], ['g4-mute', 'Mute'], ['g4-spam', 'Report spam']];
     if (menu === 'list') return [['g4-label-settings', 'Label settings'], ...help];
     if (menu === 'selection') return mark;
@@ -257,6 +257,9 @@
       case 'g4-discard': { const i = mail.findIndex(m => m.id === ui.g4Id); if (i >= 0) mail.splice(i, 1); ui.sub = ''; ui.overlay = ''; ctx.save(); ctx.renderOverlay(); ctx.render(); break; }
       case 'g4-settings': case 'g4-label-settings': case 'g4-manage-labels': return !!window.ICSGmailPrefs?.handle(action, id, ctx);
       case 'g4-unsupported': ui.overlay = ''; ctx.renderOverlay(); ctx.toast('This feature is not part of the simulator.'); break;
+      // Help: the odex's help_url, http://www.google.com/support/mobile/?hl=%locale%, in the browser (Gmail 4.0.4 has no
+      // About screen: its about_activity layout is left over, no activity in the manifest uses it).
+      case 'g4-help': ui.overlay = ''; ctx.renderOverlay(); ctx.openUrl?.(`http://www.google.com/support/mobile/?hl=${String(ctx.lang || 'en').slice(0, 2)}`); break;
       default: return false;
     }
     return true;

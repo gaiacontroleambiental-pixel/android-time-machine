@@ -150,7 +150,8 @@ window.StockStrings = {
   "@text_scale:2": {"res": "GoogleEarth:@array/settings_text_scale:2", "hu": "Large", "de": "Groß", "fr": "Grande", "es": "Grande", "en": "Large"},
   "Show Terrain": {"res": "GoogleEarth:settings_use_terrain", "hu": "Show Terrain", "de": "Gelände anzeigen", "fr": "Afficher le relief", "es": "Mostrar el relieve"},
   "Use elevation data to show the view in 3D": {"res": "GoogleEarth:settings_use_terrain_summary_on", "hu": "Use elevation data to show the view in 3D", "de": "Ansicht mithilfe von Höhendaten in 3D anzeigen", "fr": "Utiliser les données d'élévation pour afficher la vue en 3D", "es": "Usar los datos de elevación para mostrar la vista en 3D"},
-  "Don't show the terrain surface": {"res": "GoogleEarth:settings_use_terrain_summary_off", "hu": "Don't show the terrain surface", "de": "Keine Geländeoberfläche anzeigen", "fr": "Ne pas afficher le relief", "es": "No mostrar el relieve"}
+  "Don't show the terrain surface": {"res": "GoogleEarth:settings_use_terrain_summary_off", "hu": "Don't show the terrain surface", "de": "Keine Geländeoberfläche anzeigen", "fr": "Ne pas afficher le relief", "es": "No mostrar el relieve"},
+  "Clear Search Results": {"res": "GoogleEarth:menu_clear", "hu": "Clear Search Results", "de": "Suchergebnisse löschen", "fr": "Effacer les résultats", "es": "Borrar resultados"}
  },
  "maps": {
   "Maps": {"res": "Maps:MAPS_APP_NAME", "hu": "Térkép", "de": "Maps", "fr": "Maps", "es": "Maps"},
