@@ -125,7 +125,17 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through photosApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function photosApi(kkc) {
+    const {i18n, ui} = kkc;
+    // Google+ Photos (stock Nexus 5) over the simulator's pictures.
+    const photosContext = () => ({data: kkc.data, ui, t: key => i18n.t(key), locale: i18n.locale(), media: ICSMedia, groups: JBGallery.groups(kkc.data, 'album', i18n.locale())});
+    return {photosContext};
+  }
+
   const spec = {
+    api: c => photosApi(c),
     render: c => scope(c).render(),
     mount: (c, root) => scope(c).mount(root),
     action: (name, el, event, c) => scope(c).action(name, el, event),

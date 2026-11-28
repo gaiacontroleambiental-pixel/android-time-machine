@@ -157,7 +157,44 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through browserApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function browserApi(kkc) {
+    const {clone, i18n, render, save, syncBrowserState, ui} = kkc;
+    function normalizeAddress(raw) {
+      const value = raw.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
+      if (!value) return 'www.google.com';
+      if (value.startsWith('search:') || value.startsWith('chrome://')) return value;
+      if (value.includes(' ') || !value.includes('.')) return ui.browserOwner === 'chrome' ? ChromeApp.searchUrl(value, {data: kkc.data, locale: i18n.locale()}) : `search:${value}`;
+      return value.toLowerCase();
+    }
+    function saveBrowserState() {
+      syncBrowserState();
+      if (ui.browserOwner === 'chrome') {
+        // Incognito tabs are not stored.
+        const tabs = ui.browserSession.tabs.filter(tab => !tab.incognito), current = ICSBrowserSession.current(ui.browserSession);
+        kkc.data.chromeSession = clone({tabs: tabs.length ? tabs : [{history: [ChromeApp.NTP], index: 0}], active: Math.max(0, tabs.indexOf(current))});
+      } else kkc.data.browserSession = clone(ui.browserSession);
+      save();
+    }
+    const restoreChrome = () => ICSBrowserSession.restore(kkc.data.chromeSession, [ChromeApp.NTP]);
+    function useBrowserSession(owner) {
+      if (ui.browserOwner === owner) return;
+      ui.browserSessions[ui.browserOwner] = ui.browserSession;
+      ui.browserSession = ui.browserSessions[owner] || (owner === 'chrome' ? restoreChrome() : ICSBrowserSession.restore(kkc.data.browserSession, kkc.data.browserHistory));
+      ui.browserOwner = owner; ui.browserFind = undefined; syncBrowserState();
+    }
+    function navigateBrowser(url) {
+      const normalized = normalizeAddress(url);
+      ICSBrowserSession.navigate(ui.browserSession,normalized);
+      if (!normalized.startsWith('chrome://') && !(ui.browserOwner === 'chrome' && ICSBrowserSession.current(ui.browserSession).incognito)) kkc.data.browserHistory = [...kkc.data.browserHistory,normalized].slice(-50);
+      ui.sub = ''; ui.overlay = ''; ui.browserFind = undefined; saveBrowserState(); render();
+    }
+    return {normalizeAddress, saveBrowserState, restoreChrome, useBrowserSession, navigateBrowser};
+  }
+
   const spec = {
+    api: c => browserApi(c),
     render: c => scope(c).render(),
     mount: (c, root) => scope(c).mount(root),
     action: (name, el, event, c) => scope(c).action(name, el, event),

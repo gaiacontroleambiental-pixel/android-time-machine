@@ -213,7 +213,19 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through calendarApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function calendarApi(kkc) {
+    const {render, ui} = kkc;
+    function calendarEdit(item) {
+      ui.eventDraft=ICSCalendar.normalize(item || {date:ui.selectedDate,time:'12:00',title:'',reminder:CalendarPrefs.prefs(kkc.data).reminder});
+      ui.calendarError='';ui.overlay='';ui.sub='event-edit';render();
+    }
+    return {calendarEdit};
+  }
+
   const spec = {
+    api: c => calendarApi(c),
     render: c => scope(c).render(),
     mount: (c, root) => scope(c).mount(root),
     action: (name, el, event, c) => scope(c).action(name, el, event),

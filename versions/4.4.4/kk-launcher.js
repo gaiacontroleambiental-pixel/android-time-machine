@@ -179,7 +179,587 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through launcherApi(c). The
+     core's changing bindings (data, dragState, liveOffsetTween, liveWallpaper, pointerStart, suppressClickUntil) are read through the context. */
+  function launcherApi(kkc) {
+    const {addWidget, appIcon, dp, drawerRange, i18n, liveLayer, openApp, overlayRoot, pageMarker, reducedMotion,
+      render, renderOverlay, safe, save, screen, setWallpaperPan, snapResting, toast, ui, viewport,
+      wallpaperOffset, widgetArt, widgetFits, widgetSize} = kkc;
+    function dragSource(target) {
+      const homeWidget = target.closest('.home-widget[data-widget-id]');
+      if (homeWidget) {
+        const widget = kkc.data.homeWidgets[ui.page].find(item => item.id === homeWidget.dataset.widgetId);
+        return widget ? { type: 'widget', id: widget.id, widgetType: widget.type, page: ui.page } : null;
+      }
+      const drawerWidget = target.closest('.drawer-widget[data-widget-type]');
+      if (drawerWidget) return { type: 'drawer-widget', widgetType: drawerWidget.dataset.widgetType };
+      const icon = target.closest('.launcher-icon');
+      if (!icon) return null;
+      const folderSlot=icon.closest('[data-folder-slot]');
+      if(folderSlot&&ui.overlay==='folder')return {type:'folder',folderId:ui.folderId,slot:Number(folderSlot.dataset.folderSlot),id:icon.dataset.app};
+      const homeSlot = icon.closest('[data-home-slot]');
+      if (homeSlot) return { type: 'home', slot: Number(homeSlot.dataset.homeSlot), page: ui.page, id: kkc.data.homePages[ui.page][Number(homeSlot.dataset.homeSlot)] };
+      const dockSlot = icon.closest('[data-dock-slot]');
+      if (dockSlot && Number(dockSlot.dataset.dockSlot) !== 2) return { type: 'dock', slot: Number(dockSlot.dataset.dockSlot), id: kkc.data.dock[Number(dockSlot.dataset.dockSlot)] };
+      if (icon.closest('.drawer-apps')) return { type: 'drawer', id: icon.dataset.app };
+      return null;
+    }
+    function startDrag(x, y) {
+      if (!kkc.pointerStart?.source || kkc.dragState) return;
+      // Keep touch delivery on the stable screen when a drawer item replaces its view.
+      try { screen.setPointerCapture(kkc.pointerStart.pointerId); } catch {}
+      kkc.dragState = kkc.pointerStart.source;
+      // Workspace.startDrag hides the original view (GONE) while its DragView moves.
+      kkc.pointerStart.target.closest('.launcher-icon')?.classList.add('drag-source-icon');
+      if (kkc.dragState.type === 'widget') kkc.pointerStart.target.closest('.home-widget')?.classList.add('drag-source-widget');
+      if (kkc.dragState.type === 'widget') {
+        const rect = kkc.pointerStart.target.closest('.home-widget').getBoundingClientRect();
+        kkc.dragState.grabOffset = {x: kkc.pointerStart.x - rect.left, y: kkc.pointerStart.y - rect.top};
+      }
+      if (kkc.dragState.type === 'drawer' || kkc.dragState.type === 'drawer-widget') { ui.view = 'home'; ui.overlay = ''; render(); }
+      if (kkc.dragState.type === 'drawer-widget') {
+        const rect = viewport.querySelector('.home-grid:not([inert])').getBoundingClientRect();
+        const size = widgetSize(kkc.dragState.widgetType);
+        kkc.dragState.grabOffset = {x: (rect.width - 12) / 4 * size.width / 2, y: (rect.height - 5) / 4 * size.height / 2};
+      }
+      const ghost = document.createElement('div'); ghost.className = `drag-ghost${kkc.dragState.widgetType ? ' widget-ghost' : ''}`; ghost.innerHTML = kkc.dragState.widgetType ? widgetArt(kkc.dragState.widgetType) : appIcon(kkc.dragState.id); screen.append(ghost);
+      // Launcher2 drags a widget at its real span: a live copy when moving, the preview image when adding.
+      if (kkc.dragState.widgetType && kkc.dragState.grabOffset) {
+        const source = kkc.dragState.type === 'widget' ? kkc.pointerStart.target.closest('.home-widget') : null;
+        const grid = viewport.querySelector('.home-grid:not([inert])')?.getBoundingClientRect(), size = widgetSize(kkc.dragState.widgetType);
+        const box = source ? source.getBoundingClientRect() : grid && {width: (grid.width - 12) / 4 * size.width, height: (grid.height - 5) / 4 * size.height};
+        if (box) { ghost.classList.add('widget-span-ghost', `widget-${kkc.dragState.widgetType}`); ghost.style.width = `${box.width}px`; ghost.style.height = `${box.height}px`; }
+        if (source) { ghost.innerHTML = source.innerHTML; ghost.querySelectorAll('button,[tabindex]').forEach(node => node.setAttribute('tabindex', '-1')); }
+      }
+      kkc.dragState.ghost = ghost;
+      if (!kkc.dragState.widgetType && !reducedMotion?.matches) ICSTransitions.play(ghost, ICSTransitions.specs['drag-lift'].enter);
+      moveGhost(x, y);
+      screen.classList.add('dragging');
+      screen.classList.toggle('dragging-from-drawer', kkc.dragState.type === 'drawer');
+      addExtraEmptyScreen();
+      kkc.suppressClickUntil = Date.now() + 500;
+    }
+    function addExtraEmptyScreen() {
+      if (ui.extraScreen) return;
+      ui.extraScreen = true;
+      kkc.data.homePages.push(Array(16).fill(null)); kkc.data.homeWidgets.push([]);
+      const index = kkc.data.homePages.length - 1;
+      viewport.querySelector('.home-pages')?.insertAdjacentHTML('beforeend', `<div class="home-grid" data-home-page="${index}" data-action="kk-overview-page" data-id="${index}" style="--rel:${index - ui.page}" inert>${Array.from({length: 16}, (_, slot) => `<div class="home-slot" data-home-slot="${slot}" style="grid-column:${slot % 4 + 1};grid-row:${Math.floor(slot / 4) + 1}"></div>`).join('')}</div>`);
+      viewport.querySelector('.page-indicators')?.insertAdjacentHTML('beforeend', `<button data-action="page" data-id="${index}" aria-label="${safe(i18n.t('Home screen'))} ${index + 1}">${pageMarker(false, true)}</button>`);
+    }
+    // Returns the new index of each old page.
+    function stripEmptyScreens() {
+      ui.extraScreen = false;
+      const empty = page => kkc.data.homePages[page].every(id => !id) && !(kkc.data.homeWidgets[page] || []).length;
+      const keep = kkc.data.homePages.map((_, page) => page).filter(page => !empty(page));
+      if (!keep.length) keep.push(0);
+      const map = new Map(keep.map((page, index) => [page, index]));
+      kkc.data.homePages = keep.map(page => kkc.data.homePages[page]); kkc.data.homeWidgets = keep.map(page => kkc.data.homeWidgets[page] || []);
+      const current = keep.findIndex(page => page >= ui.page);
+      ui.page = current < 0 ? keep.length - 1 : keep[current] === ui.page ? current : Math.max(0, current - 1);
+      return map;
+    }
+    function remapDestination(destination, map) { if (destination?.type === 'home' && map.has(destination.page)) destination.page = map.get(destination.page); return destination; }
+    function moveGhost(x, y) {
+      if (!kkc.dragState) return;
+      const rect = screen.getBoundingClientRect();
+      const offset = kkc.dragState.widgetType ? 65 : 27, grab = kkc.dragState.ghost.classList.contains('widget-span-ghost') ? kkc.dragState.grabOffset : null;
+      kkc.dragState.ghost.style.left = `${x - rect.left - (grab ? grab.x : offset)}px`;
+      kkc.dragState.ghost.style.top = `${y - rect.top - (grab ? grab.y : offset)}px`;
+      updateFolderDrag(x,y);
+      updateDragOutline(x, y);
+      const dropTarget = document.elementFromPoint(x, y)?.closest('[data-drop-remove],[data-drop-info]');
+      const removeHover = !!dropTarget?.hasAttribute('data-drop-remove'), infoHover = !!dropTarget?.hasAttribute('data-drop-info') && kkc.dragState.type === 'drawer';
+      screen.querySelectorAll('.drop-target').forEach(node => node.classList.toggle('drop-hover', node === dropTarget && (removeHover || infoHover)));
+      kkc.dragState.ghost.classList.toggle('tint-delete', removeHover);
+      kkc.dragState.ghost.classList.toggle('tint-info', infoHover);
+      const direction = ui.overlay ? 0 : x - rect.left < dp(20) ? -1 : rect.right - x < dp(20) ? 1 : 0;
+      if (direction !== kkc.dragState.edgeDirection) {
+        clearTimeout(kkc.dragState.edgeTimer);
+        kkc.dragState.edgeDirection = direction;
+        if (direction && y > rect.top + 85 && y < rect.bottom - 120) kkc.dragState.edgeTimer = setTimeout(() => {
+          if (kkc.dragState) { setHomePage(ui.page + direction); kkc.dragState.edgeDirection = 0; }
+        }, 550);
+      }
+    }
+    /* CellLayout drag outlines: a holo-blue outline marks the cell where the item would land.
+       Each outline fades in and out over config_dragOutlineFadeTime (900 ms) to 128/255 alpha, leaving a short trail. */
+    /* Jelly Bean reorder: after hovering an occupied area for REORDER_TIMEOUT the items there slide away
+       (REORDER_DURATION); the solution is committed on drop and undone when the drag moves on. */
+    const gridMetrics = () => { const grid = viewport.querySelector(`.home-grid[data-home-page="${ui.page}"]`); if (!grid) return null; const rect = grid.getBoundingClientRect(), k = rect.width / grid.offsetWidth || 1; return {grid, cellW: (rect.width - 12) / 4 / k, cellH: (rect.height - 5) / 4 / k}; };
+    function reorderElement(key) {
+      const grid = viewport.querySelector(`.home-grid[data-home-page="${ui.page}"]`);
+      return key[0] === 's' ? grid?.querySelector(`[data-home-slot="${key.slice(1)}"] .launcher-icon`) : grid?.querySelector(`.home-widget[data-widget-id="${CSS.escape(key.slice(1))}"]`);
+    }
+    function showReorder(solution) {
+      const metrics = gridMetrics();
+      viewport.querySelectorAll('.jb-displaced').forEach(node => { node.classList.remove('jb-displaced'); node.style.transform = ''; });
+      if (!solution || !metrics) return;
+      const list = JBLauncher.items(kkc.data.homePages[ui.page], kkc.data.homeWidgets[ui.page], widgetSize);
+      for (const [key, to] of Object.entries(solution.moves)) {
+        const item = list.find(entry => entry.key === key), node = reorderElement(key);
+        if (!item || !node) continue;
+        node.classList.add('jb-displaced');
+        node.style.transform = `translate(${(to.x - item.x) * metrics.cellW}px,${(to.y - item.y) * metrics.cellH}px)`;
+      }
+    }
+    function requestReorder(key, moving) {
+      const source = kkc.dragState;
+      if (source.wsReorder?.key === key) return source.wsReorder.solution;
+      if (source.wsPending === key) return null;
+      clearTimeout(source.wsReorderTimer); source.wsPending = key;
+      if (source.wsReorder) { source.wsReorder = null; showReorder(null); }
+      source.wsReorderTimer = setTimeout(() => {
+        if (kkc.dragState !== source || source.wsPending !== key) return;
+        const list = JBLauncher.items(kkc.data.homePages[ui.page], kkc.data.homeWidgets[ui.page], widgetSize);
+        const solution = JBLauncher.solve(list, moving, source.wsDirection || [0, 0]);
+        source.wsReorder = {key, solution, moving}; source.wsPending = '';
+        showReorder(solution);
+        if (source.lastPointer) updateDragOutline(...source.lastPointer);
+      }, JBLauncher.REORDER_TIMEOUT);
+      return null;
+    }
+    function clearReorder() { const source = kkc.dragState; if (!source) return; clearTimeout(source.wsReorderTimer); source.wsPending = ''; if (source.wsReorder) { source.wsReorder = null; showReorder(null); } }
+    function dragOutlineTarget(x, y) {
+      const source = kkc.dragState;
+      if (!source || ui.overlay) return null;
+      source.wsCandidate = null;
+      if (source.lastPointer) source.wsDirection = [Math.sign(x - source.lastPointer[0]), Math.sign(y - source.lastPointer[1])];
+      source.lastPointer = [x, y];
+      const target = document.elementFromPoint(x, y), grid = target?.closest('.home-grid:not([inert])');
+      if (source.widgetType) {
+        if (!grid) return null;
+        const rect = grid.getBoundingClientRect(), oldWidget = source.type === 'widget' ? kkc.data.homeWidgets[source.page].find(widget => widget.id === source.id) : null;
+        const column = Math.round((x - rect.left - 6 - source.grabOffset.x) / ((rect.width - 12) / 4)), row = Math.round((y - rect.top - 5 - source.grabOffset.y) / ((rect.height - 5) / 4));
+        const size = widgetSize(oldWidget || source.widgetType), outline = {key: `w:${ui.page}:${column}:${row}`, container: grid, style: `grid-column:${column + 1}/span ${size.width};grid-row:${row + 1}/span ${size.height}`};
+        if (widgetFits(ui.page, column, row, oldWidget || source.widgetType, oldWidget?.id || '')) { clearReorder(); return outline; }
+        const movingKey = oldWidget && source.page === ui.page ? `w${oldWidget.id}` : 'new';
+        source.wsCandidate = {key: outline.key, moving: {key: movingKey, x: column, y: row, w: size.width, h: size.height}};
+        return requestReorder(outline.key, source.wsCandidate.moving) ? outline : null;
+      }
+      const slot = target?.closest('[data-home-slot],[data-dock-slot]');
+      const occupant = slot?.querySelector('.launcher-icon:not(.drag-source-icon)');
+      if (slot?.hasAttribute('data-home-slot')) {
+        const index = Number(slot.dataset.homeSlot), outline = {key: `h:${ui.page}:${index}`, container: slot};
+        const covered = kkc.data.homeWidgets[ui.page].some(widget => index % 4 >= widget.x && index % 4 < widget.x + widgetSize(widget).width && Math.floor(index / 4) >= widget.y && Math.floor(index / 4) < widget.y + widgetSize(widget).height);
+        if (!occupant && !covered) { clearReorder(); return outline; }
+        // Near an icon's centre the drop makes or fills a folder; elsewhere the occupant moves aside.
+        if (occupant) { const box = occupant.querySelector('.app-icon')?.getBoundingClientRect(); if (box && JBLauncher.folderZone({x, y}, {x: box.left + box.width / 2, y: box.top + box.height / 2}, box.width)) { clearReorder(); return null; } }
+        if (ICSLauncherFolders.folder(kkc.data, source.id) && occupant?.dataset.folderId) return null;
+        const movingKey = source.type === 'home' && source.page === ui.page ? `s${source.slot}` : 'new';
+        source.wsCandidate = {key: outline.key, moving: {key: movingKey, x: index % 4, y: Math.floor(index / 4), w: 1, h: 1}};
+        return requestReorder(outline.key, source.wsCandidate.moving) ? outline : null;
+      }
+      if (!slot || occupant) return null;
+      return {key: `d:${slot.dataset.dockSlot}`, container: slot};
+    }
+    function updateDragOutline(x, y) {
+      const target = dragOutlineTarget(x, y), source = kkc.dragState;
+      if ((target?.key || '') === (source.outlineKey || '')) return;
+      source.outlineKey = target?.key || '';
+      screen.querySelectorAll('.drag-outline:not(.outline-fading)').forEach(node => { node.classList.add('outline-fading'); setTimeout(() => node.remove(), 900); });
+      if (!target) return;
+      const outline = document.createElement(source.widgetType ? 'div' : 'span');
+      outline.className = source.widgetType ? 'drag-outline widget-outline' : 'drag-outline icon-outline';
+      outline.setAttribute('aria-hidden', 'true');
+      if (source.widgetType) outline.style.cssText = target.style; else outline.innerHTML = `${appIcon(source.id)}<span class="outline-label">&nbsp;</span>`;
+      target.container.append(outline);
+      requestAnimationFrame(() => outline.classList.add('outline-visible'));
+    }
+    const clearDragOutlines = () => screen.querySelectorAll('.drag-outline').forEach(node => node.remove());
+    /* DragLayer.animateView: the drag view settles into its final cell (or back to its origin);
+       DeleteDropTarget shrinks it into Remove; FolderIcon draws it into the folder preview. */
+    function landGhost(ghost, destination, trashRect) {
+      const finish = () => ghost.remove();
+      if (!destination || reducedMotion?.matches || document.hidden) return finish();
+      const screenRect = screen.getBoundingClientRect(), k = screenRect.width / screen.clientWidth || 1;
+      const local = rect => ({left: (rect.left - screenRect.left) / k, top: (rect.top - screenRect.top) / k, width: rect.width / k, height: rect.height / k});
+      const from = local(ghost.getBoundingClientRect());
+      ghost.getAnimations().forEach(animation => animation.cancel());
+      Object.assign(ghost.style, {transform: 'none', translate: 'none', transformOrigin: '0 0'});
+      const base = local(ghost.getBoundingClientRect());
+      let target, options, hidden = null;
+      if (destination.trash) {
+        if (!trashRect) return finish();
+        const bin = local(trashRect), width = from.width * .1, height = from.height * .1;
+        target = {left: bin.left + bin.width / 2 - width / 2, top: bin.top + bin.height / 2 - height / 2, width, height};
+        options = {duration: 250, motion: 'decelerate2', fade: {to: .1, curve: 'decelerateCubic'}};
+      } else {
+        const element = dragDestination(destination);
+        if (!element) return finish();
+        const box = destination.widget ? element : element.querySelector('.app-icon') || element;
+        target = local(box.getBoundingClientRect());
+        if (!destination.widget && box.classList.contains('launcher-folder-icon') && !ghost.querySelector('.launcher-folder-icon')) {
+          const size = target.width * .63;
+          target = {left: target.left + target.width / 2 - size / 2, top: target.top + target.height / 2 - size / 2, width: size, height: size};
+          options = {duration: 400, motion: 'decelerate2', fade: {to: .5, curve: 'accelerate2'}};
+        } else {
+          options = {duration: ICSTransitions.dropDuration(Math.hypot(target.left - from.left, target.top - from.top))};
+          hidden = element; element.style.visibility = 'hidden';
+        }
+      }
+      const animation = ICSTransitions.fly(ghost, base, from, target, options);
+      if (!animation) { finish(); if (hidden) hidden.style.visibility = ''; return; }
+      animation.finished.catch(() => {}).then(() => { finish(); if (hidden) hidden.style.visibility = ''; });
+    }
+    function dragDestination(destination) {
+      const grid = page => page === ui.page ? viewport.querySelector(`.home-grid[data-home-page="${page}"]`) : null;
+      if (destination.widget) return grid(destination.page)?.querySelector(`.home-widget[data-widget-id="${CSS.escape(destination.widget)}"]`) || null;
+      if (destination.type === 'home') return grid(destination.page)?.querySelector(`[data-home-slot="${destination.slot}"] .launcher-icon`) || null;
+      if (destination.type === 'dock') return viewport.querySelector(`[data-dock-slot="${destination.slot}"] .launcher-icon`);
+      if (destination.type === 'folder') {
+        const panel = ui.overlay === 'folder' && ui.folderId === destination.folderId ? overlayRoot.querySelector('.launcher-folder') : null;
+        const count = ICSLauncherFolders.folder(kkc.data, destination.folderId)?.items.length || 0;
+        if (panel) return panel.querySelector(`[data-folder-slot="${Math.min(destination.slot, count - 1)}"] .launcher-icon`);
+        return [...viewport.querySelectorAll('[data-folder-id]')].find(button => button.dataset.folderId === destination.folderId && !button.closest('[inert]')) || null;
+      }
+      return null;
+    }
+    /* Folder.realTimeReorder: after hovering a cell for 150 ms, icons between the empty cell and the
+       target slide over in 230 ms, each starting 30 ms later than the previous (decaying by 0.9). */
+    function folderReorder(x, y, panel) {
+      const source = kkc.dragState, folder = ICSLauncherFolders.folder(kkc.data, ui.folderId);
+      if (!folder) return;
+      const fromHere = source.type === 'folder' && source.folderId === ui.folderId;
+      if (!fromHere && folder.items.length >= ICSLauncherFolders.capacity) return;
+      const cells = [...panel.querySelectorAll('[data-folder-slot]')];
+      const count = Math.min(cells.length, fromHere ? folder.items.length : folder.items.length + 1);
+      if (source.reorderPanel !== panel) { source.reorderPanel = panel; source.folderGap = Math.min(fromHere ? source.slot : folder.items.length, count - 1); source.folderGapTarget = source.folderGap; }
+      let nearest = 0, distance = Infinity;
+      cells.slice(0, count).forEach((cell, index) => { const rect = cell.getBoundingClientRect(), d = Math.hypot(x - rect.left - rect.width / 2, y - rect.top - rect.height / 2); if (d < distance) { distance = d; nearest = index; } });
+      if (nearest === source.folderGapTarget) return;
+      source.folderGapTarget = nearest;
+      clearTimeout(source.reorderTimer);
+      source.reorderTimer = setTimeout(() => applyFolderGap(panel, nearest), 150);
+    }
+    function applyFolderGap(panel, gap) {
+      const source = kkc.dragState, folder = ICSLauncherFolders.folder(kkc.data, ui.folderId);
+      if (!source || !folder || source.reorderPanel !== panel || !panel.isConnected) return;
+      const fromHere = source.type === 'folder' && source.folderId === ui.folderId, previous = source.folderGap;
+      const cells = [...panel.querySelectorAll('[data-folder-slot]')], rects = cells.map(cell => cell.getBoundingClientRect());
+      const k = screen.getBoundingClientRect().width / screen.clientWidth || 1;
+      const remaining = folder.items.map((_, slot) => slot).filter(slot => !(fromHere && slot === source.slot));
+      const moves = remaining.map((slot, order) => ({slot, from: order >= previous ? order + 1 : order, to: order >= gap ? order + 1 : order})).filter(move => move.from !== move.to && rects[move.to]);
+      moves.sort((a, b) => Math.abs(a.from - previous) - Math.abs(b.from - previous));
+      let delay = 0, step = 30;
+      for (const move of moves) {
+        const icon = cells[move.slot]?.querySelector('.launcher-icon');
+        if (!icon) continue;
+        const dx = (rects[move.to].left - rects[move.slot].left) / k, dy = (rects[move.to].top - rects[move.slot].top) / k;
+        icon.style.transition = reducedMotion?.matches ? 'none' : `transform 230ms cubic-bezier(.37,0,.63,1) ${Math.round(delay)}ms`;
+        icon.style.transform = dx || dy ? `translate(${dx}px,${dy}px)` : '';
+        delay += step; step *= .9;
+      }
+      source.folderGap = gap;
+    }
+    function clearFolderDragFeedback(){screen.querySelectorAll('.folder-drop-target,.folder-reorder-target,.drag-source-icon,.drag-source-widget').forEach(node=>node.classList.remove('folder-drop-target','folder-reorder-target','drag-source-icon','drag-source-widget'));}
+    function updateFolderDrag(x,y) {
+      const source=kkc.dragState;if(!source||source.widgetType)return;
+      screen.querySelectorAll('.folder-drop-target,.folder-reorder-target').forEach(node=>node.classList.remove('folder-drop-target','folder-reorder-target'));
+      const target=document.elementFromPoint(x,y),panel=overlayRoot.querySelector('.launcher-folder');
+      if(panel){
+        const rect=panel.getBoundingClientRect(),inside=x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
+        if(!inside&&!source.folderExitTimer)source.folderExitTimer=setTimeout(()=>{if(kkc.dragState===source){ui.overlay='';renderOverlay();source.folderExitTimer=null;source.hoverFolder=null;}},800);
+        else if(inside){clearTimeout(source.folderExitTimer);source.folderExitTimer=null;folderReorder(x,y,panel);}
+        return;
+      }
+      const slot=target?.closest('[data-home-slot],[data-dock-slot]'),icon=slot?.querySelector('.launcher-icon');
+      const sourceIsFolder=!!ICSLauncherFolders.folder(kkc.data,source.id);
+      const sameSlot=slot&&(slot.hasAttribute('data-home-slot')?source.type==='home'&&source.page===ui.page&&source.slot===Number(slot.dataset.homeSlot):source.type==='dock'&&source.slot===Number(slot.dataset.dockSlot));
+      const folderId=icon?.dataset.folderId;
+      const box=icon?.querySelector('.app-icon')?.getBoundingClientRect(),inZone=!!box&&JBLauncher.folderZone({x,y},{x:box.left+box.width/2,y:box.top+box.height/2},box.width);
+      if(icon&&inZone&&!sameSlot&&!sourceIsFolder&&icon.dataset.action!=='drawer')icon.classList.add('folder-drop-target');
+      const hoverId=!sourceIsFolder&&!sameSlot&&inZone?folderId:null;
+      if(hoverId!==source.hoverFolder){
+        clearTimeout(source.folderHoverTimer);source.hoverFolder=hoverId;
+        if(hoverId)source.folderHoverTimer=setTimeout(()=>{if(kkc.dragState===source&&ICSLauncherFolders.folder(kkc.data,hoverId)?.items.length<ICSLauncherFolders.capacity){ui.folderId=hoverId;ui.overlay='folder';renderOverlay();}},700);
+      }
+    }
+    function finishDrag(x, y) {
+      if (!kkc.dragState) return false;
+      const source = kkc.dragState;
+      let target = document.elementFromPoint(x, y);
+      if(ui.overlay==='folder'&&!target?.closest('.launcher-folder')){ui.overlay='';renderOverlay();target=document.elementFromPoint(x,y);}
+      const folderSlot=target?.closest('[data-folder-slot]');
+      let homeSlot = target?.closest('[data-home-slot]');
+      if (target?.closest('[data-resize-frame]')) homeSlot = target.closest('.home-grid')?.querySelector('[data-home-slot]');
+      const grid = target?.closest('.home-grid');
+      if (!homeSlot && grid) {
+        const rect = grid.getBoundingClientRect();
+        const column = Math.min(3, Math.max(0, Math.floor((x - rect.left) / rect.width * 4)));
+        const row = Math.min(3, Math.max(0, Math.floor((y - rect.top) / rect.height * 4)));
+        homeSlot = grid.querySelector(`[data-home-slot="${row * 4 + column}"]`);
+      }
+      const dockSlot = target?.closest('[data-dock-slot]');
+      const pageButton = target?.closest('.page-indicators button');
+      const remove = target?.closest('[data-drop-remove]');
+      const trashRect = remove?.getBoundingClientRect();
+      if (source.type === 'drawer' && target?.closest('[data-drop-info]')) {
+        clearTimeout(source.edgeTimer); clearDragOutlines(); source.ghost.remove(); kkc.dragState = null; screen.classList.remove('dragging', 'dragging-from-drawer'); stripEmptyScreens(); save();
+        openApp('settings'); ui.settingsApp = source.id; ui.sub = 'app-info'; render(); kkc.suppressClickUntil = Date.now() + 350;
+        return true;
+      }
+      let destination = null;
+      // Commit a reorder solution if the drop lands where it was computed.
+      let committed = null;
+      if (!ui.overlay && source.lastPointer) {
+        updateDragOutline(x, y);
+        const candidate = source.wsCandidate;
+        if (candidate) {
+          const solution = source.wsReorder?.key === candidate.key ? source.wsReorder.solution : JBLauncher.solve(JBLauncher.items(kkc.data.homePages[ui.page], kkc.data.homeWidgets[ui.page], widgetSize), candidate.moving, source.wsDirection || [0, 0]);
+          if (solution) committed = {key: candidate.key, solution, moving: candidate.moving};
+        }
+      }
+      if (committed) {
+        const page = kkc.data.homePages[ui.page], sameIcon = !source.widgetType && source.type === 'home' && source.page === ui.page;
+        if (sameIcon) page[source.slot] = null;
+        kkc.data.homePages[ui.page] = JBLauncher.apply(page, kkc.data.homeWidgets[ui.page], committed.solution.moves);
+        showReorder(null);
+        if (sameIcon) { const slot = committed.moving.y * 4 + committed.moving.x; kkc.data.homePages[ui.page][slot] = source.id; homeSlot = null; destination = {type: 'home', page: ui.page, slot}; source.reorderHandled = true; }
+      }
+      if (source.reorderHandled) { /* placed above */ }
+      else if (source.widgetType) {
+        const oldWidget = source.type === 'widget' ? kkc.data.homeWidgets[source.page].find(widget => widget.id === source.id) : null;
+        if (oldWidget) destination = {widget: oldWidget.id, page: source.page};
+        if (remove && oldWidget) { kkc.data.homeWidgets[source.page] = kkc.data.homeWidgets[source.page].filter(widget => widget.id !== source.id); destination = {trash: true}; }
+        else if (homeSlot) {
+          const rect = homeSlot.closest('.home-grid').getBoundingClientRect();
+          const column = Math.round((x - rect.left - 6 - source.grabOffset.x) / ((rect.width - 12) / 4));
+          const row = Math.round((y - rect.top - 5 - source.grabOffset.y) / ((rect.height - 5) / 4));
+          if (widgetFits(ui.page, column, row, oldWidget || source.widgetType, oldWidget?.id || '')) {
+            if (oldWidget) {
+              kkc.data.homeWidgets[source.page] = kkc.data.homeWidgets[source.page].filter(widget => widget.id !== source.id);
+              oldWidget.x = column; oldWidget.y = row;
+              kkc.data.homeWidgets[ui.page].push(oldWidget);
+              destination = {widget: oldWidget.id, page: ui.page};
+              // Launcher2 shows the resize frame after dropping a resizable widget.
+              if (widgetSize(oldWidget).resize) ui.resizeWidget = oldWidget.id;
+            }
+            else { const added = addWidget(source.widgetType, column, row); if (added) { destination = {widget: added.id, page: ui.page}; if (widgetSize(added).resize) ui.resizeWidget = added.id; } }
+          } else toast('This home screen is full');
+        }
+      } else {
+        let result=null,attempt=null;
+        const dropAt=location=>{attempt=location;return ICSLauncherFolders.drop(kkc.data,source,location);};
+        if(remove)result={ok:ICSLauncherFolders.remove(kkc.data,source)};
+        else if((folderSlot||target?.closest('.launcher-folder-grid'))&&source.reorderPanel&&source.reorderPanel===overlayRoot.querySelector('.launcher-folder'))result=dropAt({type:'folder',folderId:ui.folderId,slot:source.folderGap});
+        else if(folderSlot)result=dropAt({type:'folder',folderId:ui.folderId,slot:Number(folderSlot.dataset.folderSlot)});
+        else if(target?.closest('.launcher-folder-grid'))result=dropAt({type:'folder',folderId:ui.folderId,slot:ICSLauncherFolders.folder(kkc.data,ui.folderId).items.length});
+        else if(homeSlot){
+          const slot=Number(homeSlot.dataset.homeSlot);
+          const covered=kkc.data.homeWidgets[ui.page].some(widget=>slot%4>=widget.x&&slot%4<widget.x+widgetSize(widget).width&&Math.floor(slot/4)>=widget.y&&Math.floor(slot/4)<widget.y+widgetSize(widget).height);
+          if(!covered)result=dropAt({type:'home',page:ui.page,slot});
+        }else if(dockSlot)result=dropAt({type:'dock',slot:Number(dockSlot.dataset.dockSlot)});
+        else if(pageButton){
+          const nextPage=Number(pageButton.dataset.id);
+          const slot=kkc.data.homePages[nextPage].findIndex((id,index)=>id===null&&!kkc.data.homeWidgets[nextPage].some(widget=>index%4>=widget.x&&index%4<widget.x+widgetSize(widget).width&&Math.floor(index/4)>=widget.y&&Math.floor(index/4)<widget.y+widgetSize(widget).height));
+          if(slot>=0){result=dropAt({type:'home',page:nextPage,slot});if(result.ok)ui.page=nextPage;}
+          else result={ok:false,error:'This home screen is full'};
+        }
+        if(result?.error)toast(result.error);
+        if(ui.overlay==='folder'&&!ICSLauncherFolders.folder(kkc.data,ui.folderId))ui.overlay='';
+        // A folder that received the item may now sit where the target icon was.
+        if(remove&&result?.ok)destination={trash:true};
+        else if(result?.ok&&attempt)destination=attempt;
+        else if(['home','dock','folder'].includes(source.type))destination=source;
+      }
+      clearTimeout(source.folderExitTimer);clearTimeout(source.folderHoverTimer);clearTimeout(source.reorderTimer);clearTimeout(source.wsReorderTimer);clearFolderDragFeedback();
+      clearTimeout(source.edgeTimer); clearDragOutlines(); kkc.dragState = null; screen.classList.remove('dragging', 'dragging-from-drawer');
+      const pageMap = stripEmptyScreens(); remapDestination(destination, pageMap);
+      save(); render(); kkc.suppressClickUntil = Date.now() + 350;
+      landGhost(source.ghost, destination, trashRect);
+      return true;
+    }
+    function setHomePage(page) {
+      ui.page = Math.max(kkc.dragState || ui.overview ? 0 : -1, Math.min(kkc.data.homePages.length - 1, page));
+      const track = viewport.querySelector('.home-pages');
+      if (!track) return;
+      const home = viewport.querySelector('.kk-home');
+      if (home) { home.style.removeProperty('--gnow-instant'); home.style.setProperty('--gnow', ui.page === -1 ? 1 : 0); home.classList.toggle('gel-now-open', ui.page === -1); home.querySelector('.gel-now-layer').inert = ui.page !== -1; }
+      track.style.transition = '';
+      track.style.transform = `translateX(${-Math.max(0, ui.page) * 100}%)`; snapResting(track);
+      tweenWallpaperOffset(wallpaperOffset(ui.page)); setWallpaperPan(ui.page);
+      track.querySelectorAll('.home-grid').forEach((grid, index) => { grid.inert = index !== ui.page && !ui.overview; grid.style.setProperty('--rel', index - ui.page); });
+      viewport.querySelectorAll('.page-indicators button').forEach(button => button.classList.toggle('active', Number(button.dataset.id) === ui.page));
+      screen.classList.add('show-page-indicator');
+      clearTimeout(ui.pageIndicatorTimer);
+      ui.pageIndicatorTimer = setTimeout(() => screen.classList.remove('show-page-indicator'), 800);
+    }
+    /* WallpaperService visibility: the engine draws only while its window shows (home and keyguard, or the picker's
+       preview), and the launcher feeds it the workspace scroll as an x offset across the five pages. */
+    function syncLiveWallpaper() {
+      const preview = ui.view === 'live-wallpapers' && String(ui.sub || '').startsWith('preview:');
+      const id = preview ? ui.sub.slice(8) : kkc.data.liveWallpaper?.id || '';
+      const visible = !!id && (preview || (ui.view === 'settings' && ui.sub === 'easter') || ['home', 'lock'].includes(ui.view)) && !ui.sleeping && !ui.power;
+      const key = id ? `${id}:${preview}` : '';
+      if (kkc.liveWallpaper && kkc.liveWallpaper.key !== key) { kkc.liveWallpaper.destroy(); kkc.liveWallpaper = null; }
+      if (key && !kkc.liveWallpaper) {
+        kkc.liveWallpaper = LiveWallpapers.mount(liveLayer, id, {preview, offset: preview ? .5 : wallpaperOffset(ui.page, true), deviceWidth: 1080});
+        if (kkc.liveWallpaper) kkc.liveWallpaper.key = key;
+      }
+      liveLayer.hidden = !visible; kkc.liveWallpaper?.pause(!visible);
+      if (kkc.liveWallpaper && !preview && ui.view === 'home') kkc.liveWallpaper.setOffset(wallpaperOffset(ui.page, true));
+      screen.classList.toggle('live-wallpaper', !!kkc.data.liveWallpaper?.id || preview);
+    }
+    function tweenWallpaperOffset(target) {
+      if (!kkc.liveWallpaper) return;
+      cancelAnimationFrame(kkc.liveOffsetTween);
+      const from = kkc.liveWallpaper.offset ?? target, start = performance.now();
+      const step = now => { const t = Math.min(1, (now - start) / 350), value = from + (target - from) * (1 - Math.pow(1 - t, 3)); kkc.liveWallpaper?.setOffset(value); if (kkc.liveWallpaper) kkc.liveWallpaper.offset = value; if (t < 1) kkc.liveOffsetTween = requestAnimationFrame(step); };
+      kkc.liveOffsetTween = requestAnimationFrame(step);
+    }
+    function moveHomePage(dx) {
+      const content = viewport.querySelector('.home-pages');
+      if (!content) return;
+      const home = viewport.querySelector('.kk-home'), width = screen.clientWidth;
+      // Scrolling into Google Now: the pane follows the finger and the workspace, dock and indicator slide away.
+      if (home && (ui.page === -1 || (ui.page === 0 && dx > 0)) && !ui.overview) {
+        const progress = ui.page === -1 ? Math.max(0, Math.min(1, 1 + dx / width)) : Math.max(0, Math.min(1, dx / width));
+        home.style.setProperty('--gnow-instant', '1'); home.style.setProperty('--gnow', progress.toFixed(4));
+        return;
+      }
+      const distance = Math.max(-(kkc.data.homePages.length - 1 - ui.page) * screen.clientWidth, Math.min(ui.page * screen.clientWidth, dx));
+      content.style.transition = 'none';
+      content.style.transform = `translateX(calc(${-ui.page * 100}% + ${distance}px))`;
+      if (kkc.liveWallpaper) { const value = wallpaperOffset(ui.page - distance / screen.clientWidth, true); kkc.liveWallpaper.setOffset(value); kkc.liveWallpaper.offset = value; }
+      setWallpaperPan(ui.page - distance / screen.clientWidth, false);
+    }
+    function finishHomePage(dx) {
+      const nextPage = Math.max(ui.overview ? 0 : -1, Math.min(kkc.data.homePages.length - 1, ui.page + (dx < 0 ? 1 : -1)));
+      screen.classList.remove('page-swiping');
+      kkc.suppressClickUntil = Date.now() + 350;
+      setHomePage(Math.abs(dx) > dp(50) ? nextPage : ui.page);
+    }
+    function finishDrawerPage(dx) {
+      const [first, last] = drawerRange();
+      const nextPage = Math.max(first,Math.min(last,ui.drawerPage + (dx < 0 ? 1 : -1)));
+      kkc.suppressClickUntil = Date.now() + 350;
+      if (Math.abs(dx) > dp(50) && nextPage !== ui.drawerPage) {
+        ui.drawerPage = nextPage; render();
+        viewport.querySelector('.drawer-page')?.animate([{transform:`translateX(${dx < 0 ? '100%' : '-100%'})`,opacity:.5},{transform:'translateX(0)',opacity:1}],{duration:210,easing:'ease-out'});
+      } else {
+        const page = viewport.querySelector('.drawer-page');
+        if (page) { page.style.transition = 'transform .18s ease-out'; page.style.transform = ''; }
+      }
+    }
+    return {dragSource, startDrag, addExtraEmptyScreen, stripEmptyScreens, remapDestination, moveGhost, gridMetrics, reorderElement, showReorder, requestReorder, clearReorder, dragOutlineTarget, updateDragOutline, clearDragOutlines, landGhost, dragDestination, folderReorder, applyFolderGap, clearFolderDragFeedback, updateFolderDrag, finishDrag, setHomePage, syncLiveWallpaper, tweenWallpaperOffset, moveHomePage, finishHomePage, finishDrawerPage};
+  }
+
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through widgetsApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function widgetsApi(kkc) {
+    const {clock, deviceDate, fullDate, i18n, nextAlarmLabel, overlayRoot, render, safe, save, screen, ui,
+      viewport, widgetSize} = kkc;
+    function restoreWidgetScroll() {
+      ui.widgetScroll = ui.widgetScroll || {};
+      viewport.querySelectorAll('.home-widget .calw-list').forEach(list => {
+        const id = list.closest('.home-widget').dataset.widgetId;
+        list.scrollTop = ui.widgetScroll[id] || 0;
+      });
+    }
+    function analogClock() {
+      const now = deviceDate();
+      return `<div class="analog-clock" aria-label="${clock()}"><img class="clock-dial" src="assets/appwidget_clock_dial.png" alt=""><img class="clock-hour" src="assets/appwidget_clock_hour.png" alt="" style="transform:rotate(${(now.getHours() % 12) * 30 + now.getMinutes() / 2}deg)"><img class="clock-minute" src="assets/appwidget_clock_minute.png" alt="" style="transform:rotate(${now.getMinutes() * 6}deg)"></div>`;
+    }
+    // Drawer and drag previews use the providers' original previewImage artwork where AOSP has one.
+    function widgetArt(type) {
+      if (type === 'analog') return analogClock();
+      if (type === 'digitalclock') return '<img class="widget-preview-image" src="assets/jbclock-appwidget_digital_clock_preview.png" alt="">';
+      if (type === 'digital') return `<strong class="widget-time">${clock()}</strong><span>${fullDate()}</span>`;
+      if (type === 'calendar') return '<img class="widget-preview-image" src="assets/calwidget-calendar_widget_preview.png" alt="">';
+      if (type === 'weather') return '<strong class="widget-weather">☀ 22°</strong><span>Sunny · San Francisco</span>';
+      // Launcher3 shows the provider's previewImage (Music2's) in the widget tray.
+      if (type === 'music') return '<img class="widget-preview-image" src="assets/pmw-widget_preview_music.png" alt="">';
+      if (type === 'power') return `<div class="power-widget">${[['wifi','wifi'],['bluetooth','bluetooth'],['gps','gps'],['autoSync','sync'],['brightness','brightness']].map(([key,asset]) => `<span class="power-cell ${kkc.data.settings[key] ? 'enabled' : ''}"><img src="assets/power-${asset}-${key === 'brightness' ? kkc.data.settings.brightness > 70 ? 'full' : kkc.data.settings.brightness > 25 ? 'half' : 'off' : kkc.data.settings[key] ? 'on' : 'off'}.png" alt=""><i></i></span>`).join('')}</div>`;
+      return '<img class="widget-preview-image" src="assets/gallery-widget_preview.png" alt="">';
+    }
+    /* DeskClock 4.3 digital_appwidget / digital_widget_time: bold sans-serif hours and thin minutes (widget_big_font_size
+       80dp, scaled down when the widget is narrower than 160dp), then the condensed bold date and the grey next alarm. */
+    function digitalClockWidget(tag = 'button') {
+      const now = deviceDate(), alarm = nextAlarmLabel(), hour24 = !!kkc.data.settings.hour24;
+      const hours = hour24 ? String(now.getHours()).padStart(2, '0') : String(now.getHours() % 12 || 12), minutes = `:${String(now.getMinutes()).padStart(2, '0')}`;
+      const attrs = tag === 'button' ? ' data-action="open-app" data-app="clock"' : '';
+      return `<${tag} class="jbw-digital"${attrs} aria-label="${safe(clock())}"><span class="jbw-digital-time" aria-hidden="true"><b>${safe(hours)}</b><i>${safe(minutes)}</i></span><span class="jbw-digital-date"><span>${safe(now.toLocaleDateString(i18n.locale(), {weekday: 'short', month: 'short', day: 'numeric'}))}</span>${alarm ? `<span class="jbw-digital-alarm"><img src="assets/jbclock-ic_alarm_small.png" alt="">${safe(alarm)}</span>` : ''}</span></${tag}>`;
+    }
+    function widgetFits(page, x, y, type, ignoredId = '') {
+      const {width, height} = widgetSize(type);
+      if (x < 0 || y < 0 || x + width > 4 || y + height > 4) return false;
+      for (let row = y; row < y + height; row++) for (let column = x; column < x + width; column++) {
+        if (kkc.data.homePages[page][row * 4 + column]) return false;
+      }
+      return !kkc.data.homeWidgets[page].some(widget => widget.id !== ignoredId && x < widget.x + widgetSize(widget).width && x + width > widget.x && y < widget.y + widgetSize(widget).height && y + height > widget.y);
+    }
+    function addWidget(type, x = null, y = null) {
+      const spots = x === null ? Array.from({length:16}, (_, i) => [i % 4, Math.floor(i / 4)]) : [[x,y]];
+      const spot = spots.find(([column,row]) => widgetFits(ui.page, column, row, type));
+      if (!spot) return false;
+      const widget = {id:`widget-${Date.now()}`,type,x:spot[0],y:spot[1]};
+      // Gallery2 declares a configure activity; the widget stays empty until it finishes.
+      if (type === 'photo') { widget.source = null; ui.photoWidgetSetup = {page: ui.page, id: widget.id}; ui.overlay = 'widget-photo-type'; }
+      kkc.data.homeWidgets[ui.page].push(widget);
+      save(); return widget;
+    }
+    function stepPhotoStack(id, direction) {
+      const widget = kkc.data.homeWidgets.flat().find(item => item.id === id);
+      if (!widget) return;
+      const count = ICSWidgets.photoItems(kkc.data, widget).length;
+      if (count < 2) { render(); return; }
+      ui.photoStacks = ui.photoStacks || {};
+      ui.photoStacks[id] = ICSWidgets.wrap((ui.photoStacks[id] || 0) + direction, count);
+      render();
+      const stack = viewport.querySelector(`[data-photo-stack="${CSS.escape(id)}"]`);
+      if (stack) stack.classList.add(direction > 0 ? 'stack-next' : 'stack-previous');
+    }
+    // Leaving WidgetConfigure without a choice removes the pending widget, as on Android.
+    function cancelPhotoWidget() {
+      const setup = ui.photoWidgetSetup;
+      if (setup) kkc.data.homeWidgets[setup.page] = kkc.data.homeWidgets[setup.page].filter(widget => widget.id !== setup.id);
+      ui.photoWidgetSetup = null; ui.overlay = ''; save(); render();
+    }
+    // Created on first use: the first render runs before this point of the script.
+    function clingLayerRoot() { let node = screen.querySelector('#cling-layer'); if (!node) { node = document.createElement('div'); node.id = 'cling-layer'; screen.append(node); } return node; }
+    function clingTarget(kind) {
+      const base = clingLayerRoot().getBoundingClientRect();
+      // Cling.getWorkspaceCutOutBounds: the screen centre, 30 dp higher.
+      if (kind === 'workspace') return {circle: [base.width / 2, base.height / 2 - LauncherClings.RING.lift], radius: LauncherClings.RING.outer};
+      if (kind !== 'folder') return {};
+      const folder = overlayRoot.querySelector('.launcher-folder')?.getBoundingClientRect();
+      return folder ? {rect: {left: folder.left - base.left, top: folder.top - base.top, right: folder.right - base.left, bottom: folder.bottom - base.top}} : {};
+    }
+    function placeCling(root, kind) { LauncherClings.cut(root, clingTarget(kind)); }
+    function syncClings() {
+      let kind = ui.power || ui.locked || ui.sleeping ? '' : LauncherClings.wanted(ui, kkc.data.clings);
+      if (kind === 'folder' && ui.folderSettled !== ui.folderId) kind = '';
+      // initCling(..., dimNavBarVisibility): the launcher asks for SYSTEM_UI_FLAG_LOW_PROFILE while a cling shows.
+      screen.classList.toggle('kk-lights-out', !!kind);
+      const current = clingLayerRoot().querySelector('.cling:not(.cling-leaving)');
+      if (current?.dataset.cling === kind) { placeCling(current, kind); return; }
+      current?.remove();
+      if (!kind) return;
+      clingLayerRoot().insertAdjacentHTML('beforeend', LauncherClings.markup(kind, key => i18n.t(key)));
+      const root = clingLayerRoot().lastElementChild;
+      placeCling(root, kind);
+      // Cling.show: the first run cling appears at once, the workspace cling fades its content in, the folder one fades.
+      if (kind === 'folder') LauncherClings.show(root);
+      if (kind === 'workspace') { const content = root.querySelector('.kk-cling-content'); content?.animate?.([{opacity: 0}, {opacity: 1}], {duration: LauncherClings.SHOW}); }
+      setTimeout(() => { if (root.isConnected) placeCling(root, kind); }, 450);
+    }
+    function positionFolder() {
+      const panel=overlayRoot.querySelector('.launcher-folder');if(!panel)return;
+      const icon=[...viewport.querySelectorAll('[data-folder-id]')].find(button=>button.dataset.folderId===ui.folderId&&!button.closest('[inert]'));
+      const screenRect=screen.getBoundingClientRect(),rect=icon?.getBoundingClientRect();
+      const scale=screenRect.width/screen.clientWidth;
+      const x=rect?(rect.left+rect.width/2-screenRect.left)/scale:screen.clientWidth/2;
+      const y=rect?(rect.top+rect.height/2-screenRect.top)/scale:screen.clientHeight/2;
+      const left=Math.max(8,Math.min(screen.clientWidth-panel.offsetWidth-8,x-panel.offsetWidth/2));
+      const top=Math.max(30,Math.min(screen.clientHeight-55-panel.offsetHeight,y-panel.offsetHeight/2));
+      panel.style.left=left+'px';panel.style.top=top+'px';panel.style.setProperty('--folder-origin',`${x-left}px ${y-top}px`);
+    }
+    return {restoreWidgetScroll, analogClock, widgetArt, digitalClockWidget, widgetFits, addWidget, stepPhotoStack, cancelPhotoWidget, clingLayerRoot, clingTarget, placeCling, syncClings, positionFolder};
+  }
+
   const spec = {
+    api: c => Object.assign(launcherApi(c), widgetsApi(c)),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     submit: (form, event, c) => scope(c).submit(form, event),

@@ -166,7 +166,41 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through hangoutsApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function hangoutsApi(kkc) {
+    const {cameraIntent, clone, openApp, render, renderOverlay, save, ui, viewport} = kkc;
+    function messageDraft() {
+      kkc.data.messageDrafts ||= {};
+      const key = ICSMessaging.draftKey(ui);
+      return kkc.data.messageDrafts[key] ||= {body:'',recipient:''};
+    }
+    function openMessageThread(key) {
+      if (!['messaging', 'hangouts'].includes(ui.view)) openApp('hangouts');
+      if (ui.sub !== 'thread') ui.mmsListMode = ui.sub === 'search' ? 'search' : ui.sub === 'archived' ? 'archived' : '';
+      ui.thread = key; ui.sub = 'thread'; ui.overlay = '';
+      kkc.data.messages.filter(m => String(m.contact) === String(key)).forEach(m => { m.read = true; });
+      if (String(key) === '1') kkc.data.notifications = kkc.data.notifications.filter(n => n.id !== 2);
+      kkc.data.notifications = kkc.data.notifications.filter(n => !(n.kind === 'message' && String(n.contact) === String(key)));
+      save(); render(); scrollMessages();
+    }
+    function scrollMessages() {
+      const history = viewport.querySelector('.mms-history');
+      if (history) history.scrollTop = history.scrollHeight;
+    }
+    // Hangouts' Take photo: the picture joins the conversation's draft as its attachment.
+    function hangoutsTakePhoto() {
+      const ret = {sub: ui.sub, thread: ui.thread};
+      ui.overlay = ''; renderOverlay(); openApp('camera'); ui.jbcamModule = 'photo';
+      const back = () => { openApp('hangouts'); Object.assign(ui, ret); };
+      ui.camIntent = cameraIntent(photo => { back(); const d = messageDraft(); d.attachment = clone(photo); d.updated = Date.now(); save(); render(); scrollMessages(); }, () => { back(); render(); scrollMessages(); });
+      render();
+    }
+    return {messageDraft, openMessageThread, scrollMessages, hangoutsTakePhoto};
+  }
+
   const spec = {
+    api: c => hangoutsApi(c),
     render: c => scope(c).render(),
     mount: (c, root) => scope(c).mount(root),
     action: (name, el, event, c) => scope(c).action(name, el, event),

@@ -217,7 +217,22 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through dialerApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function dialerApi(kkc) {
+    const {captureRecentView, render, ui} = kkc;
+    function contactByPhone(number) { const normalized = String(number).replace(/[^\d+]/g, ''); return kkc.data.contacts.find(item => item.phone.replace(/[^\d+]/g, '') === normalized); }
+    function startPhoneCall(number) {
+      if(!number)return;
+      if(!ui.activeCall)ui.activeCall=ICSPhoneCall.start(number);
+      captureRecentView();ui.recent=['phone',...ui.recent.filter(id=>id!=='phone')].slice(0,7);
+      ui.callNumber=ui.activeCall.number;ui.view='phone';ui.sub='calling';ui.overlay='';render();
+    }
+    return {contactByPhone, startPhoneCall};
+  }
+
   const spec = {
+    api: c => dialerApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     submit: (form, event, c) => scope(c).submit(form, event),

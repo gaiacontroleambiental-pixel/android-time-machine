@@ -357,7 +357,20 @@
       set messageHoldTimer(value) { messageHoldTimer = value; }, set pointerStart(value) { pointerStart = value; },
       set suppressClickUntil(value) { suppressClickUntil = value; }, get lang() { return i18n.language; },
       get locale() { return i18n.locale(); }, t: key => i18n.t(key),
-      notify: (title, text) => addNotification(title, text)
+      notify: (title, text) => addNotification(title, text),
+      // For kk-launcher.js's launcherApi.
+      get dragState() { return dragState; }, get liveLayer() { return liveLayer; },
+      get liveOffsetTween() { return liveOffsetTween; }, get liveWallpaper() { return liveWallpaper; },
+      get setWallpaperPan() { return setWallpaperPan; }, get wallpaperOffset() { return wallpaperOffset; },
+      get widgetFits() { return widgetFits; }, set data(value) { data = value; },
+      set dragState(value) { dragState = value; }, set liveOffsetTween(value) { liveOffsetTween = value; },
+      set liveWallpaper(value) { liveWallpaper = value; },
+      // For kk-keyguard.js's keyguardApi.
+      get lockWave() { return lockWave; },
+      // For kk-chrome.js's browserApi.
+      get syncBrowserState() { return syncBrowserState; },
+      // For kk-hangouts.js's hangoutsApi.
+      get cameraIntent() { return cameraIntent; }
     };
     function storeContext() { return StoreHost.context(kkScope); }
     /* The kk-*.js modules (docs/plans/engine-migration.md, kk-core.js): besides the view hooks StoreHost calls (render,
@@ -572,13 +585,7 @@
       const gpvRoot = viewport.querySelector('[data-gpv-root]');
       if (gpvRoot && !ui.gpv) { const photo = PhotosApp.list(photosContext())[ui.photosIndex]; if (photo) ui.gpv = {...GPVideo.attach(gpvRoot, {photo, ui, rerender: render, reduced: !!reducedMotion?.matches}), root: gpvRoot}; }
     }
-    function restoreWidgetScroll() {
-      ui.widgetScroll = ui.widgetScroll || {};
-      viewport.querySelectorAll('.home-widget .calw-list').forEach(list => {
-        const id = list.closest('.home-widget').dataset.widgetId;
-        list.scrollTop = ui.widgetScroll[id] || 0;
-      });
-    }
+    function restoreWidgetScroll(...args) { return KK.module('home').api(storeContext()).restoreWidgetScroll(...args); }
     // recents_return_to_launcher: Recents fades out while the launcher fades back in (250 ms).
     function closeRecents() {
       const panel = overlayRoot.querySelector('.recent-panel'); ui.recentPopup = null;
@@ -616,182 +623,34 @@
       event.type === 'pointercancel' ? panel.cancel() : panel.release();
     };
     window.addEventListener('pointerup', endSearchSwipe, true); window.addEventListener('pointercancel', endSearchSwipe, true);
-    function lockScreen(){captureRecentView();lockControls.lock();ui.kgUp=true;ui.kgBouncing=false;ui.kgPending=null;ui.kgRelock=false;ui.locked=ICSLockscreen.secure(data);ui.sleeping=data.settings.screenLock==='none';ui.view=ui.sleeping?'home':'lock';ui.overlay='';render();}
+    function lockScreen(...args) { return KK.module('lock').api(storeContext()).lockScreen(...args); }
     /* MultiWaveView (keyguard_screen_tab_unlock): targets sit on the ring (radius 135dp), the handle follows the
        finger inside it and snaps to a target within the 60dp hit radius. Release elsewhere returns the handle in
        300 ms (Quart ease-out), fades the targets after 200 ms over 1200 ms, then pings the right chevrons
        (three, 160 ms apart, 850 ms Quad ease-out, scale 0.5 -> 2, alpha 1 -> 0). */
     const lockWave = {radius: 112, hit: 54};
-    function lockPing() {
-      const chevrons = [...viewport.querySelectorAll('.lock-chevron')];
-      if (!chevrons.length || reducedMotion?.matches) return;
-      chevrons.forEach((chevron, index) => {
-        chevron.getAnimations().forEach(animation => animation.cancel());
-        chevron.animate([{transform: 'translateX(39px) scale(.5)', opacity: 1}, {transform: `translateX(${lockWave.radius * .9}px) scale(2)`, opacity: 0}], {duration: 850, delay: index * 160, easing: 'cubic-bezier(.25,.46,.45,.94)', fill: 'backwards'});
-      });
-    }
-    function lockMove(dx, dy) {
-      const handle = viewport.querySelector('.lock-handle');
-      if (!handle) return null;
-      const distance = Math.hypot(dx, dy), scale = distance > lockWave.radius ? lockWave.radius / distance : 1;
-      let x = dx * scale, y = dy * scale, active = null;
-      for (const [name, tx] of [['unlock', lockWave.radius], ['camera', -lockWave.radius]]) if (Math.hypot(x - tx, y) < lockWave.hit) { active = name; x = tx; y = 0; }
-      handle.style.setProperty('--lock-x', `${x}px`); handle.style.setProperty('--lock-y', `${y}px`);
-      viewport.querySelectorAll('.lock-target').forEach(target => target.classList.toggle('active', target.classList.contains(`lock-target-${active}`)));
-      handle.classList.toggle('over-target', !!active);
-      if (active && active !== pointerStart?.lockActive && data.settings.haptic !== false) navigator.vibrate?.(20);
-      return active;
-    }
-    function lockRelease(active) {
-      const handle = viewport.querySelector('.lock-handle');
-      screen.classList.remove('lock-dragging');
-      if (active) {
-        viewport.querySelectorAll(`.lock-target:not(.lock-target-${active})`).forEach(target => target.classList.add('dismissed'));
-        viewport.querySelector('.lock-outer-ring')?.classList.add('dismissed');
-        suppressClickUntil = Date.now() + 350;
-        if (active === 'unlock') home(); else openApp('camera');
-        return;
-      }
-      viewport.querySelectorAll('.lock-target').forEach(target => target.classList.remove('active'));
-      if (!handle) return;
-      handle.classList.remove('over-target');
-      screen.classList.add('lock-releasing');
-      handle.style.setProperty('--lock-x', '0px'); handle.style.setProperty('--lock-y', '0px');
-      clearTimeout(ui.lockReleaseTimer);
-      ui.lockReleaseTimer = setTimeout(() => { screen.classList.remove('lock-releasing'); lockPing(); }, 300);
-    }
-    // Dreams: DeskClock Screensaver (dimmed clock that moves every minute), SystemUI Colors and a photo slideshow.
-    function renderDream() {
-      const type = data.settings.daydreamType || 'clock', now = deviceDate();
-      if (type === 'colors') return '<div class="jb-dream jb-dream-colors" data-action="dream-exit" role="button" tabindex="0" aria-label="Daydream"></div>';
-      if (type === 'dessert' && data.settings.dessertCaseUnlocked) return '<div class="jb-dream kk-dessert" data-kk-dream-dessert data-action="dream-exit" role="button" tabindex="0" aria-label="Daydream"></div>';
-      if (type === 'photoframe') { const photo = data.photos[Math.floor(Date.now() / 6000) % Math.max(1, data.photos.length)]; return `<div class="jb-dream jb-dream-photo" data-action="dream-exit" role="button" tabindex="0" aria-label="Daydream">${photo ? `<img src="${ICSMedia.image(photo)}" alt="">` : ''}</div>`; }
-      const time = now.toLocaleTimeString(i18n.locale(), {hour: data.settings.hour24 ? '2-digit' : 'numeric', minute: '2-digit', hour12: !data.settings.hour24}), [hours, rest = ''] = time.split(/[:.]/);
-      const spot = Math.floor(Date.now() / 60000) % 4;
-      return `<div class="jb-dream jb-dream-clock" data-action="dream-exit" role="button" tabindex="0" aria-label="Daydream"><div class="jb-dream-saver" style="--spot:${spot}"><div class="jbclock-time"><span class="jbclock-hours">${safe(hours)}</span><span class="jbclock-minutes">:${safe(rest.replace(/\s?[^\d].*$/, ''))}</span></div><div class="jbclock-date">${safe(now.toLocaleDateString(i18n.locale(), {weekday: 'short', month: 'short', day: 'numeric'}).toLocaleUpperCase(i18n.locale()))}${nextAlarmLabel() ? ` <img src="assets/jbclock-ic_alarm_small.png" alt="">${safe(nextAlarmLabel())}` : ''}</div></div></div>`;
-    }
-    function renderSecureKeyguard(api) {
-      const {list, parts} = keyguardParts();
-      return JBKeyguard.renderSecure(list, ui.kgPage, {...parts, up: ui.kgUp !== false, bouncing: !!ui.kgBouncing, security: JBKeyguard.securityView(api, parts), ime: api.state.kind === 'password' ? api.keyboard() : ''});
-    }
-    function keyguardParts() {
-      // TransportControlView covers the clock rows while the Music service is active.
-      const track = tracks[ui.music.track], transport = musicActive() ? `<div class="lock-transport" data-no-translate><div class="lock-transport-art"></div><div class="lock-transport-bar"><p><span>${safe(track.title)}</span> - ${safe(track.artist)} - ${safe(track.album)}</p><div><button data-action="lock-media" data-id="previous" aria-label="${safe(i18n.t('Previous track'))}"><img src="assets/music-ic_media_previous.png" alt=""></button><button data-action="lock-media" data-id="play" aria-label="${safe(i18n.t(ui.music.playing ? 'Pause' : 'Play'))}"><img src="assets/music-ic_media_${ui.music.playing ? 'pause' : 'play'}.png" alt=""></button><button data-action="lock-media" data-id="next" aria-label="${safe(i18n.t('Next track'))}"><img src="assets/music-ic_media_next.png" alt=""></button></div></div></div>` : '';
-      const kgPages = JBKeyguard.pages(data.keyguardWidgets || [], {music: musicActive(), widgetsEnabled: !!data.settings.kgWidgets});
-      if (!Number.isInteger(ui.kgPage) || ui.kgPage >= kgPages.length || kgPages[ui.kgPage]?.type === 'camera') ui.kgPage = JBKeyguard.defaultPage(kgPages);
-      const now = deviceDate(), hour24 = !!data.settings.hour24;
-      return {list: kgPages, parts: {
-        t: key => i18n.t(key), carrier: data.settings.airplane ? i18n.t('No service.') : data.settings.networkOperator || 'Telekom', owner: data.settings.showOwner ? data.settings.ownerInfo : '', alarm: nextAlarmLabel(),
-        clock: now.toLocaleTimeString(i18n.locale(), {hour: hour24 ? '2-digit' : 'numeric', minute: '2-digit', hour12: !hour24}).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''),
-        ampm: hour24 ? '' : now.getHours() < 12 ? 'AM' : 'PM', date: now.toLocaleDateString(i18n.locale(), {weekday: 'long', month: 'long', day: 'numeric'}).toLocaleUpperCase(i18n.locale()),
-        transport: transport.replace('class="lock-transport"', 'class="lock-transport jbk-transport-view"'), widget: keyguardWidget
-      }};
-      return `<div class="lock-view${transport ? ' with-transport' : ''}">${transport}<div class="lock-clock"><div class="lock-time">${clock()}</div><div class="lock-date">${fullDate()}</div>${data.settings.showOwner?`<div class="lock-owner">${safe(data.settings.ownerInfo)}</div>`:''}</div><div class="lock-wave"><div class="lock-outer-ring"></div><button class="lock-target lock-target-unlock" data-action="unlock" aria-label="Unlock"><img src="assets/ic_lockscreen_unlock_normal.png" alt=""><img class="lock-activated" src="assets/ic_lockscreen_unlock_activated.png" alt=""></button><button class="lock-target lock-target-camera" data-action="unlock-camera" aria-label="Camera"><img src="assets/ic_lockscreen_camera_normal.png" alt=""><img class="lock-activated" src="assets/ic_lockscreen_camera_activated.png" alt=""></button>${[0,1,2].map(() => '<img class="lock-chevron" src="assets/ic_lockscreen_chevron_right.png" alt="">').join('')}<button class="lock-handle" data-action="lock-hint" aria-label="Slide to unlock"><img src="assets/ic_lockscreen_handle_normal.png" alt=""><img class="lock-activated" src="assets/ic_lockscreen_handle_pressed.png" alt=""></button></div><div class="lock-carrier">${carrierName()}</div></div>`;
-    }
-    // Keyguard-capable widgets: the Calendar list and the 4.2 DeskClock digital clock.
-    function keyguardWidget(widget) {
-      if (widget.type === 'calendar') return ICSWidgets.calendar(data, key => i18n.t(key), i18n.locale(), deviceDate(), !!data.settings.hour24);
-      return digitalClockWidget('div');
-    }
-    function requestBouncer(pending) {
-      ui.kgPending = pending;
-      if (ui.kgChallenge) ui.kgChallenge.showBouncer(); else { ui.kgBouncing = true; render(); }
-    }
-    // OnDismissAction: what the widget asked for once the security check passes.
-    function afterKeyguardDismiss(pending) {
-      if (pending.type === 'add') { ui.kgRelock = true; ui.overlay = 'kg-widget-picker'; renderOverlay(); return; }
-      if (pending.type === 'camera') { openApp('camera'); return; }
-      const event = pending.id && data.events.find(item => String(item.id) === pending.id);
-      if (!event) { ui.selectedDate = today(); openApp('calendar'); return; }
-      const date = pending.date || event.date; ui.selectedDate = date < today() ? today() : date; openApp('calendar'); ui.selectedEvent = event.id; ui.selectedInstance = date; ui.sub = 'event'; render();
-    }
-    function attachKeyguard() {
-      ui.kgPad?.destroy(); ui.kgPad = null; ui.kgChallenge?.destroy(); ui.kgChallenge = null;
-      const root = viewport.querySelector('.jb-keyguard');
-      if (!root) return;
-      const kgPages = JBKeyguard.pages(data.keyguardWidgets || [], {music: musicActive(), widgetsEnabled: !!data.settings.kgWidgets}), secure = root.matches('[data-kg-secure]'), reduced = !!reducedMotion?.matches;
-      if (secure) ui.kgChallenge = JBKeyguard.challenge(root, {up: ui.kgUp !== false, bouncing: !!ui.kgBouncing, reduced, onChange: up => { ui.kgUp = up; }, onBouncer: on => { ui.kgBouncing = on; if (!on) ui.kgPending = null; }});
-      else ui.kgPad = JBKeyguard.glowPad(root.querySelector('.jbk-challenge'), {onUnlock: () => { suppressClickUntil = Date.now() + 350; home(); }, haptic: () => data.settings.haptic !== false, reduced});
-      // With the challenge over the pager only swipes that start at the screen edges page (setOnlyAllowEdgeSwipes).
-      const edge = event => { const box = root.getBoundingClientRect(); return event.clientX - box.left < JBKeyguard.S.edge || box.right - event.clientX <= JBKeyguard.S.edge; };
-      ui.kgPager = JBKeyguard.pager(root.querySelector('[data-kg-pager]'), {count: kgPages.length, current: ui.kgPage, reduced,
-        // SlidingChallengeLayout.dispatchTouchEvent hands edge-swipe downs to the widgets even over the challenge.
-        surface: secure ? root.querySelector('.jbk-host') : undefined,
-        canStart: event => !secure || !ui.kgChallenge.bouncing() && (edge(event) || !ui.kgChallenge.edgeOnly() && !!event.target.closest('[data-kg-pager]')),
-        onBegin: () => { if (secure) ui.kgChallenge.pageBegin(); },
-        onSettle: (page, previous) => { ui.kgPage = page; if (secure) { ui.kgChallenge.pageEnd(page === previous); ui.kgChallenge.setInteractive(kgPages[page]?.type !== 'camera'); } },
-        onCamera: () => {
-          if (ui.view !== 'lock') return;
-          if (ui.locked) { requestBouncer({type: 'camera'}); ui.kgPager.go(JBKeyguard.defaultPage(kgPages)); return; }
-          ui.kgPage = JBKeyguard.defaultPage(kgPages); openApp('camera');
-        },
-        onRemove: id => { data.keyguardWidgets = (data.keyguardWidgets || []).filter(widget => widget.id !== id); save(); render(); }});
-    }
-    function analogClock() {
-      const now = deviceDate();
-      return `<div class="analog-clock" aria-label="${clock()}"><img class="clock-dial" src="assets/appwidget_clock_dial.png" alt=""><img class="clock-hour" src="assets/appwidget_clock_hour.png" alt="" style="transform:rotate(${(now.getHours() % 12) * 30 + now.getMinutes() / 2}deg)"><img class="clock-minute" src="assets/appwidget_clock_minute.png" alt="" style="transform:rotate(${now.getMinutes() * 6}deg)"></div>`;
-    }
-    // Drawer and drag previews use the providers' original previewImage artwork where AOSP has one.
-    function widgetArt(type) {
-      if (type === 'analog') return analogClock();
-      if (type === 'digitalclock') return '<img class="widget-preview-image" src="assets/jbclock-appwidget_digital_clock_preview.png" alt="">';
-      if (type === 'digital') return `<strong class="widget-time">${clock()}</strong><span>${fullDate()}</span>`;
-      if (type === 'calendar') return '<img class="widget-preview-image" src="assets/calwidget-calendar_widget_preview.png" alt="">';
-      if (type === 'weather') return '<strong class="widget-weather">☀ 22°</strong><span>Sunny · San Francisco</span>';
-      // Launcher3 shows the provider's previewImage (Music2's) in the widget tray.
-      if (type === 'music') return '<img class="widget-preview-image" src="assets/pmw-widget_preview_music.png" alt="">';
-      if (type === 'power') return `<div class="power-widget">${[['wifi','wifi'],['bluetooth','bluetooth'],['gps','gps'],['autoSync','sync'],['brightness','brightness']].map(([key,asset]) => `<span class="power-cell ${data.settings[key] ? 'enabled' : ''}"><img src="assets/power-${asset}-${key === 'brightness' ? data.settings.brightness > 70 ? 'full' : data.settings.brightness > 25 ? 'half' : 'off' : data.settings[key] ? 'on' : 'off'}.png" alt=""><i></i></span>`).join('')}</div>`;
-      return '<img class="widget-preview-image" src="assets/gallery-widget_preview.png" alt="">';
-    }
+    function lockPing(...args) { return KK.module('lock').api(storeContext()).lockPing(...args); }
+    function lockMove(...args) { return KK.module('lock').api(storeContext()).lockMove(...args); }
+    function lockRelease(...args) { return KK.module('lock').api(storeContext()).lockRelease(...args); }
+    function renderDream(...args) { return KK.module('dream').api(storeContext()).renderDream(...args); }
+    function renderSecureKeyguard(...args) { return KK.module('lock').api(storeContext()).renderSecureKeyguard(...args); }
+    function keyguardParts(...args) { return KK.module('lock').api(storeContext()).keyguardParts(...args); }
+    function keyguardWidget(...args) { return KK.module('lock').api(storeContext()).keyguardWidget(...args); }
+    function requestBouncer(...args) { return KK.module('lock').api(storeContext()).requestBouncer(...args); }
+    function afterKeyguardDismiss(...args) { return KK.module('lock').api(storeContext()).afterKeyguardDismiss(...args); }
+    function attachKeyguard(...args) { return KK.module('lock').api(storeContext()).attachKeyguard(...args); }
+    function analogClock(...args) { return KK.module('home').api(storeContext()).analogClock(...args); }
+    function widgetArt(...args) { return KK.module('home').api(storeContext()).widgetArt(...args); }
     const musicActive = () => ui.music.playing || ui.music.position > 0 || !!ui.musicActive;
-    /* DeskClock 4.3 digital_appwidget / digital_widget_time: bold sans-serif hours and thin minutes (widget_big_font_size
-       80dp, scaled down when the widget is narrower than 160dp), then the condensed bold date and the grey next alarm. */
-    function digitalClockWidget(tag = 'button') {
-      const now = deviceDate(), alarm = nextAlarmLabel(), hour24 = !!data.settings.hour24;
-      const hours = hour24 ? String(now.getHours()).padStart(2, '0') : String(now.getHours() % 12 || 12), minutes = `:${String(now.getMinutes()).padStart(2, '0')}`;
-      const attrs = tag === 'button' ? ' data-action="open-app" data-app="clock"' : '';
-      return `<${tag} class="jbw-digital"${attrs} aria-label="${safe(clock())}"><span class="jbw-digital-time" aria-hidden="true"><b>${safe(hours)}</b><i>${safe(minutes)}</i></span><span class="jbw-digital-date"><span>${safe(now.toLocaleDateString(i18n.locale(), {weekday: 'short', month: 'short', day: 'numeric'}))}</span>${alarm ? `<span class="jbw-digital-alarm"><img src="assets/jbclock-ic_alarm_small.png" alt="">${safe(alarm)}</span>` : ''}</span></${tag}>`;
-    }
+    function digitalClockWidget(...args) { return KK.module('home').api(storeContext()).digitalClockWidget(...args); }
     const pageMarker = (active, add = false) => `<img class="kk-pi-off" src="assets/l3-ic_pageindicator_${add ? 'add' : 'default'}.png" alt=""><img class="kk-pi-on" src="assets/l3-ic_pageindicator_current.png" alt="">`;
     const drawerAppPages = () => Math.ceil(apps.length / 20);
     const drawerPageCount = () => drawerAppPages() + Math.ceil(widgetTypes.length / 4);
     const drawerRange = () => ui.drawerWidgets ? [drawerAppPages(), drawerPageCount() - 1] : [0, drawerAppPages() - 1];
-
-    function widgetFits(page, x, y, type, ignoredId = '') {
-      const {width, height} = widgetSize(type);
-      if (x < 0 || y < 0 || x + width > 4 || y + height > 4) return false;
-      for (let row = y; row < y + height; row++) for (let column = x; column < x + width; column++) {
-        if (data.homePages[page][row * 4 + column]) return false;
-      }
-      return !data.homeWidgets[page].some(widget => widget.id !== ignoredId && x < widget.x + widgetSize(widget).width && x + width > widget.x && y < widget.y + widgetSize(widget).height && y + height > widget.y);
-    }
-    function addWidget(type, x = null, y = null) {
-      const spots = x === null ? Array.from({length:16}, (_, i) => [i % 4, Math.floor(i / 4)]) : [[x,y]];
-      const spot = spots.find(([column,row]) => widgetFits(ui.page, column, row, type));
-      if (!spot) return false;
-      const widget = {id:`widget-${Date.now()}`,type,x:spot[0],y:spot[1]};
-      // Gallery2 declares a configure activity; the widget stays empty until it finishes.
-      if (type === 'photo') { widget.source = null; ui.photoWidgetSetup = {page: ui.page, id: widget.id}; ui.overlay = 'widget-photo-type'; }
-      data.homeWidgets[ui.page].push(widget);
-      save(); return widget;
-    }
-    function stepPhotoStack(id, direction) {
-      const widget = data.homeWidgets.flat().find(item => item.id === id);
-      if (!widget) return;
-      const count = ICSWidgets.photoItems(data, widget).length;
-      if (count < 2) { render(); return; }
-      ui.photoStacks = ui.photoStacks || {};
-      ui.photoStacks[id] = ICSWidgets.wrap((ui.photoStacks[id] || 0) + direction, count);
-      render();
-      const stack = viewport.querySelector(`[data-photo-stack="${CSS.escape(id)}"]`);
-      if (stack) stack.classList.add(direction > 0 ? 'stack-next' : 'stack-previous');
-    }
-    // Leaving WidgetConfigure without a choice removes the pending widget, as on Android.
-    function cancelPhotoWidget() {
-      const setup = ui.photoWidgetSetup;
-      if (setup) data.homeWidgets[setup.page] = data.homeWidgets[setup.page].filter(widget => widget.id !== setup.id);
-      ui.photoWidgetSetup = null; ui.overlay = ''; save(); render();
-    }
+    function widgetFits(...args) { return KK.module('home').api(storeContext()).widgetFits(...args); }
+    function addWidget(...args) { return KK.module('home').api(storeContext()).addWidget(...args); }
+    function stepPhotoStack(...args) { return KK.module('home').api(storeContext()).stepPhotoStack(...args); }
+    function cancelPhotoWidget(...args) { return KK.module('home').api(storeContext()).cancelPhotoWidget(...args); }
     viewport.addEventListener('click', event => {
       if (ui.view !== 'home' || !liveWallpaper || event.target.closest('button,a,input,[data-action],.widget,.home-search,.dock')) return;
       const r = screen.getBoundingClientRect(); liveWallpaper.tap(event.clientX - r.left, event.clientY - r.top);
@@ -907,56 +766,15 @@
       if (!folderPanel) ui.folderSettled = '';
       syncClings();
     }
-    // Created on first use: the first render runs before this point of the script.
-    function clingLayerRoot() { let node = screen.querySelector('#cling-layer'); if (!node) { node = document.createElement('div'); node.id = 'cling-layer'; screen.append(node); } return node; }
-    function clingTarget(kind) {
-      const base = clingLayerRoot().getBoundingClientRect();
-      // Cling.getWorkspaceCutOutBounds: the screen centre, 30 dp higher.
-      if (kind === 'workspace') return {circle: [base.width / 2, base.height / 2 - LauncherClings.RING.lift], radius: LauncherClings.RING.outer};
-      if (kind !== 'folder') return {};
-      const folder = overlayRoot.querySelector('.launcher-folder')?.getBoundingClientRect();
-      return folder ? {rect: {left: folder.left - base.left, top: folder.top - base.top, right: folder.right - base.left, bottom: folder.bottom - base.top}} : {};
-    }
-    function placeCling(root, kind) { LauncherClings.cut(root, clingTarget(kind)); }
-    function syncClings() {
-      let kind = ui.power || ui.locked || ui.sleeping ? '' : LauncherClings.wanted(ui, data.clings);
-      if (kind === 'folder' && ui.folderSettled !== ui.folderId) kind = '';
-      // initCling(..., dimNavBarVisibility): the launcher asks for SYSTEM_UI_FLAG_LOW_PROFILE while a cling shows.
-      screen.classList.toggle('kk-lights-out', !!kind);
-      const current = clingLayerRoot().querySelector('.cling:not(.cling-leaving)');
-      if (current?.dataset.cling === kind) { placeCling(current, kind); return; }
-      current?.remove();
-      if (!kind) return;
-      clingLayerRoot().insertAdjacentHTML('beforeend', LauncherClings.markup(kind, key => i18n.t(key)));
-      const root = clingLayerRoot().lastElementChild;
-      placeCling(root, kind);
-      // Cling.show: the first run cling appears at once, the workspace cling fades its content in, the folder one fades.
-      if (kind === 'folder') LauncherClings.show(root);
-      if (kind === 'workspace') { const content = root.querySelector('.kk-cling-content'); content?.animate?.([{opacity: 0}, {opacity: 1}], {duration: LauncherClings.SHOW}); }
-      setTimeout(() => { if (root.isConnected) placeCling(root, kind); }, 450);
-    }
+    function clingLayerRoot(...args) { return KK.module('home').api(storeContext()).clingLayerRoot(...args); }
+    function clingTarget(...args) { return KK.module('home').api(storeContext()).clingTarget(...args); }
+    function placeCling(...args) { return KK.module('home').api(storeContext()).placeCling(...args); }
+    function syncClings(...args) { return KK.module('home').api(storeContext()).syncClings(...args); }
 
     window.addEventListener('resize', () => syncClings());
-    function positionFolder() {
-      const panel=overlayRoot.querySelector('.launcher-folder');if(!panel)return;
-      const icon=[...viewport.querySelectorAll('[data-folder-id]')].find(button=>button.dataset.folderId===ui.folderId&&!button.closest('[inert]'));
-      const screenRect=screen.getBoundingClientRect(),rect=icon?.getBoundingClientRect();
-      const scale=screenRect.width/screen.clientWidth;
-      const x=rect?(rect.left+rect.width/2-screenRect.left)/scale:screen.clientWidth/2;
-      const y=rect?(rect.top+rect.height/2-screenRect.top)/scale:screen.clientHeight/2;
-      const left=Math.max(8,Math.min(screen.clientWidth-panel.offsetWidth-8,x-panel.offsetWidth/2));
-      const top=Math.max(30,Math.min(screen.clientHeight-55-panel.offsetHeight,y-panel.offsetHeight/2));
-      panel.style.left=left+'px';panel.style.top=top+'px';panel.style.setProperty('--folder-origin',`${x-left}px ${y-top}px`);
-    }
+    function positionFolder(...args) { return KK.module('home').api(storeContext()).positionFolder(...args); }
     window.addEventListener('resize',()=>{if(ui.overlay==='folder')positionFolder();});
-
-    function normalizeAddress(raw) {
-      const value = raw.trim().replace(/^https?:\/\//i, '').replace(/\/$/, '');
-      if (!value) return 'www.google.com';
-      if (value.startsWith('search:') || value.startsWith('chrome://')) return value;
-      if (value.includes(' ') || !value.includes('.')) return ui.browserOwner === 'chrome' ? ChromeApp.searchUrl(value, {data, locale: i18n.locale()}) : `search:${value}`;
-      return value.toLowerCase();
-    }
+    function normalizeAddress(...args) { return KK.module('chrome').api(storeContext()).normalizeAddress(...args); }
     function syncBrowserState() {
       const tab = ICSBrowserSession.current(ui.browserSession);
       ui.browserUrl = ICSBrowserSession.url(ui.browserSession);
@@ -964,101 +782,24 @@
       ui.browserTab = ui.browserSession.active;
       ui.browserTabs = ui.browserSession.tabs.map(tab => tab.history[tab.index]);
     }
-    function saveBrowserState() {
-      syncBrowserState();
-      if (ui.browserOwner === 'chrome') {
-        // Incognito tabs are not stored.
-        const tabs = ui.browserSession.tabs.filter(tab => !tab.incognito), current = ICSBrowserSession.current(ui.browserSession);
-        data.chromeSession = clone({tabs: tabs.length ? tabs : [{history: [ChromeApp.NTP], index: 0}], active: Math.max(0, tabs.indexOf(current))});
-      } else data.browserSession = clone(ui.browserSession);
-      save();
-    }
-    const restoreChrome = () => ICSBrowserSession.restore(data.chromeSession, [ChromeApp.NTP]);
-    function useBrowserSession(owner) {
-      if (ui.browserOwner === owner) return;
-      ui.browserSessions[ui.browserOwner] = ui.browserSession;
-      ui.browserSession = ui.browserSessions[owner] || (owner === 'chrome' ? restoreChrome() : ICSBrowserSession.restore(data.browserSession, data.browserHistory));
-      ui.browserOwner = owner; ui.browserFind = undefined; syncBrowserState();
-    }
-    function navigateBrowser(url) {
-      const normalized = normalizeAddress(url);
-      ICSBrowserSession.navigate(ui.browserSession,normalized);
-      if (!normalized.startsWith('chrome://') && !(ui.browserOwner === 'chrome' && ICSBrowserSession.current(ui.browserSession).incognito)) data.browserHistory = [...data.browserHistory,normalized].slice(-50);
-      ui.sub = ''; ui.overlay = ''; ui.browserFind = undefined; saveBrowserState(); render();
-    }
-
-    /* Google Play Store 4.5.10: ui.market holds the page, section, tab and selection, ui.marketHistory the back stack;
-       downloads run on a timer with a notification while they last and "Successfully installed." afterwards. */
-    function jbPlayContext() {
-      const m = ui.market || {page: 'home'};
-      return {lang: i18n.language, locale: i18n.locale(), t: key => i18n.t(key), ...m, installed: data.marketInstalled || [], everInstalled: data.marketEverInstalled || [], downloading: ui.marketDownload?.id || '', phase: ui.marketDownload?.phase || '', progress: ui.marketDownload?.progress || 0, plussed: data.marketPlus || [], autoUpdate: data.marketAuto || [], wishlist: data.marketWishlist || [], rated: data.marketRated || {}, prefs: {notify: true, shortcuts: true, password: false, autoMode: 'wifi', ...(data.marketPrefs || {})}, rateDraft: ui.marketRateDraft, filterDraft: ui.marketFilterDraft, account: 'demo@android.local', searching: !!ui.marketSearching, editValue: ui.marketEdit || '', history: data.marketSearches || [], target: ui.marketTarget, popTop: ui.marketPopTop};
-    }
-    function contactByPhone(number) { const normalized = String(number).replace(/[^\d+]/g, ''); return data.contacts.find(item => item.phone.replace(/[^\d+]/g, '') === normalized); }
-    function startPhoneCall(number) {
-      if(!number)return;
-      if(!ui.activeCall)ui.activeCall=ICSPhoneCall.start(number);
-      captureRecentView();ui.recent=['phone',...ui.recent.filter(id=>id!=='phone')].slice(0,7);
-      ui.callNumber=ui.activeCall.number;ui.view='phone';ui.sub='calling';ui.overlay='';render();
-    }
-    function editPerson(isNew = false) {
-      const person = isNew ? {} : contact(ui.selectedContact);
-      if (!person) return;
-      ui.peopleDraft = HoloContactEditor.fromPerson(person,data.contactGroups.filter(g=>g.members.includes(person.id)).map(g=>g.id));
-      ui.sub = isNew ? 'new' : 'edit'; ui.overlay = ''; render();
-    }
-    function messageDraft() {
-      data.messageDrafts ||= {};
-      const key = ICSMessaging.draftKey(ui);
-      return data.messageDrafts[key] ||= {body:'',recipient:''};
-    }
-    function openMessageThread(key) {
-      if (!['messaging', 'hangouts'].includes(ui.view)) openApp('hangouts');
-      if (ui.sub !== 'thread') ui.mmsListMode = ui.sub === 'search' ? 'search' : ui.sub === 'archived' ? 'archived' : '';
-      ui.thread = key; ui.sub = 'thread'; ui.overlay = '';
-      data.messages.filter(m => String(m.contact) === String(key)).forEach(m => { m.read = true; });
-      if (String(key) === '1') data.notifications = data.notifications.filter(n => n.id !== 2);
-      data.notifications = data.notifications.filter(n => !(n.kind === 'message' && String(n.contact) === String(key)));
-      save(); render(); scrollMessages();
-    }
-    function scrollMessages() {
-      const history = viewport.querySelector('.mms-history');
-      if (history) history.scrollTop = history.scrollHeight;
-    }
-    // Google+ Photos (stock Nexus 5) over the simulator's pictures.
-    const photosContext = () => ({data, ui, t: key => i18n.t(key), locale: i18n.locale(), media: ICSMedia, groups: JBGallery.groups(data, 'album', i18n.locale())});
-    function galleryWallpaper(photo, quiet) { data.wallpaper = 11; delete data.liveWallpaper; data.customWallpaper = photo.colors; data.customWallpaperPhoto = clone(photo); save(); if (quiet) return; render(); toast('Wallpaper set'); }
-    // JB Camera callbacks: a capture adds a local illustration to the Camera album; the filmstrip opens Gallery.
-    // A picture, with clip = {duration} a video (VID_..., its first frame), with clip = {pano} a panorama (PANO_...),
-    // with clip = {sphere: frames} a photo sphere (PANO_... too), into the Camera album.
-    function cameraShoot(clip) {
-      const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
-      const photo = {...ICSMedia.scene(data), id: Date.now(), name: clip?.pano || clip?.sphere ? `PANO_${stamp.slice(0, 8)}_${stamp.slice(8)}` : clip ? `VID_${stamp.slice(0, 8)}_${stamp.slice(8)}` : `IMG_${stamp}`, album: 'camera', created: Date.now(), ...(clip?.sphere ? {sphere: true, frames: clip.sphere} : clip?.pano ? {pano: true} : clip ? {video: true, duration: Math.max(1000, Math.round(clip.duration))} : {})};
-      // An IMAGE_CAPTURE request keeps the picture for its review (kk-camera.js) and hands it to the caller, not the Gallery.
-      if (ui.camIntent && !clip) { ui.camIntent.taken = photo; return photo; }
-      data.photos.unshift(photo); save(); return photo;
-    }
-    // An IMAGE_CAPTURE request open in the Camera: review_module_control's Done hands the picture back, Cancel or Back
-    // returns without one, Retake goes back to the shutter.
-    function cameraIntent(done, cancel) {
-      const intent = {type: 'image', taken: null, done: () => { const photo = intent.taken; ui.camIntent = null; done(photo); }, cancel: () => { ui.camIntent = null; cancel(); }};
-      return intent;
-    }
-    // Hangouts' Take photo: the picture joins the conversation's draft as its attachment.
-    function hangoutsTakePhoto() {
-      const ret = {sub: ui.sub, thread: ui.thread};
-      ui.overlay = ''; renderOverlay(); openApp('camera'); ui.jbcamModule = 'photo';
-      const back = () => { openApp('hangouts'); Object.assign(ui, ret); };
-      ui.camIntent = cameraIntent(photo => { back(); const d = messageDraft(); d.attachment = clone(photo); d.updated = Date.now(); save(); render(); scrollMessages(); }, () => { back(); render(); scrollMessages(); });
-      render();
-    }
-    function cameraGallery(id) {
-      const photo = data.photos.find(item => item.id === id) || ICSMedia.photos(data, 'camera')[0];
-      openApp('gallery'); if (photo) { ui.galleryCluster = 'album'; ui.galleryAlbum = 'camera'; ui.selectedPhoto = photo.id; ui.sub = 'photo'; ui.galleryFilm = false; ui.galleryBars = true; ui.galleryFromCamera = true; render(); }
-    }
-    function calendarEdit(item) {
-      ui.eventDraft=ICSCalendar.normalize(item || {date:ui.selectedDate,time:'12:00',title:'',reminder:CalendarPrefs.prefs(data).reminder});
-      ui.calendarError='';ui.overlay='';ui.sub='event-edit';render();
-    }
+    function saveBrowserState(...args) { return KK.module('chrome').api(storeContext()).saveBrowserState(...args); }
+    function restoreChrome(...args) { return KK.module('chrome').api(storeContext()).restoreChrome(...args); }
+    function useBrowserSession(...args) { return KK.module('chrome').api(storeContext()).useBrowserSession(...args); }
+    function navigateBrowser(...args) { return KK.module('chrome').api(storeContext()).navigateBrowser(...args); }
+    function jbPlayContext(...args) { return KK.module('play-store').api(storeContext()).jbPlayContext(...args); }
+    function contactByPhone(...args) { return KK.module('phone').api(storeContext()).contactByPhone(...args); }
+    function startPhoneCall(...args) { return KK.module('phone').api(storeContext()).startPhoneCall(...args); }
+    function editPerson(...args) { return KK.module('people').api(storeContext()).editPerson(...args); }
+    function messageDraft(...args) { return KK.module('hangouts').api(storeContext()).messageDraft(...args); }
+    function openMessageThread(...args) { return KK.module('hangouts').api(storeContext()).openMessageThread(...args); }
+    function scrollMessages(...args) { return KK.module('hangouts').api(storeContext()).scrollMessages(...args); }
+    function photosContext(...args) { return KK.module('photos').api(storeContext()).photosContext(...args); }
+    function galleryWallpaper(...args) { return KK.module('gallery').api(storeContext()).galleryWallpaper(...args); }
+    function cameraShoot(...args) { return KK.module('camera').api(storeContext()).cameraShoot(...args); }
+    function cameraIntent(...args) { return KK.module('camera').api(storeContext()).cameraIntent(...args); }
+    function hangoutsTakePhoto(...args) { return KK.module('hangouts').api(storeContext()).hangoutsTakePhoto(...args); }
+    function cameraGallery(...args) { return KK.module('camera').api(storeContext()).cameraGallery(...args); }
+    function calendarEdit(...args) { return KK.module('calendar').api(storeContext()).calendarEdit(...args); }
     function saveMusic() {
       ui.musicTrack=ui.music.track;ui.musicPlaying=ui.music.playing;ui.musicPosition=ui.music.position;
       data.music=clone(ui.music);delete data.music.playing;save();
@@ -1083,48 +824,15 @@
       website(url){ui.kpScreen='';openApp('chrome');navigateBrowser(url);},
       send(app,spec){ui.kpScreen='';ui.overlay='';renderOverlay();openApp(app);composeEmail();const draft=(app==='gmail'?data.gmailbox:data.mailbox).find(m=>m.id===ui.emailId);if(draft){draft.body=spec.text;draft.subject=spec.text.split('\n')[0]||'';if(spec.audio)draft.attachment={...clone(spec.audio),kind:'audio',vcard:true};else if(spec.photo)draft.attachment=clone(data.photos.find(p=>p.id===spec.photo));}save();render();}
     });
-    const keepCurrent = () => (data.keepNotes || []).find(item => item.id === ui.keepNote);
-    // Keeps the editor's text; on leaving, empty list items go and a note without text, items or picture is dropped.
-    function saveKeepNote(leaving) {
-      const area = viewport.querySelector('.keep-text'), note = keepCurrent();
-      if (!note) return;
-      if (area) note.text = area.value;
-      if (leaving && note.list) note.list = note.list.filter(item => item.text.trim());
-      if (leaving && !String(note.text || '').trim() && !(note.list || []).length && !note.photo && !note.audio) data.keepNotes = data.keepNotes.filter(item => item !== note);
-      save();
-    }
-    // A picture goes to the open note, or starts a new picture note from the browse bar.
-    function keepAttach(photoId, noteId) {
-      let note = (data.keepNotes || []).find(item => item.id === noteId);
-      if (!note) { note = {id: 'k' + Date.now(), text: '', color: 0}; data.keepNotes = [note, ...(data.keepNotes || [])]; }
-      note.photo = photoId; ui.keepNote = note.id; ui.sub = 'note'; ui.view = 'keep'; save(); render();
-    }
-    const mailbox = () => ui.view === 'gmail' ? data.gmailbox : data.mailbox;
-    // Each mail app keeps its own folder, conversation and selection.
-    function useMailApp(app) {
-      if (ui.mailApp === app) return;
-      ui.mailStates ||= {};
-      if (ui.mailApp) ui.mailStates[ui.mailApp] = {folder: ui.emailFolder, id: ui.emailId};
-      const state = ui.mailStates[app] || {folder: app === 'gmail' ? 'Primary' : 'Inbox', id: null};
-      ui.emailFolder = state.folder; ui.emailId = state.id; ui.emailSelected = []; ui.emailQuery = undefined; ui.mailApp = app;
-    }
-    // Drive's Send (the item as an attachment) and Send link (its link as the text) in Gmail, Email or Hangouts.
-    function driveShareFile(app, file) { if (file.photo) { const photo = data.photos.find(p => p.id === file.photo); ui.overlay = ''; renderOverlay(); openApp(app); composeEmail(); const d = mailbox().find(m => m.id === ui.emailId); if (d && photo) d.attachment = clone(photo); save(); render(); return; } shareVcard(app, file); }
-    function driveShareText(app, text, subject) {
-      ui.overlay = ''; renderOverlay();
-      if (app === 'hangouts') { openApp('hangouts'); ui.sub = 'new'; messageDraft().body = text; save(); render(); return; }
-      openApp(app); composeEmail(); const d = mailbox().find(m => m.id === ui.emailId); if (d) { d.subject = subject; d.body = text; } save(); render();
-    }
-    function shareVcard(app, file) { ui.overlay = ''; renderOverlay(); openApp(app); composeEmail(); const d = mailbox().find(m => m.id === ui.emailId); if (d) d.attachment = file; save(); render(); }
-    function composeEmail(source=null,forward=false,to='') {
-      const draft=ICSEmail.draft(source,forward);if(to)draft.to=to;
-      if(ui.view==='gmail'){draft.from=draft.address=GmailApp.account;}
-      // Gmail's signature preference (gmail.js): "\n\n%s" after what the message starts with.
-      // The Email account's signature (email-prefs.js): R.string.signature, "\n\n%s", before what the message starts with.
-      if(ui.view!=='gmail'&&EmailPrefs.signatureBody(data))draft.body=EmailPrefs.signatureBody(data)+(draft.body?'\n\n'+draft.body:'');
-      if(ui.view==='gmail'&&data.gmailPrefs?.signature)draft.body='\n\n'+data.gmailPrefs.signature+(draft.body?'\n\n'+draft.body:'');
-      mailbox().unshift(draft);ui.emailId=draft.id;ui.emailCc=false;ui.emailError='';ui.overlay='';ui.sub='compose';save();render();
-    }
+    function keepCurrent(...args) { return KK.module('keep').api(storeContext()).keepCurrent(...args); }
+    function saveKeepNote(...args) { return KK.module('keep').api(storeContext()).saveKeepNote(...args); }
+    function keepAttach(...args) { return KK.module('keep').api(storeContext()).keepAttach(...args); }
+    function mailbox(...args) { return KK.module('email').api(storeContext()).mailbox(...args); }
+    function useMailApp(...args) { return KK.module('email').api(storeContext()).useMailApp(...args); }
+    function driveShareFile(...args) { return KK.module('drive').api(storeContext()).driveShareFile(...args); }
+    function driveShareText(...args) { return KK.module('drive').api(storeContext()).driveShareText(...args); }
+    function shareVcard(...args) { return KK.module('people').api(storeContext()).shareVcard(...args); }
+    function composeEmail(...args) { return KK.module('email').api(storeContext()).composeEmail(...args); }
     function resetSimulator() {
       data=clone(defaultData);data.settings={...ICSSettingsDetail.defaults,...ICSSystemSettings.defaults,...data.settings};
       data.mailbox=ICSEmail.restore(null,emailData,[]);data.gmailbox=GmailApp.restore(null);ui.mailApp='';ui.mailStates={};ui.music=ICSMusic.restore();ui.musicActive=false;ui.photoStacks={};ui.photoWidgetSetup=null;ui.musicTrack=0;ui.musicPlaying=false;ui.musicPosition=0;
@@ -1219,463 +927,33 @@
 
     let pointerStart = null, eggTimer = null, dragTimer = null, dragState = null;
     // ---- The shared pointer handling: drag and drop, page swipes, the shade pull, long presses ----
-    function dragSource(target) {
-      const homeWidget = target.closest('.home-widget[data-widget-id]');
-      if (homeWidget) {
-        const widget = data.homeWidgets[ui.page].find(item => item.id === homeWidget.dataset.widgetId);
-        return widget ? { type: 'widget', id: widget.id, widgetType: widget.type, page: ui.page } : null;
-      }
-      const drawerWidget = target.closest('.drawer-widget[data-widget-type]');
-      if (drawerWidget) return { type: 'drawer-widget', widgetType: drawerWidget.dataset.widgetType };
-      const icon = target.closest('.launcher-icon');
-      if (!icon) return null;
-      const folderSlot=icon.closest('[data-folder-slot]');
-      if(folderSlot&&ui.overlay==='folder')return {type:'folder',folderId:ui.folderId,slot:Number(folderSlot.dataset.folderSlot),id:icon.dataset.app};
-      const homeSlot = icon.closest('[data-home-slot]');
-      if (homeSlot) return { type: 'home', slot: Number(homeSlot.dataset.homeSlot), page: ui.page, id: data.homePages[ui.page][Number(homeSlot.dataset.homeSlot)] };
-      const dockSlot = icon.closest('[data-dock-slot]');
-      if (dockSlot && Number(dockSlot.dataset.dockSlot) !== 2) return { type: 'dock', slot: Number(dockSlot.dataset.dockSlot), id: data.dock[Number(dockSlot.dataset.dockSlot)] };
-      if (icon.closest('.drawer-apps')) return { type: 'drawer', id: icon.dataset.app };
-      return null;
-    }
-    function startDrag(x, y) {
-      if (!pointerStart?.source || dragState) return;
-      // Keep touch delivery on the stable screen when a drawer item replaces its view.
-      try { screen.setPointerCapture(pointerStart.pointerId); } catch {}
-      dragState = pointerStart.source;
-      // Workspace.startDrag hides the original view (GONE) while its DragView moves.
-      pointerStart.target.closest('.launcher-icon')?.classList.add('drag-source-icon');
-      if (dragState.type === 'widget') pointerStart.target.closest('.home-widget')?.classList.add('drag-source-widget');
-      if (dragState.type === 'widget') {
-        const rect = pointerStart.target.closest('.home-widget').getBoundingClientRect();
-        dragState.grabOffset = {x: pointerStart.x - rect.left, y: pointerStart.y - rect.top};
-      }
-      if (dragState.type === 'drawer' || dragState.type === 'drawer-widget') { ui.view = 'home'; ui.overlay = ''; render(); }
-      if (dragState.type === 'drawer-widget') {
-        const rect = viewport.querySelector('.home-grid:not([inert])').getBoundingClientRect();
-        const size = widgetSize(dragState.widgetType);
-        dragState.grabOffset = {x: (rect.width - 12) / 4 * size.width / 2, y: (rect.height - 5) / 4 * size.height / 2};
-      }
-      const ghost = document.createElement('div'); ghost.className = `drag-ghost${dragState.widgetType ? ' widget-ghost' : ''}`; ghost.innerHTML = dragState.widgetType ? widgetArt(dragState.widgetType) : appIcon(dragState.id); screen.append(ghost);
-      // Launcher2 drags a widget at its real span: a live copy when moving, the preview image when adding.
-      if (dragState.widgetType && dragState.grabOffset) {
-        const source = dragState.type === 'widget' ? pointerStart.target.closest('.home-widget') : null;
-        const grid = viewport.querySelector('.home-grid:not([inert])')?.getBoundingClientRect(), size = widgetSize(dragState.widgetType);
-        const box = source ? source.getBoundingClientRect() : grid && {width: (grid.width - 12) / 4 * size.width, height: (grid.height - 5) / 4 * size.height};
-        if (box) { ghost.classList.add('widget-span-ghost', `widget-${dragState.widgetType}`); ghost.style.width = `${box.width}px`; ghost.style.height = `${box.height}px`; }
-        if (source) { ghost.innerHTML = source.innerHTML; ghost.querySelectorAll('button,[tabindex]').forEach(node => node.setAttribute('tabindex', '-1')); }
-      }
-      dragState.ghost = ghost;
-      if (!dragState.widgetType && !reducedMotion?.matches) ICSTransitions.play(ghost, ICSTransitions.specs['drag-lift'].enter);
-      moveGhost(x, y);
-      screen.classList.add('dragging');
-      screen.classList.toggle('dragging-from-drawer', dragState.type === 'drawer');
-      addExtraEmptyScreen();
-      suppressClickUntil = Date.now() + 500;
-    }
-    function addExtraEmptyScreen() {
-      if (ui.extraScreen) return;
-      ui.extraScreen = true;
-      data.homePages.push(Array(16).fill(null)); data.homeWidgets.push([]);
-      const index = data.homePages.length - 1;
-      viewport.querySelector('.home-pages')?.insertAdjacentHTML('beforeend', `<div class="home-grid" data-home-page="${index}" data-action="kk-overview-page" data-id="${index}" style="--rel:${index - ui.page}" inert>${Array.from({length: 16}, (_, slot) => `<div class="home-slot" data-home-slot="${slot}" style="grid-column:${slot % 4 + 1};grid-row:${Math.floor(slot / 4) + 1}"></div>`).join('')}</div>`);
-      viewport.querySelector('.page-indicators')?.insertAdjacentHTML('beforeend', `<button data-action="page" data-id="${index}" aria-label="${safe(i18n.t('Home screen'))} ${index + 1}">${pageMarker(false, true)}</button>`);
-    }
-    // Returns the new index of each old page.
-    function stripEmptyScreens() {
-      ui.extraScreen = false;
-      const empty = page => data.homePages[page].every(id => !id) && !(data.homeWidgets[page] || []).length;
-      const keep = data.homePages.map((_, page) => page).filter(page => !empty(page));
-      if (!keep.length) keep.push(0);
-      const map = new Map(keep.map((page, index) => [page, index]));
-      data.homePages = keep.map(page => data.homePages[page]); data.homeWidgets = keep.map(page => data.homeWidgets[page] || []);
-      const current = keep.findIndex(page => page >= ui.page);
-      ui.page = current < 0 ? keep.length - 1 : keep[current] === ui.page ? current : Math.max(0, current - 1);
-      return map;
-    }
-    function remapDestination(destination, map) { if (destination?.type === 'home' && map.has(destination.page)) destination.page = map.get(destination.page); return destination; }
-    function moveGhost(x, y) {
-      if (!dragState) return;
-      const rect = screen.getBoundingClientRect();
-      const offset = dragState.widgetType ? 65 : 27, grab = dragState.ghost.classList.contains('widget-span-ghost') ? dragState.grabOffset : null;
-      dragState.ghost.style.left = `${x - rect.left - (grab ? grab.x : offset)}px`;
-      dragState.ghost.style.top = `${y - rect.top - (grab ? grab.y : offset)}px`;
-      updateFolderDrag(x,y);
-      updateDragOutline(x, y);
-      const dropTarget = document.elementFromPoint(x, y)?.closest('[data-drop-remove],[data-drop-info]');
-      const removeHover = !!dropTarget?.hasAttribute('data-drop-remove'), infoHover = !!dropTarget?.hasAttribute('data-drop-info') && dragState.type === 'drawer';
-      screen.querySelectorAll('.drop-target').forEach(node => node.classList.toggle('drop-hover', node === dropTarget && (removeHover || infoHover)));
-      dragState.ghost.classList.toggle('tint-delete', removeHover);
-      dragState.ghost.classList.toggle('tint-info', infoHover);
-      const direction = ui.overlay ? 0 : x - rect.left < dp(20) ? -1 : rect.right - x < dp(20) ? 1 : 0;
-      if (direction !== dragState.edgeDirection) {
-        clearTimeout(dragState.edgeTimer);
-        dragState.edgeDirection = direction;
-        if (direction && y > rect.top + 85 && y < rect.bottom - 120) dragState.edgeTimer = setTimeout(() => {
-          if (dragState) { setHomePage(ui.page + direction); dragState.edgeDirection = 0; }
-        }, 550);
-      }
-    }
-    /* CellLayout drag outlines: a holo-blue outline marks the cell where the item would land.
-       Each outline fades in and out over config_dragOutlineFadeTime (900 ms) to 128/255 alpha, leaving a short trail. */
-    /* Jelly Bean reorder: after hovering an occupied area for REORDER_TIMEOUT the items there slide away
-       (REORDER_DURATION); the solution is committed on drop and undone when the drag moves on. */
-    const gridMetrics = () => { const grid = viewport.querySelector(`.home-grid[data-home-page="${ui.page}"]`); if (!grid) return null; const rect = grid.getBoundingClientRect(), k = rect.width / grid.offsetWidth || 1; return {grid, cellW: (rect.width - 12) / 4 / k, cellH: (rect.height - 5) / 4 / k}; };
-    function reorderElement(key) {
-      const grid = viewport.querySelector(`.home-grid[data-home-page="${ui.page}"]`);
-      return key[0] === 's' ? grid?.querySelector(`[data-home-slot="${key.slice(1)}"] .launcher-icon`) : grid?.querySelector(`.home-widget[data-widget-id="${CSS.escape(key.slice(1))}"]`);
-    }
-    function showReorder(solution) {
-      const metrics = gridMetrics();
-      viewport.querySelectorAll('.jb-displaced').forEach(node => { node.classList.remove('jb-displaced'); node.style.transform = ''; });
-      if (!solution || !metrics) return;
-      const list = JBLauncher.items(data.homePages[ui.page], data.homeWidgets[ui.page], widgetSize);
-      for (const [key, to] of Object.entries(solution.moves)) {
-        const item = list.find(entry => entry.key === key), node = reorderElement(key);
-        if (!item || !node) continue;
-        node.classList.add('jb-displaced');
-        node.style.transform = `translate(${(to.x - item.x) * metrics.cellW}px,${(to.y - item.y) * metrics.cellH}px)`;
-      }
-    }
-    function requestReorder(key, moving) {
-      const source = dragState;
-      if (source.wsReorder?.key === key) return source.wsReorder.solution;
-      if (source.wsPending === key) return null;
-      clearTimeout(source.wsReorderTimer); source.wsPending = key;
-      if (source.wsReorder) { source.wsReorder = null; showReorder(null); }
-      source.wsReorderTimer = setTimeout(() => {
-        if (dragState !== source || source.wsPending !== key) return;
-        const list = JBLauncher.items(data.homePages[ui.page], data.homeWidgets[ui.page], widgetSize);
-        const solution = JBLauncher.solve(list, moving, source.wsDirection || [0, 0]);
-        source.wsReorder = {key, solution, moving}; source.wsPending = '';
-        showReorder(solution);
-        if (source.lastPointer) updateDragOutline(...source.lastPointer);
-      }, JBLauncher.REORDER_TIMEOUT);
-      return null;
-    }
-    function clearReorder() { const source = dragState; if (!source) return; clearTimeout(source.wsReorderTimer); source.wsPending = ''; if (source.wsReorder) { source.wsReorder = null; showReorder(null); } }
-    function dragOutlineTarget(x, y) {
-      const source = dragState;
-      if (!source || ui.overlay) return null;
-      source.wsCandidate = null;
-      if (source.lastPointer) source.wsDirection = [Math.sign(x - source.lastPointer[0]), Math.sign(y - source.lastPointer[1])];
-      source.lastPointer = [x, y];
-      const target = document.elementFromPoint(x, y), grid = target?.closest('.home-grid:not([inert])');
-      if (source.widgetType) {
-        if (!grid) return null;
-        const rect = grid.getBoundingClientRect(), oldWidget = source.type === 'widget' ? data.homeWidgets[source.page].find(widget => widget.id === source.id) : null;
-        const column = Math.round((x - rect.left - 6 - source.grabOffset.x) / ((rect.width - 12) / 4)), row = Math.round((y - rect.top - 5 - source.grabOffset.y) / ((rect.height - 5) / 4));
-        const size = widgetSize(oldWidget || source.widgetType), outline = {key: `w:${ui.page}:${column}:${row}`, container: grid, style: `grid-column:${column + 1}/span ${size.width};grid-row:${row + 1}/span ${size.height}`};
-        if (widgetFits(ui.page, column, row, oldWidget || source.widgetType, oldWidget?.id || '')) { clearReorder(); return outline; }
-        const movingKey = oldWidget && source.page === ui.page ? `w${oldWidget.id}` : 'new';
-        source.wsCandidate = {key: outline.key, moving: {key: movingKey, x: column, y: row, w: size.width, h: size.height}};
-        return requestReorder(outline.key, source.wsCandidate.moving) ? outline : null;
-      }
-      const slot = target?.closest('[data-home-slot],[data-dock-slot]');
-      const occupant = slot?.querySelector('.launcher-icon:not(.drag-source-icon)');
-      if (slot?.hasAttribute('data-home-slot')) {
-        const index = Number(slot.dataset.homeSlot), outline = {key: `h:${ui.page}:${index}`, container: slot};
-        const covered = data.homeWidgets[ui.page].some(widget => index % 4 >= widget.x && index % 4 < widget.x + widgetSize(widget).width && Math.floor(index / 4) >= widget.y && Math.floor(index / 4) < widget.y + widgetSize(widget).height);
-        if (!occupant && !covered) { clearReorder(); return outline; }
-        // Near an icon's centre the drop makes or fills a folder; elsewhere the occupant moves aside.
-        if (occupant) { const box = occupant.querySelector('.app-icon')?.getBoundingClientRect(); if (box && JBLauncher.folderZone({x, y}, {x: box.left + box.width / 2, y: box.top + box.height / 2}, box.width)) { clearReorder(); return null; } }
-        if (ICSLauncherFolders.folder(data, source.id) && occupant?.dataset.folderId) return null;
-        const movingKey = source.type === 'home' && source.page === ui.page ? `s${source.slot}` : 'new';
-        source.wsCandidate = {key: outline.key, moving: {key: movingKey, x: index % 4, y: Math.floor(index / 4), w: 1, h: 1}};
-        return requestReorder(outline.key, source.wsCandidate.moving) ? outline : null;
-      }
-      if (!slot || occupant) return null;
-      return {key: `d:${slot.dataset.dockSlot}`, container: slot};
-    }
-    function updateDragOutline(x, y) {
-      const target = dragOutlineTarget(x, y), source = dragState;
-      if ((target?.key || '') === (source.outlineKey || '')) return;
-      source.outlineKey = target?.key || '';
-      screen.querySelectorAll('.drag-outline:not(.outline-fading)').forEach(node => { node.classList.add('outline-fading'); setTimeout(() => node.remove(), 900); });
-      if (!target) return;
-      const outline = document.createElement(source.widgetType ? 'div' : 'span');
-      outline.className = source.widgetType ? 'drag-outline widget-outline' : 'drag-outline icon-outline';
-      outline.setAttribute('aria-hidden', 'true');
-      if (source.widgetType) outline.style.cssText = target.style; else outline.innerHTML = `${appIcon(source.id)}<span class="outline-label">&nbsp;</span>`;
-      target.container.append(outline);
-      requestAnimationFrame(() => outline.classList.add('outline-visible'));
-    }
-    const clearDragOutlines = () => screen.querySelectorAll('.drag-outline').forEach(node => node.remove());
-    /* DragLayer.animateView: the drag view settles into its final cell (or back to its origin);
-       DeleteDropTarget shrinks it into Remove; FolderIcon draws it into the folder preview. */
-    function landGhost(ghost, destination, trashRect) {
-      const finish = () => ghost.remove();
-      if (!destination || reducedMotion?.matches || document.hidden) return finish();
-      const screenRect = screen.getBoundingClientRect(), k = screenRect.width / screen.clientWidth || 1;
-      const local = rect => ({left: (rect.left - screenRect.left) / k, top: (rect.top - screenRect.top) / k, width: rect.width / k, height: rect.height / k});
-      const from = local(ghost.getBoundingClientRect());
-      ghost.getAnimations().forEach(animation => animation.cancel());
-      Object.assign(ghost.style, {transform: 'none', translate: 'none', transformOrigin: '0 0'});
-      const base = local(ghost.getBoundingClientRect());
-      let target, options, hidden = null;
-      if (destination.trash) {
-        if (!trashRect) return finish();
-        const bin = local(trashRect), width = from.width * .1, height = from.height * .1;
-        target = {left: bin.left + bin.width / 2 - width / 2, top: bin.top + bin.height / 2 - height / 2, width, height};
-        options = {duration: 250, motion: 'decelerate2', fade: {to: .1, curve: 'decelerateCubic'}};
-      } else {
-        const element = dragDestination(destination);
-        if (!element) return finish();
-        const box = destination.widget ? element : element.querySelector('.app-icon') || element;
-        target = local(box.getBoundingClientRect());
-        if (!destination.widget && box.classList.contains('launcher-folder-icon') && !ghost.querySelector('.launcher-folder-icon')) {
-          const size = target.width * .63;
-          target = {left: target.left + target.width / 2 - size / 2, top: target.top + target.height / 2 - size / 2, width: size, height: size};
-          options = {duration: 400, motion: 'decelerate2', fade: {to: .5, curve: 'accelerate2'}};
-        } else {
-          options = {duration: ICSTransitions.dropDuration(Math.hypot(target.left - from.left, target.top - from.top))};
-          hidden = element; element.style.visibility = 'hidden';
-        }
-      }
-      const animation = ICSTransitions.fly(ghost, base, from, target, options);
-      if (!animation) { finish(); if (hidden) hidden.style.visibility = ''; return; }
-      animation.finished.catch(() => {}).then(() => { finish(); if (hidden) hidden.style.visibility = ''; });
-    }
-    function dragDestination(destination) {
-      const grid = page => page === ui.page ? viewport.querySelector(`.home-grid[data-home-page="${page}"]`) : null;
-      if (destination.widget) return grid(destination.page)?.querySelector(`.home-widget[data-widget-id="${CSS.escape(destination.widget)}"]`) || null;
-      if (destination.type === 'home') return grid(destination.page)?.querySelector(`[data-home-slot="${destination.slot}"] .launcher-icon`) || null;
-      if (destination.type === 'dock') return viewport.querySelector(`[data-dock-slot="${destination.slot}"] .launcher-icon`);
-      if (destination.type === 'folder') {
-        const panel = ui.overlay === 'folder' && ui.folderId === destination.folderId ? overlayRoot.querySelector('.launcher-folder') : null;
-        const count = ICSLauncherFolders.folder(data, destination.folderId)?.items.length || 0;
-        if (panel) return panel.querySelector(`[data-folder-slot="${Math.min(destination.slot, count - 1)}"] .launcher-icon`);
-        return [...viewport.querySelectorAll('[data-folder-id]')].find(button => button.dataset.folderId === destination.folderId && !button.closest('[inert]')) || null;
-      }
-      return null;
-    }
-    /* Folder.realTimeReorder: after hovering a cell for 150 ms, icons between the empty cell and the
-       target slide over in 230 ms, each starting 30 ms later than the previous (decaying by 0.9). */
-    function folderReorder(x, y, panel) {
-      const source = dragState, folder = ICSLauncherFolders.folder(data, ui.folderId);
-      if (!folder) return;
-      const fromHere = source.type === 'folder' && source.folderId === ui.folderId;
-      if (!fromHere && folder.items.length >= ICSLauncherFolders.capacity) return;
-      const cells = [...panel.querySelectorAll('[data-folder-slot]')];
-      const count = Math.min(cells.length, fromHere ? folder.items.length : folder.items.length + 1);
-      if (source.reorderPanel !== panel) { source.reorderPanel = panel; source.folderGap = Math.min(fromHere ? source.slot : folder.items.length, count - 1); source.folderGapTarget = source.folderGap; }
-      let nearest = 0, distance = Infinity;
-      cells.slice(0, count).forEach((cell, index) => { const rect = cell.getBoundingClientRect(), d = Math.hypot(x - rect.left - rect.width / 2, y - rect.top - rect.height / 2); if (d < distance) { distance = d; nearest = index; } });
-      if (nearest === source.folderGapTarget) return;
-      source.folderGapTarget = nearest;
-      clearTimeout(source.reorderTimer);
-      source.reorderTimer = setTimeout(() => applyFolderGap(panel, nearest), 150);
-    }
-    function applyFolderGap(panel, gap) {
-      const source = dragState, folder = ICSLauncherFolders.folder(data, ui.folderId);
-      if (!source || !folder || source.reorderPanel !== panel || !panel.isConnected) return;
-      const fromHere = source.type === 'folder' && source.folderId === ui.folderId, previous = source.folderGap;
-      const cells = [...panel.querySelectorAll('[data-folder-slot]')], rects = cells.map(cell => cell.getBoundingClientRect());
-      const k = screen.getBoundingClientRect().width / screen.clientWidth || 1;
-      const remaining = folder.items.map((_, slot) => slot).filter(slot => !(fromHere && slot === source.slot));
-      const moves = remaining.map((slot, order) => ({slot, from: order >= previous ? order + 1 : order, to: order >= gap ? order + 1 : order})).filter(move => move.from !== move.to && rects[move.to]);
-      moves.sort((a, b) => Math.abs(a.from - previous) - Math.abs(b.from - previous));
-      let delay = 0, step = 30;
-      for (const move of moves) {
-        const icon = cells[move.slot]?.querySelector('.launcher-icon');
-        if (!icon) continue;
-        const dx = (rects[move.to].left - rects[move.slot].left) / k, dy = (rects[move.to].top - rects[move.slot].top) / k;
-        icon.style.transition = reducedMotion?.matches ? 'none' : `transform 230ms cubic-bezier(.37,0,.63,1) ${Math.round(delay)}ms`;
-        icon.style.transform = dx || dy ? `translate(${dx}px,${dy}px)` : '';
-        delay += step; step *= .9;
-      }
-      source.folderGap = gap;
-    }
-    function clearFolderDragFeedback(){screen.querySelectorAll('.folder-drop-target,.folder-reorder-target,.drag-source-icon,.drag-source-widget').forEach(node=>node.classList.remove('folder-drop-target','folder-reorder-target','drag-source-icon','drag-source-widget'));}
-    function updateFolderDrag(x,y) {
-      const source=dragState;if(!source||source.widgetType)return;
-      screen.querySelectorAll('.folder-drop-target,.folder-reorder-target').forEach(node=>node.classList.remove('folder-drop-target','folder-reorder-target'));
-      const target=document.elementFromPoint(x,y),panel=overlayRoot.querySelector('.launcher-folder');
-      if(panel){
-        const rect=panel.getBoundingClientRect(),inside=x>=rect.left&&x<=rect.right&&y>=rect.top&&y<=rect.bottom;
-        if(!inside&&!source.folderExitTimer)source.folderExitTimer=setTimeout(()=>{if(dragState===source){ui.overlay='';renderOverlay();source.folderExitTimer=null;source.hoverFolder=null;}},800);
-        else if(inside){clearTimeout(source.folderExitTimer);source.folderExitTimer=null;folderReorder(x,y,panel);}
-        return;
-      }
-      const slot=target?.closest('[data-home-slot],[data-dock-slot]'),icon=slot?.querySelector('.launcher-icon');
-      const sourceIsFolder=!!ICSLauncherFolders.folder(data,source.id);
-      const sameSlot=slot&&(slot.hasAttribute('data-home-slot')?source.type==='home'&&source.page===ui.page&&source.slot===Number(slot.dataset.homeSlot):source.type==='dock'&&source.slot===Number(slot.dataset.dockSlot));
-      const folderId=icon?.dataset.folderId;
-      const box=icon?.querySelector('.app-icon')?.getBoundingClientRect(),inZone=!!box&&JBLauncher.folderZone({x,y},{x:box.left+box.width/2,y:box.top+box.height/2},box.width);
-      if(icon&&inZone&&!sameSlot&&!sourceIsFolder&&icon.dataset.action!=='drawer')icon.classList.add('folder-drop-target');
-      const hoverId=!sourceIsFolder&&!sameSlot&&inZone?folderId:null;
-      if(hoverId!==source.hoverFolder){
-        clearTimeout(source.folderHoverTimer);source.hoverFolder=hoverId;
-        if(hoverId)source.folderHoverTimer=setTimeout(()=>{if(dragState===source&&ICSLauncherFolders.folder(data,hoverId)?.items.length<ICSLauncherFolders.capacity){ui.folderId=hoverId;ui.overlay='folder';renderOverlay();}},700);
-      }
-    }
-    function finishDrag(x, y) {
-      if (!dragState) return false;
-      const source = dragState;
-      let target = document.elementFromPoint(x, y);
-      if(ui.overlay==='folder'&&!target?.closest('.launcher-folder')){ui.overlay='';renderOverlay();target=document.elementFromPoint(x,y);}
-      const folderSlot=target?.closest('[data-folder-slot]');
-      let homeSlot = target?.closest('[data-home-slot]');
-      if (target?.closest('[data-resize-frame]')) homeSlot = target.closest('.home-grid')?.querySelector('[data-home-slot]');
-      const grid = target?.closest('.home-grid');
-      if (!homeSlot && grid) {
-        const rect = grid.getBoundingClientRect();
-        const column = Math.min(3, Math.max(0, Math.floor((x - rect.left) / rect.width * 4)));
-        const row = Math.min(3, Math.max(0, Math.floor((y - rect.top) / rect.height * 4)));
-        homeSlot = grid.querySelector(`[data-home-slot="${row * 4 + column}"]`);
-      }
-      const dockSlot = target?.closest('[data-dock-slot]');
-      const pageButton = target?.closest('.page-indicators button');
-      const remove = target?.closest('[data-drop-remove]');
-      const trashRect = remove?.getBoundingClientRect();
-      if (source.type === 'drawer' && target?.closest('[data-drop-info]')) {
-        clearTimeout(source.edgeTimer); clearDragOutlines(); source.ghost.remove(); dragState = null; screen.classList.remove('dragging', 'dragging-from-drawer'); stripEmptyScreens(); save();
-        openApp('settings'); ui.settingsApp = source.id; ui.sub = 'app-info'; render(); suppressClickUntil = Date.now() + 350;
-        return true;
-      }
-      let destination = null;
-      // Commit a reorder solution if the drop lands where it was computed.
-      let committed = null;
-      if (!ui.overlay && source.lastPointer) {
-        updateDragOutline(x, y);
-        const candidate = source.wsCandidate;
-        if (candidate) {
-          const solution = source.wsReorder?.key === candidate.key ? source.wsReorder.solution : JBLauncher.solve(JBLauncher.items(data.homePages[ui.page], data.homeWidgets[ui.page], widgetSize), candidate.moving, source.wsDirection || [0, 0]);
-          if (solution) committed = {key: candidate.key, solution, moving: candidate.moving};
-        }
-      }
-      if (committed) {
-        const page = data.homePages[ui.page], sameIcon = !source.widgetType && source.type === 'home' && source.page === ui.page;
-        if (sameIcon) page[source.slot] = null;
-        data.homePages[ui.page] = JBLauncher.apply(page, data.homeWidgets[ui.page], committed.solution.moves);
-        showReorder(null);
-        if (sameIcon) { const slot = committed.moving.y * 4 + committed.moving.x; data.homePages[ui.page][slot] = source.id; homeSlot = null; destination = {type: 'home', page: ui.page, slot}; source.reorderHandled = true; }
-      }
-      if (source.reorderHandled) { /* placed above */ }
-      else if (source.widgetType) {
-        const oldWidget = source.type === 'widget' ? data.homeWidgets[source.page].find(widget => widget.id === source.id) : null;
-        if (oldWidget) destination = {widget: oldWidget.id, page: source.page};
-        if (remove && oldWidget) { data.homeWidgets[source.page] = data.homeWidgets[source.page].filter(widget => widget.id !== source.id); destination = {trash: true}; }
-        else if (homeSlot) {
-          const rect = homeSlot.closest('.home-grid').getBoundingClientRect();
-          const column = Math.round((x - rect.left - 6 - source.grabOffset.x) / ((rect.width - 12) / 4));
-          const row = Math.round((y - rect.top - 5 - source.grabOffset.y) / ((rect.height - 5) / 4));
-          if (widgetFits(ui.page, column, row, oldWidget || source.widgetType, oldWidget?.id || '')) {
-            if (oldWidget) {
-              data.homeWidgets[source.page] = data.homeWidgets[source.page].filter(widget => widget.id !== source.id);
-              oldWidget.x = column; oldWidget.y = row;
-              data.homeWidgets[ui.page].push(oldWidget);
-              destination = {widget: oldWidget.id, page: ui.page};
-              // Launcher2 shows the resize frame after dropping a resizable widget.
-              if (widgetSize(oldWidget).resize) ui.resizeWidget = oldWidget.id;
-            }
-            else { const added = addWidget(source.widgetType, column, row); if (added) { destination = {widget: added.id, page: ui.page}; if (widgetSize(added).resize) ui.resizeWidget = added.id; } }
-          } else toast('This home screen is full');
-        }
-      } else {
-        let result=null,attempt=null;
-        const dropAt=location=>{attempt=location;return ICSLauncherFolders.drop(data,source,location);};
-        if(remove)result={ok:ICSLauncherFolders.remove(data,source)};
-        else if((folderSlot||target?.closest('.launcher-folder-grid'))&&source.reorderPanel&&source.reorderPanel===overlayRoot.querySelector('.launcher-folder'))result=dropAt({type:'folder',folderId:ui.folderId,slot:source.folderGap});
-        else if(folderSlot)result=dropAt({type:'folder',folderId:ui.folderId,slot:Number(folderSlot.dataset.folderSlot)});
-        else if(target?.closest('.launcher-folder-grid'))result=dropAt({type:'folder',folderId:ui.folderId,slot:ICSLauncherFolders.folder(data,ui.folderId).items.length});
-        else if(homeSlot){
-          const slot=Number(homeSlot.dataset.homeSlot);
-          const covered=data.homeWidgets[ui.page].some(widget=>slot%4>=widget.x&&slot%4<widget.x+widgetSize(widget).width&&Math.floor(slot/4)>=widget.y&&Math.floor(slot/4)<widget.y+widgetSize(widget).height);
-          if(!covered)result=dropAt({type:'home',page:ui.page,slot});
-        }else if(dockSlot)result=dropAt({type:'dock',slot:Number(dockSlot.dataset.dockSlot)});
-        else if(pageButton){
-          const nextPage=Number(pageButton.dataset.id);
-          const slot=data.homePages[nextPage].findIndex((id,index)=>id===null&&!data.homeWidgets[nextPage].some(widget=>index%4>=widget.x&&index%4<widget.x+widgetSize(widget).width&&Math.floor(index/4)>=widget.y&&Math.floor(index/4)<widget.y+widgetSize(widget).height));
-          if(slot>=0){result=dropAt({type:'home',page:nextPage,slot});if(result.ok)ui.page=nextPage;}
-          else result={ok:false,error:'This home screen is full'};
-        }
-        if(result?.error)toast(result.error);
-        if(ui.overlay==='folder'&&!ICSLauncherFolders.folder(data,ui.folderId))ui.overlay='';
-        // A folder that received the item may now sit where the target icon was.
-        if(remove&&result?.ok)destination={trash:true};
-        else if(result?.ok&&attempt)destination=attempt;
-        else if(['home','dock','folder'].includes(source.type))destination=source;
-      }
-      clearTimeout(source.folderExitTimer);clearTimeout(source.folderHoverTimer);clearTimeout(source.reorderTimer);clearTimeout(source.wsReorderTimer);clearFolderDragFeedback();
-      clearTimeout(source.edgeTimer); clearDragOutlines(); dragState = null; screen.classList.remove('dragging', 'dragging-from-drawer');
-      const pageMap = stripEmptyScreens(); remapDestination(destination, pageMap);
-      save(); render(); suppressClickUntil = Date.now() + 350;
-      landGhost(source.ghost, destination, trashRect);
-      return true;
-    }
-    function setHomePage(page) {
-      ui.page = Math.max(dragState || ui.overview ? 0 : -1, Math.min(data.homePages.length - 1, page));
-      const track = viewport.querySelector('.home-pages');
-      if (!track) return;
-      const home = viewport.querySelector('.kk-home');
-      if (home) { home.style.removeProperty('--gnow-instant'); home.style.setProperty('--gnow', ui.page === -1 ? 1 : 0); home.classList.toggle('gel-now-open', ui.page === -1); home.querySelector('.gel-now-layer').inert = ui.page !== -1; }
-      track.style.transition = '';
-      track.style.transform = `translateX(${-Math.max(0, ui.page) * 100}%)`; snapResting(track);
-      tweenWallpaperOffset(wallpaperOffset(ui.page)); setWallpaperPan(ui.page);
-      track.querySelectorAll('.home-grid').forEach((grid, index) => { grid.inert = index !== ui.page && !ui.overview; grid.style.setProperty('--rel', index - ui.page); });
-      viewport.querySelectorAll('.page-indicators button').forEach(button => button.classList.toggle('active', Number(button.dataset.id) === ui.page));
-      screen.classList.add('show-page-indicator');
-      clearTimeout(ui.pageIndicatorTimer);
-      ui.pageIndicatorTimer = setTimeout(() => screen.classList.remove('show-page-indicator'), 800);
-    }
-    /* WallpaperService visibility: the engine draws only while its window shows (home and keyguard, or the picker's
-       preview), and the launcher feeds it the workspace scroll as an x offset across the five pages. */
-    function syncLiveWallpaper() {
-      const preview = ui.view === 'live-wallpapers' && String(ui.sub || '').startsWith('preview:');
-      const id = preview ? ui.sub.slice(8) : data.liveWallpaper?.id || '';
-      const visible = !!id && (preview || (ui.view === 'settings' && ui.sub === 'easter') || ['home', 'lock'].includes(ui.view)) && !ui.sleeping && !ui.power;
-      const key = id ? `${id}:${preview}` : '';
-      if (liveWallpaper && liveWallpaper.key !== key) { liveWallpaper.destroy(); liveWallpaper = null; }
-      if (key && !liveWallpaper) {
-        liveWallpaper = LiveWallpapers.mount(liveLayer, id, {preview, offset: preview ? .5 : wallpaperOffset(ui.page, true), deviceWidth: 1080});
-        if (liveWallpaper) liveWallpaper.key = key;
-      }
-      liveLayer.hidden = !visible; liveWallpaper?.pause(!visible);
-      if (liveWallpaper && !preview && ui.view === 'home') liveWallpaper.setOffset(wallpaperOffset(ui.page, true));
-      screen.classList.toggle('live-wallpaper', !!data.liveWallpaper?.id || preview);
-    }
-    function tweenWallpaperOffset(target) {
-      if (!liveWallpaper) return;
-      cancelAnimationFrame(liveOffsetTween);
-      const from = liveWallpaper.offset ?? target, start = performance.now();
-      const step = now => { const t = Math.min(1, (now - start) / 350), value = from + (target - from) * (1 - Math.pow(1 - t, 3)); liveWallpaper?.setOffset(value); if (liveWallpaper) liveWallpaper.offset = value; if (t < 1) liveOffsetTween = requestAnimationFrame(step); };
-      liveOffsetTween = requestAnimationFrame(step);
-    }
-    function moveHomePage(dx) {
-      const content = viewport.querySelector('.home-pages');
-      if (!content) return;
-      const home = viewport.querySelector('.kk-home'), width = screen.clientWidth;
-      // Scrolling into Google Now: the pane follows the finger and the workspace, dock and indicator slide away.
-      if (home && (ui.page === -1 || (ui.page === 0 && dx > 0)) && !ui.overview) {
-        const progress = ui.page === -1 ? Math.max(0, Math.min(1, 1 + dx / width)) : Math.max(0, Math.min(1, dx / width));
-        home.style.setProperty('--gnow-instant', '1'); home.style.setProperty('--gnow', progress.toFixed(4));
-        return;
-      }
-      const distance = Math.max(-(data.homePages.length - 1 - ui.page) * screen.clientWidth, Math.min(ui.page * screen.clientWidth, dx));
-      content.style.transition = 'none';
-      content.style.transform = `translateX(calc(${-ui.page * 100}% + ${distance}px))`;
-      if (liveWallpaper) { const value = wallpaperOffset(ui.page - distance / screen.clientWidth, true); liveWallpaper.setOffset(value); liveWallpaper.offset = value; }
-      setWallpaperPan(ui.page - distance / screen.clientWidth, false);
-    }
-    function finishHomePage(dx) {
-      const nextPage = Math.max(ui.overview ? 0 : -1, Math.min(data.homePages.length - 1, ui.page + (dx < 0 ? 1 : -1)));
-      screen.classList.remove('page-swiping');
-      suppressClickUntil = Date.now() + 350;
-      setHomePage(Math.abs(dx) > dp(50) ? nextPage : ui.page);
-    }
-    function finishDrawerPage(dx) {
-      const [first, last] = drawerRange();
-      const nextPage = Math.max(first,Math.min(last,ui.drawerPage + (dx < 0 ? 1 : -1)));
-      suppressClickUntil = Date.now() + 350;
-      if (Math.abs(dx) > dp(50) && nextPage !== ui.drawerPage) {
-        ui.drawerPage = nextPage; render();
-        viewport.querySelector('.drawer-page')?.animate([{transform:`translateX(${dx < 0 ? '100%' : '-100%'})`,opacity:.5},{transform:'translateX(0)',opacity:1}],{duration:210,easing:'ease-out'});
-      } else {
-        const page = viewport.querySelector('.drawer-page');
-        if (page) { page.style.transition = 'transform .18s ease-out'; page.style.transform = ''; }
-      }
-    }
+    function dragSource(...args) { return KK.module('home').api(storeContext()).dragSource(...args); }
+    function startDrag(...args) { return KK.module('home').api(storeContext()).startDrag(...args); }
+    function addExtraEmptyScreen(...args) { return KK.module('home').api(storeContext()).addExtraEmptyScreen(...args); }
+    function stripEmptyScreens(...args) { return KK.module('home').api(storeContext()).stripEmptyScreens(...args); }
+    function remapDestination(...args) { return KK.module('home').api(storeContext()).remapDestination(...args); }
+    function moveGhost(...args) { return KK.module('home').api(storeContext()).moveGhost(...args); }
+    function gridMetrics(...args) { return KK.module('home').api(storeContext()).gridMetrics(...args); }
+    function reorderElement(...args) { return KK.module('home').api(storeContext()).reorderElement(...args); }
+    function showReorder(...args) { return KK.module('home').api(storeContext()).showReorder(...args); }
+    function requestReorder(...args) { return KK.module('home').api(storeContext()).requestReorder(...args); }
+    function clearReorder(...args) { return KK.module('home').api(storeContext()).clearReorder(...args); }
+    function dragOutlineTarget(...args) { return KK.module('home').api(storeContext()).dragOutlineTarget(...args); }
+    function updateDragOutline(...args) { return KK.module('home').api(storeContext()).updateDragOutline(...args); }
+    function clearDragOutlines(...args) { return KK.module('home').api(storeContext()).clearDragOutlines(...args); }
+    function landGhost(...args) { return KK.module('home').api(storeContext()).landGhost(...args); }
+    function dragDestination(...args) { return KK.module('home').api(storeContext()).dragDestination(...args); }
+    function folderReorder(...args) { return KK.module('home').api(storeContext()).folderReorder(...args); }
+    function applyFolderGap(...args) { return KK.module('home').api(storeContext()).applyFolderGap(...args); }
+    function clearFolderDragFeedback(...args) { return KK.module('home').api(storeContext()).clearFolderDragFeedback(...args); }
+    function updateFolderDrag(...args) { return KK.module('home').api(storeContext()).updateFolderDrag(...args); }
+    function finishDrag(...args) { return KK.module('home').api(storeContext()).finishDrag(...args); }
+    function setHomePage(...args) { return KK.module('home').api(storeContext()).setHomePage(...args); }
+    function syncLiveWallpaper(...args) { return KK.module('home').api(storeContext()).syncLiveWallpaper(...args); }
+    function tweenWallpaperOffset(...args) { return KK.module('home').api(storeContext()).tweenWallpaperOffset(...args); }
+    function moveHomePage(...args) { return KK.module('home').api(storeContext()).moveHomePage(...args); }
+    function finishHomePage(...args) { return KK.module('home').api(storeContext()).finishHomePage(...args); }
+    function finishDrawerPage(...args) { return KK.module('home').api(storeContext()).finishDrawerPage(...args); }
     let lastWheelPage = 0;
     /* Jelly Bean notifications expand with a two-finger swipe down or a pinch out (trackpad pinches arrive as
        Ctrl+wheel), and collapse with the opposite gesture. */

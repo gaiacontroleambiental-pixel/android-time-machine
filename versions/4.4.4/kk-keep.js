@@ -60,7 +60,31 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through keepApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function keepApi(kkc) {
+    const {render, save, ui, viewport} = kkc;
+    const keepCurrent = () => (kkc.data.keepNotes || []).find(item => item.id === ui.keepNote);
+    // Keeps the editor's text; on leaving, empty list items go and a note without text, items or picture is dropped.
+    function saveKeepNote(leaving) {
+      const area = viewport.querySelector('.keep-text'), note = keepCurrent();
+      if (!note) return;
+      if (area) note.text = area.value;
+      if (leaving && note.list) note.list = note.list.filter(item => item.text.trim());
+      if (leaving && !String(note.text || '').trim() && !(note.list || []).length && !note.photo && !note.audio) kkc.data.keepNotes = kkc.data.keepNotes.filter(item => item !== note);
+      save();
+    }
+    // A picture goes to the open note, or starts a new picture note from the browse bar.
+    function keepAttach(photoId, noteId) {
+      let note = (kkc.data.keepNotes || []).find(item => item.id === noteId);
+      if (!note) { note = {id: 'k' + Date.now(), text: '', color: 0}; kkc.data.keepNotes = [note, ...(kkc.data.keepNotes || [])]; }
+      note.photo = photoId; ui.keepNote = note.id; ui.sub = 'note'; ui.view = 'keep'; save(); render();
+    }
+    return {keepCurrent, saveKeepNote, keepAttach};
+  }
+
   const spec = {
+    api: c => keepApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     submit: (form, event, c) => scope(c).submit(form, event),

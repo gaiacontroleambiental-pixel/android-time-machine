@@ -429,7 +429,16 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through galleryApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function galleryApi(kkc) {
+    const {clone, render, save, toast} = kkc;
+    function galleryWallpaper(photo, quiet) { kkc.data.wallpaper = 11; delete kkc.data.liveWallpaper; kkc.data.customWallpaper = photo.colors; kkc.data.customWallpaperPhoto = clone(photo); save(); if (quiet) return; render(); toast('Wallpaper set'); }
+    return {galleryWallpaper};
+  }
+
   const spec = {
+    api: c => galleryApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     overlay: c => scope(c).overlay(),

@@ -335,7 +335,113 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through keyguardApi(c). The
+     core's changing bindings (data, pointerStart, suppressClickUntil) are read through the context. */
+  function keyguardApi(kkc) {
+    const {captureRecentView, carrierName, clock, deviceDate, digitalClockWidget, fullDate, home, i18n,
+      lockControls, lockWave, musicActive, nextAlarmLabel, openApp, reducedMotion, render, renderOverlay, safe,
+      save, screen, today, tracks, ui, viewport} = kkc;
+    function lockScreen(){captureRecentView();lockControls.lock();ui.kgUp=true;ui.kgBouncing=false;ui.kgPending=null;ui.kgRelock=false;ui.locked=ICSLockscreen.secure(kkc.data);ui.sleeping=kkc.data.settings.screenLock==='none';ui.view=ui.sleeping?'home':'lock';ui.overlay='';render();}
+    function lockPing() {
+      const chevrons = [...viewport.querySelectorAll('.lock-chevron')];
+      if (!chevrons.length || reducedMotion?.matches) return;
+      chevrons.forEach((chevron, index) => {
+        chevron.getAnimations().forEach(animation => animation.cancel());
+        chevron.animate([{transform: 'translateX(39px) scale(.5)', opacity: 1}, {transform: `translateX(${lockWave.radius * .9}px) scale(2)`, opacity: 0}], {duration: 850, delay: index * 160, easing: 'cubic-bezier(.25,.46,.45,.94)', fill: 'backwards'});
+      });
+    }
+    function lockMove(dx, dy) {
+      const handle = viewport.querySelector('.lock-handle');
+      if (!handle) return null;
+      const distance = Math.hypot(dx, dy), scale = distance > lockWave.radius ? lockWave.radius / distance : 1;
+      let x = dx * scale, y = dy * scale, active = null;
+      for (const [name, tx] of [['unlock', lockWave.radius], ['camera', -lockWave.radius]]) if (Math.hypot(x - tx, y) < lockWave.hit) { active = name; x = tx; y = 0; }
+      handle.style.setProperty('--lock-x', `${x}px`); handle.style.setProperty('--lock-y', `${y}px`);
+      viewport.querySelectorAll('.lock-target').forEach(target => target.classList.toggle('active', target.classList.contains(`lock-target-${active}`)));
+      handle.classList.toggle('over-target', !!active);
+      if (active && active !== kkc.pointerStart?.lockActive && kkc.data.settings.haptic !== false) navigator.vibrate?.(20);
+      return active;
+    }
+    function lockRelease(active) {
+      const handle = viewport.querySelector('.lock-handle');
+      screen.classList.remove('lock-dragging');
+      if (active) {
+        viewport.querySelectorAll(`.lock-target:not(.lock-target-${active})`).forEach(target => target.classList.add('dismissed'));
+        viewport.querySelector('.lock-outer-ring')?.classList.add('dismissed');
+        kkc.suppressClickUntil = Date.now() + 350;
+        if (active === 'unlock') home(); else openApp('camera');
+        return;
+      }
+      viewport.querySelectorAll('.lock-target').forEach(target => target.classList.remove('active'));
+      if (!handle) return;
+      handle.classList.remove('over-target');
+      screen.classList.add('lock-releasing');
+      handle.style.setProperty('--lock-x', '0px'); handle.style.setProperty('--lock-y', '0px');
+      clearTimeout(ui.lockReleaseTimer);
+      ui.lockReleaseTimer = setTimeout(() => { screen.classList.remove('lock-releasing'); lockPing(); }, 300);
+    }
+    function renderSecureKeyguard(api) {
+      const {list, parts} = keyguardParts();
+      return JBKeyguard.renderSecure(list, ui.kgPage, {...parts, up: ui.kgUp !== false, bouncing: !!ui.kgBouncing, security: JBKeyguard.securityView(api, parts), ime: api.state.kind === 'password' ? api.keyboard() : ''});
+    }
+    function keyguardParts() {
+      // TransportControlView covers the clock rows while the Music service is active.
+      const track = tracks[ui.music.track], transport = musicActive() ? `<div class="lock-transport" data-no-translate><div class="lock-transport-art"></div><div class="lock-transport-bar"><p><span>${safe(track.title)}</span> - ${safe(track.artist)} - ${safe(track.album)}</p><div><button data-action="lock-media" data-id="previous" aria-label="${safe(i18n.t('Previous track'))}"><img src="assets/music-ic_media_previous.png" alt=""></button><button data-action="lock-media" data-id="play" aria-label="${safe(i18n.t(ui.music.playing ? 'Pause' : 'Play'))}"><img src="assets/music-ic_media_${ui.music.playing ? 'pause' : 'play'}.png" alt=""></button><button data-action="lock-media" data-id="next" aria-label="${safe(i18n.t('Next track'))}"><img src="assets/music-ic_media_next.png" alt=""></button></div></div></div>` : '';
+      const kgPages = JBKeyguard.pages(kkc.data.keyguardWidgets || [], {music: musicActive(), widgetsEnabled: !!kkc.data.settings.kgWidgets});
+      if (!Number.isInteger(ui.kgPage) || ui.kgPage >= kgPages.length || kgPages[ui.kgPage]?.type === 'camera') ui.kgPage = JBKeyguard.defaultPage(kgPages);
+      const now = deviceDate(), hour24 = !!kkc.data.settings.hour24;
+      return {list: kgPages, parts: {
+        t: key => i18n.t(key), carrier: kkc.data.settings.airplane ? i18n.t('No service.') : kkc.data.settings.networkOperator || 'Telekom', owner: kkc.data.settings.showOwner ? kkc.data.settings.ownerInfo : '', alarm: nextAlarmLabel(),
+        clock: now.toLocaleTimeString(i18n.locale(), {hour: hour24 ? '2-digit' : 'numeric', minute: '2-digit', hour12: !hour24}).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, ''),
+        ampm: hour24 ? '' : now.getHours() < 12 ? 'AM' : 'PM', date: now.toLocaleDateString(i18n.locale(), {weekday: 'long', month: 'long', day: 'numeric'}).toLocaleUpperCase(i18n.locale()),
+        transport: transport.replace('class="lock-transport"', 'class="lock-transport jbk-transport-view"'), widget: keyguardWidget
+      }};
+      return `<div class="lock-view${transport ? ' with-transport' : ''}">${transport}<div class="lock-clock"><div class="lock-time">${clock()}</div><div class="lock-date">${fullDate()}</div>${kkc.data.settings.showOwner?`<div class="lock-owner">${safe(kkc.data.settings.ownerInfo)}</div>`:''}</div><div class="lock-wave"><div class="lock-outer-ring"></div><button class="lock-target lock-target-unlock" data-action="unlock" aria-label="Unlock"><img src="assets/ic_lockscreen_unlock_normal.png" alt=""><img class="lock-activated" src="assets/ic_lockscreen_unlock_activated.png" alt=""></button><button class="lock-target lock-target-camera" data-action="unlock-camera" aria-label="Camera"><img src="assets/ic_lockscreen_camera_normal.png" alt=""><img class="lock-activated" src="assets/ic_lockscreen_camera_activated.png" alt=""></button>${[0,1,2].map(() => '<img class="lock-chevron" src="assets/ic_lockscreen_chevron_right.png" alt="">').join('')}<button class="lock-handle" data-action="lock-hint" aria-label="Slide to unlock"><img src="assets/ic_lockscreen_handle_normal.png" alt=""><img class="lock-activated" src="assets/ic_lockscreen_handle_pressed.png" alt=""></button></div><div class="lock-carrier">${carrierName()}</div></div>`;
+    }
+    // Keyguard-capable widgets: the Calendar list and the 4.2 DeskClock digital clock.
+    function keyguardWidget(widget) {
+      if (widget.type === 'calendar') return ICSWidgets.calendar(kkc.data, key => i18n.t(key), i18n.locale(), deviceDate(), !!kkc.data.settings.hour24);
+      return digitalClockWidget('div');
+    }
+    function requestBouncer(pending) {
+      ui.kgPending = pending;
+      if (ui.kgChallenge) ui.kgChallenge.showBouncer(); else { ui.kgBouncing = true; render(); }
+    }
+    // OnDismissAction: what the widget asked for once the security check passes.
+    function afterKeyguardDismiss(pending) {
+      if (pending.type === 'add') { ui.kgRelock = true; ui.overlay = 'kg-widget-picker'; renderOverlay(); return; }
+      if (pending.type === 'camera') { openApp('camera'); return; }
+      const event = pending.id && kkc.data.events.find(item => String(item.id) === pending.id);
+      if (!event) { ui.selectedDate = today(); openApp('calendar'); return; }
+      const date = pending.date || event.date; ui.selectedDate = date < today() ? today() : date; openApp('calendar'); ui.selectedEvent = event.id; ui.selectedInstance = date; ui.sub = 'event'; render();
+    }
+    function attachKeyguard() {
+      ui.kgPad?.destroy(); ui.kgPad = null; ui.kgChallenge?.destroy(); ui.kgChallenge = null;
+      const root = viewport.querySelector('.jb-keyguard');
+      if (!root) return;
+      const kgPages = JBKeyguard.pages(kkc.data.keyguardWidgets || [], {music: musicActive(), widgetsEnabled: !!kkc.data.settings.kgWidgets}), secure = root.matches('[data-kg-secure]'), reduced = !!reducedMotion?.matches;
+      if (secure) ui.kgChallenge = JBKeyguard.challenge(root, {up: ui.kgUp !== false, bouncing: !!ui.kgBouncing, reduced, onChange: up => { ui.kgUp = up; }, onBouncer: on => { ui.kgBouncing = on; if (!on) ui.kgPending = null; }});
+      else ui.kgPad = JBKeyguard.glowPad(root.querySelector('.jbk-challenge'), {onUnlock: () => { kkc.suppressClickUntil = Date.now() + 350; home(); }, haptic: () => kkc.data.settings.haptic !== false, reduced});
+      // With the challenge over the pager only swipes that start at the screen edges page (setOnlyAllowEdgeSwipes).
+      const edge = event => { const box = root.getBoundingClientRect(); return event.clientX - box.left < JBKeyguard.S.edge || box.right - event.clientX <= JBKeyguard.S.edge; };
+      ui.kgPager = JBKeyguard.pager(root.querySelector('[data-kg-pager]'), {count: kgPages.length, current: ui.kgPage, reduced,
+        // SlidingChallengeLayout.dispatchTouchEvent hands edge-swipe downs to the widgets even over the challenge.
+        surface: secure ? root.querySelector('.jbk-host') : undefined,
+        canStart: event => !secure || !ui.kgChallenge.bouncing() && (edge(event) || !ui.kgChallenge.edgeOnly() && !!event.target.closest('[data-kg-pager]')),
+        onBegin: () => { if (secure) ui.kgChallenge.pageBegin(); },
+        onSettle: (page, previous) => { ui.kgPage = page; if (secure) { ui.kgChallenge.pageEnd(page === previous); ui.kgChallenge.setInteractive(kgPages[page]?.type !== 'camera'); } },
+        onCamera: () => {
+          if (ui.view !== 'lock') return;
+          if (ui.locked) { requestBouncer({type: 'camera'}); ui.kgPager.go(JBKeyguard.defaultPage(kgPages)); return; }
+          ui.kgPage = JBKeyguard.defaultPage(kgPages); openApp('camera');
+        },
+        onRemove: id => { kkc.data.keyguardWidgets = (kkc.data.keyguardWidgets || []).filter(widget => widget.id !== id); save(); render(); }});
+    }
+    return {lockScreen, lockPing, lockMove, lockRelease, renderSecureKeyguard, keyguardParts, keyguardWidget, requestBouncer, afterKeyguardDismiss, attachKeyguard};
+  }
+
   const spec = {
+    api: c => keyguardApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     overlay: c => scope(c).overlay(),

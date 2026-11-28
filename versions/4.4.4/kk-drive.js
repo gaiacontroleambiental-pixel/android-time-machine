@@ -268,7 +268,22 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through driveApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function driveApi(kkc) {
+    const {clone, composeEmail, mailbox, messageDraft, openApp, render, renderOverlay, save, shareVcard, ui} = kkc;
+    // Drive's Send (the item as an attachment) and Send link (its link as the text) in Gmail, Email or Hangouts.
+    function driveShareFile(app, file) { if (file.photo) { const photo = kkc.data.photos.find(p => p.id === file.photo); ui.overlay = ''; renderOverlay(); openApp(app); composeEmail(); const d = mailbox().find(m => m.id === ui.emailId); if (d && photo) d.attachment = clone(photo); save(); render(); return; } shareVcard(app, file); }
+    function driveShareText(app, text, subject) {
+      ui.overlay = ''; renderOverlay();
+      if (app === 'hangouts') { openApp('hangouts'); ui.sub = 'new'; messageDraft().body = text; save(); render(); return; }
+      openApp(app); composeEmail(); const d = mailbox().find(m => m.id === ui.emailId); if (d) { d.subject = subject; d.body = text; } save(); render();
+    }
+    return {driveShareFile, driveShareText};
+  }
+
   const spec = {
+    api: c => driveApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     submit: (form, event, c) => scope(c).submit(form, event),

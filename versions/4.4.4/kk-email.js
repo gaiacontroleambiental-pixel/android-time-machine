@@ -266,7 +266,33 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through mailApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function mailApi(kkc) {
+    const {render, save, ui} = kkc;
+    const mailbox = () => ui.view === 'gmail' ? kkc.data.gmailbox : kkc.data.mailbox;
+    // Each mail app keeps its own folder, conversation and selection.
+    function useMailApp(app) {
+      if (ui.mailApp === app) return;
+      ui.mailStates ||= {};
+      if (ui.mailApp) ui.mailStates[ui.mailApp] = {folder: ui.emailFolder, id: ui.emailId};
+      const state = ui.mailStates[app] || {folder: app === 'gmail' ? 'Primary' : 'Inbox', id: null};
+      ui.emailFolder = state.folder; ui.emailId = state.id; ui.emailSelected = []; ui.emailQuery = undefined; ui.mailApp = app;
+    }
+    function composeEmail(source=null,forward=false,to='') {
+      const draft=ICSEmail.draft(source,forward);if(to)draft.to=to;
+      if(ui.view==='gmail'){draft.from=draft.address=GmailApp.account;}
+      // Gmail's signature preference (gmail.js): "\n\n%s" after what the message starts with.
+      // The Email account's signature (email-prefs.js): R.string.signature, "\n\n%s", before what the message starts with.
+      if(ui.view!=='gmail'&&EmailPrefs.signatureBody(kkc.data))draft.body=EmailPrefs.signatureBody(kkc.data)+(draft.body?'\n\n'+draft.body:'');
+      if(ui.view==='gmail'&&kkc.data.gmailPrefs?.signature)draft.body='\n\n'+kkc.data.gmailPrefs.signature+(draft.body?'\n\n'+draft.body:'');
+      mailbox().unshift(draft);ui.emailId=draft.id;ui.emailCc=false;ui.emailError='';ui.overlay='';ui.sub='compose';save();render();
+    }
+    return {mailbox, useMailApp, composeEmail};
+  }
+
   const spec = {
+    api: c => mailApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     submit: (form, event, c) => scope(c).submit(form, event),

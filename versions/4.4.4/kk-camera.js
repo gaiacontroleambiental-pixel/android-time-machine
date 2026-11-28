@@ -446,7 +446,35 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through cameraApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function cameraApi(kkc) {
+    const {openApp, render, save, ui} = kkc;
+    // JB Camera callbacks: a capture adds a local illustration to the Camera album; the filmstrip opens Gallery.
+    // A picture, with clip = {duration} a video (VID_..., its first frame), with clip = {pano} a panorama (PANO_...),
+    // with clip = {sphere: frames} a photo sphere (PANO_... too), into the Camera album.
+    function cameraShoot(clip) {
+      const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14);
+      const photo = {...ICSMedia.scene(kkc.data), id: Date.now(), name: clip?.pano || clip?.sphere ? `PANO_${stamp.slice(0, 8)}_${stamp.slice(8)}` : clip ? `VID_${stamp.slice(0, 8)}_${stamp.slice(8)}` : `IMG_${stamp}`, album: 'camera', created: Date.now(), ...(clip?.sphere ? {sphere: true, frames: clip.sphere} : clip?.pano ? {pano: true} : clip ? {video: true, duration: Math.max(1000, Math.round(clip.duration))} : {})};
+      // An IMAGE_CAPTURE request keeps the picture for its review (kk-camera.js) and hands it to the caller, not the Gallery.
+      if (ui.camIntent && !clip) { ui.camIntent.taken = photo; return photo; }
+      kkc.data.photos.unshift(photo); save(); return photo;
+    }
+    // An IMAGE_CAPTURE request open in the Camera: review_module_control's Done hands the picture back, Cancel or Back
+    // returns without one, Retake goes back to the shutter.
+    function cameraIntent(done, cancel) {
+      const intent = {type: 'image', taken: null, done: () => { const photo = intent.taken; ui.camIntent = null; done(photo); }, cancel: () => { ui.camIntent = null; cancel(); }};
+      return intent;
+    }
+    function cameraGallery(id) {
+      const photo = kkc.data.photos.find(item => item.id === id) || ICSMedia.photos(kkc.data, 'camera')[0];
+      openApp('gallery'); if (photo) { ui.galleryCluster = 'album'; ui.galleryAlbum = 'camera'; ui.selectedPhoto = photo.id; ui.sub = 'photo'; ui.galleryFilm = false; ui.galleryBars = true; ui.galleryFromCamera = true; render(); }
+    }
+    return {cameraShoot, cameraIntent, cameraGallery};
+  }
+
   const spec = {
+    api: c => cameraApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     input: (event, c) => scope(c).input(event),

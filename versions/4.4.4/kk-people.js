@@ -119,7 +119,22 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through peopleApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function peopleApi(kkc) {
+    const {composeEmail, contact, mailbox, openApp, render, renderOverlay, save, ui} = kkc;
+    function editPerson(isNew = false) {
+      const person = isNew ? {} : contact(ui.selectedContact);
+      if (!person) return;
+      ui.peopleDraft = HoloContactEditor.fromPerson(person,kkc.data.contactGroups.filter(g=>g.members.includes(person.id)).map(g=>g.id));
+      ui.sub = isNew ? 'new' : 'edit'; ui.overlay = ''; render();
+    }
+    function shareVcard(app, file) { ui.overlay = ''; renderOverlay(); openApp(app); composeEmail(); const d = mailbox().find(m => m.id === ui.emailId); if (d) d.attachment = file; save(); render(); }
+    return {editPerson, shareVcard};
+  }
+
   const spec = {
+    api: c => peopleApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     submit: (form, event, c) => scope(c).submit(form, event),

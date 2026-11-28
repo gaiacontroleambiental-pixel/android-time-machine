@@ -562,7 +562,21 @@
       }
     };
   }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through playApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function playApi(kkc) {
+    const {i18n, ui} = kkc;
+    /* Google Play Store 4.5.10: ui.market holds the page, section, tab and selection, ui.marketHistory the back stack;
+       downloads run on a timer with a notification while they last and "Successfully installed." afterwards. */
+    function jbPlayContext() {
+      const m = ui.market || {page: 'home'};
+      return {lang: i18n.language, locale: i18n.locale(), t: key => i18n.t(key), ...m, installed: kkc.data.marketInstalled || [], everInstalled: kkc.data.marketEverInstalled || [], downloading: ui.marketDownload?.id || '', phase: ui.marketDownload?.phase || '', progress: ui.marketDownload?.progress || 0, plussed: kkc.data.marketPlus || [], autoUpdate: kkc.data.marketAuto || [], wishlist: kkc.data.marketWishlist || [], rated: kkc.data.marketRated || {}, prefs: {notify: true, shortcuts: true, password: false, autoMode: 'wifi', ...(kkc.data.marketPrefs || {})}, rateDraft: ui.marketRateDraft, filterDraft: ui.marketFilterDraft, account: 'demo@android.local', searching: !!ui.marketSearching, editValue: ui.marketEdit || '', history: kkc.data.marketSearches || [], target: ui.marketTarget, popTop: ui.marketPopTop};
+    }
+    return {jbPlayContext};
+  }
+
   const spec = {
+    api: c => playApi(c),
     render: c => scope(c).render(),
     action: (name, el, event, c) => scope(c).action(name, el, event),
     submit: (form, event, c) => scope(c).submit(form, event),
