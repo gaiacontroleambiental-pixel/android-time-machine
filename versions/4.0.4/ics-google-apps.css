@@ -496,3 +496,29 @@
 /* Google+'s Stream bar while it refreshes: the indeterminate progress in the Refresh icon's place. */
 .ga-gp-refreshing{flex:none;width:calc(24 * var(--dp));height:calc(24 * var(--dp));margin:0 calc(12 * var(--dp));border:calc(3 * var(--dp)) solid #ffffff40;border-top-color:#fff;border-radius:50%;animation:ga-gp-spin .8s linear infinite}
 @keyframes ga-gp-spin{to{transform:rotate(360deg)}}
+/* Play Movies 1.4.11's My Rentals: rental_item.xml (the 98 × 148 dp poster, 13 dp texts: white title, light_grey genres,
+   the red expiry; btn_pin at the bottom right), the rental popup and questions, and the watch screen. */
+.ga-mv-rentals{display:flex;flex-direction:column;gap:calc(8 * var(--dp));padding:calc(8 * var(--dp))}
+.ga-mv-rental{position:relative;display:flex;height:calc(148 * var(--dp));background:#1a1a1a}
+.screen .ga-mv-rental-open{flex:1;display:flex;min-width:0;padding:0;border:0;background:none;text-align:left;color:#fff}
+.ga-mv-rental-open .ga-art.ga-mv-poster{flex:none;width:calc(98 * var(--dp));height:calc(148 * var(--dp))}
+.ga-mv-rental-open span{display:flex;flex-direction:column;gap:calc(2 * var(--dp));padding:calc(8 * var(--dp)) calc(48 * var(--dp)) 0 calc(10 * var(--dp));min-width:0;font-size:calc(13 * var(--dp))}
+.ga-mv-rental-open b{font-weight:400;color:#fff}
+.ga-mv-rental-open small{color:#ccc;font-size:calc(13 * var(--dp))}
+.ga-mv-rental-open em{font-style:normal;color:#dd0000}
+.screen .ga-mv-pin{position:absolute;right:0;bottom:0;width:calc(48 * var(--dp));height:calc(48 * var(--dp));padding:0;border:0;background:url('assets/ga-mv-btn_pin_off.png') center/calc(32 * var(--dp)) no-repeat}
+.screen .ga-mv-pin.on{background-image:url('assets/ga-mv-btn_pin_on.png')}
+.ga-mv-ask p{margin:0;padding:calc(16 * var(--dp));font-size:calc(16 * var(--dp))}
+.ga-mv-watch{position:relative;background:#000;color:#fff}
+.ga-mv-frame{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.ga-mv-frame .ga-art{width:100%;aspect-ratio:16/9;height:auto}
+.ga-mv-watchbar{position:relative;z-index:2;background:#000a}
+.ga-mv-controls{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:calc(8 * var(--dp));padding:calc(8 * var(--dp));background:#000a}
+.ga-mv-watch.bare .ga-mv-watchbar,.ga-mv-watch.bare .ga-mv-controls{opacity:0;pointer-events:none}
+.screen .ga-mv-playpause{flex:none;width:calc(48 * var(--dp));height:calc(48 * var(--dp));border:0;border-radius:50%;background:#ffffff26;color:#fff}
+.ga-mv-playpause::before{content:'\25B6';font-size:calc(20 * var(--dp))}
+.ga-mv-playpause.playing::before{content:'\275A\275A';font-size:calc(14 * var(--dp))}
+.ga-mv-time{flex:1;display:flex;align-items:center;gap:calc(8 * var(--dp));font-size:calc(13 * var(--dp))}
+.ga-mv-track{flex:1;height:calc(4 * var(--dp));background:#ffffff40}
+.ga-mv-track b{display:block;height:100%;background:#33b5e5}
+.ga-mv-top{margin:calc(8 * var(--dp)) calc(8 * var(--dp)) 0;padding-bottom:calc(4 * var(--dp));border-bottom:calc(1 * var(--dp)) solid #ffffff26;font-weight:400;font-size:calc(16 * var(--dp));color:#ccc;text-transform:uppercase}

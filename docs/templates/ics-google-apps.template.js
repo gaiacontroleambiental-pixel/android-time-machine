@@ -225,7 +225,12 @@
     "Movies: Download only on WiFi": "Videos:download_when_on_wifi", "Movies: Download on any network": "Videos:download_on_any_network",
     "Movies: Small": "Videos:@array/subtitles_size_entries:0", "Movies: Medium": "Videos:@array/subtitles_size_entries:1",
     "Movies: Large": "Videos:@array/subtitles_size_entries:2", "Movies: Extra Large": "Videos:@array/subtitles_size_entries:3",
-    "Movies: Cancel": "Videos:cancel", "Movies: Settings title": "Videos:settings_title",
+    "Movies: Cancel": "Videos:cancel", "Movies: OK": "framework:ok", "Movies: Top rentals": "Videos:top_rentals", "Movies: Watch this movie": "Videos:popup_watch",
+    "Movies: popup offline": "Videos:popup_available_offline", "Movies: Watch": "Videos:title_watch", "Movies: About to expire": "Videos:about_to_expire",
+    "Expires in 1 day": "Videos:@plurals/days_remaining:one", "Expires in %1$d days": "Videos:@plurals/days_remaining:other",
+    "Expires in 1 hour": "Videos:@plurals/hours_remaining:one", "Expires in %1$d hours": "Videos:@plurals/hours_remaining:other",
+    "Would you like to resume watching from %1$s ?": "Videos:resume_time_confirmation",
+    "Would you like to begin playback? This rental will expire %1$d hours after you start watching it.": "Videos:begin_playback_confirmation", "Movies: Settings title": "Videos:settings_title",
     "Movies: Accounts": "Videos:logout",
     "Movies: Settings": "Videos:menu_settings",
     "Movies: Help": "Videos:menu_help",
@@ -526,6 +531,25 @@
   // SettingsActivity): Back returns to the one under it.
   const YT_STATE = ['gaSub', 'gaVideo', 'gaYtWatchTab', 'gaYtQ', 'gaYtChannel', 'gaYtChTab', 'gaYtList', 'gaYtPrefPage'];
   function ytGo(ui, sub, extra = {}) { (ui.gaYtStack ||= []).push(Object.fromEntries(YT_STATE.map(k => [k, ui[k]]))); Object.assign(ui, {gaSub: sub, gaYtDialog: null, gaYtDrop: ''}, extra); }
+  // The watch screen: the rental begins (24 hours left), playback runs on a one-second clock, leaving keeps the place.
+  function mvPlay(ctx, id, at) {
+    const {ui, data} = ctx, state = {...((data.gaMvRentals || {})[id] || {})};
+    if (!rental(data, RENTALS.find(x => x.id === id) || RENTALS[0]).begun) Object.assign(state, {begun: true, hours: RENTAL_HOURS});
+    data.gaMvRentals = {...(data.gaMvRentals || {}), [id]: state}; ctx.save();
+    Object.assign(ui, {gaSub: 'mv-watch', gaMvWatch: id, gaMvAt: at, gaMvPlaying: true, gaMvBars: true});
+    clearInterval(ui.gaMvTimer);
+    ui.gaMvTimer = setInterval(() => {
+      if (ui.view !== 'play-movies' || ui.gaSub !== 'mv-watch') { clearInterval(ui.gaMvTimer); return; }
+      if (!ui.gaMvPlaying) return;
+      const r = RENTALS.find(x => x.id === ui.gaMvWatch), total = r.mins * 60; ui.gaMvAt = Math.min(total, (ui.gaMvAt || 0) + 1);
+      const root = globalThis.document?.querySelector('.ga-mv-watch'); if (root) { root.querySelector('[data-mv-at]').textContent = mvClock(ui.gaMvAt); root.querySelector('[data-mv-bar]').style.width = `${(ui.gaMvAt / total * 100).toFixed(2)}%`; }
+    }, 1000);
+    ctx.render();
+  }
+  function mvLeave(ctx) {
+    const {ui, data} = ctx, id = ui.gaMvWatch; clearInterval(ui.gaMvTimer);
+    data.gaMvRentals = {...(data.gaMvRentals || {}), [id]: {...((data.gaMvRentals || {})[id] || {}), position: ui.gaMvAt || 0}}; ctx.save();
+  }
   function back(ctx) {
     const {ui} = ctx;
     if (ctx.view === 'search') {
@@ -534,7 +558,7 @@
     }
     // Play Movies: a dialog, Licenses, Settings, then offline mode.
     if (ctx.view === 'play-movies') {
-      if (ui.gaMvDialog) ui.gaMvDialog = null; else if (ui.gaSub === 'mv-licenses') ui.gaSub = 'mv-settings'; else if (ui.gaSub) ui.gaSub = ''; else if (ui.gaMvOffline) ui.gaMvOffline = false; else return false;
+      if (ui.gaMvAsk) ui.gaMvAsk = null; else if (ui.gaSub === 'mv-watch') { mvLeave(ctx); ui.gaSub = ''; } else if (ui.gaMvDialog) ui.gaMvDialog = null; else if (ui.gaSub === 'mv-licenses') ui.gaSub = 'mv-settings'; else if (ui.gaSub) ui.gaSub = ''; else if (ui.gaMvOffline) ui.gaMvOffline = false; else return false;
       ctx.render(); return true;
     }
     // Play Books: the share chooser or the About popup, the SearchView, then the offline panel.
@@ -902,6 +926,37 @@
   }
 
   // ---- Play Movies 1.4.11 ----
+  /* The demo account's rentals (docs/demo-data.md): The Last Lighthouse, started, with 18 hours left of its 24 and a
+     place to resume from; Paper Planes, not started yet, 27 days left of its 30 to begin. Their state (begun, where
+     playback stopped) lives in data.gaMvRentals, the pins in data.gaMvPinned. */
+  const RENTALS = [
+    {id: 'mv1', title: 'The Last Lighthouse', mins: 104, genres: 'Drama', actors: 'Ana Ruiz, Tom Hale', begun: true, hours: 18, position: 2621},
+    {id: 'mv2', title: 'Paper Planes', mins: 96, genres: 'Family, Comedy', actors: 'Lily Chen, Sam Ortiz', begun: false, days: 27, position: 0}
+  ];
+  const RENTAL_HOURS = 24;
+  const rental = (data, r) => ({...r, ...((data.gaMvRentals || {})[r.id] || {})});
+  const mvClock = sec => `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  function expiresIn(lang, r) {
+    if (r.begun) return r.hours <= 1 ? T(lang, 'Movies: About to expire') : AndroidStrings.format(T(lang, 'Expires in %1$d hours'), r.hours);
+    return r.days === 1 ? T(lang, 'Expires in 1 day') : AndroidStrings.format(T(lang, 'Expires in %1$d days'), r.days);
+  }
+  // rental_item.xml: the 98 × 148 dp poster, title (white), genres (light_grey), actors, the red expiry, btn_pin.
+  function rentalRows(ctx) {
+    const {data, lang} = ctx, pinned = data.gaMvPinned || [];
+    return RENTALS.map(base => { const r = rental(data, base), on = pinned.includes(r.id); return `<div class="ga-mv-rental"><button class="ga-mv-rental-open" data-action="ga-mv-popup" data-id="${r.id}">${art(r.title, 'ga-mv-poster')}<span><b>${e(r.title)}</b><small>${e(r.genres)}</small><small>${e(r.actors)}</small><em>${e(expiresIn(lang, r))}</em></span></button><button class="ga-mv-pin${on ? ' on' : ''}" data-action="ga-mv-pin" data-id="${r.id}" role="checkbox" aria-checked="${on}" aria-label="${e(T(lang, 'Movies: Make available offline'))}"></button></div>`; }).join('');
+  }
+  // The rental popup, the playback questions and the watch screen.
+  function mvDialog(ctx) {
+    const {ui, data, lang} = ctx, d = ui.gaMvAsk; if (!d) return '';
+    const r = rental(data, RENTALS.find(x => x.id === d.id) || RENTALS[0]);
+    if (d.kind === 'popup') return `<button type="button" class="mps-scrim" data-action="ga-mv-ask-close" aria-label="${e(T(lang, 'Movies: Cancel'))}"></button><div class="mps-dialog ga-mv-popup" role="dialog" aria-label="${e(r.title)}"><h3>${e(r.title)}</h3><div class="mps-choices"><button type="button" data-action="ga-mv-watch" data-id="${r.id}"><span>${e(T(lang, 'Movies: Watch this movie'))}</span></button><button type="button" data-action="ga-mv-pin" data-id="${r.id}" role="checkbox" aria-checked="${(data.gaMvPinned || []).includes(r.id)}"><span>${e(T(lang, 'Movies: popup offline'))}</span><i class="mps-check${(data.gaMvPinned || []).includes(r.id) ? ' on' : ''}"></i></button></div></div>`;
+    const text = d.kind === 'begin' ? AndroidStrings.format(T(lang, 'Would you like to begin playback? This rental will expire %1$d hours after you start watching it.'), RENTAL_HOURS) : AndroidStrings.format(T(lang, 'Would you like to resume watching from %1$s ?'), mvClock(r.position));
+    return `<button type="button" class="mps-scrim" data-action="ga-mv-ask-close" aria-label="${e(T(lang, 'Movies: Cancel'))}"></button><div class="mps-dialog ga-mv-ask" role="dialog" aria-label="${e(T(lang, 'Movies: Watch'))}"><h3>${e(T(lang, 'Movies: Watch'))}</h3><p>${e(text)}</p><div class="mps-buttons"><button type="button" data-action="${d.kind === 'begin' ? 'ga-mv-ask-close' : 'ga-mv-play'}" data-id="${d.kind === 'begin' ? '' : r.id + '|0'}">${e(T(lang, 'Movies: Cancel'))}</button><button type="button" data-action="ga-mv-play" data-id="${r.id}|${d.kind === 'begin' ? 0 : r.position}">${e(T(lang, 'Movies: OK'))}</button></div></div>`;
+  }
+  function mvWatch(ctx) {
+    const {ui, data, lang} = ctx, r = rental(data, RENTALS.find(x => x.id === ui.gaMvWatch) || RENTALS[0]), total = r.mins * 60, at = Math.min(total, ui.gaMvAt || 0);
+    return `<div class="app-view ga-app ga-mv-watch${ui.gaMvBars === false ? ' bare' : ''}" data-action="ga-mv-bars"><div class="ga-mv-frame">${art(r.title, 'ga-mv-frame-art')}</div><header class="ga-bar ga-movies-bar ga-mv-watchbar"><button class="ga-home" data-action="back" aria-label="${e(T(lang, 'Movies: Watch'))}"><img class="ga-back" src="assets/ga-fw-ic_ab_back_holo_dark.png" alt=""><img src="assets/play-movies.png" alt=""></button><b class="ga-mv-title">${e(r.title)}</b></header><div class="ga-mv-controls"><button class="ga-mv-playpause${ui.gaMvPlaying ? ' playing' : ''}" data-action="ga-mv-playpause" aria-label="${ui.gaMvPlaying ? 'Pause' : 'Play'}"></button><div class="ga-mv-time"><span data-mv-at>${mvClock(at)}</span><i class="ga-mv-track"><b data-mv-bar style="width:${(at / total * 100).toFixed(2)}%"></b></i><span>${mvClock(total)}</span></div></div></div>`;
+  }
   // status.xml: the 15 dp light_grey message between alert_error and Retry, centred.
   const mvStatus = (lang, message, error = false) => `<div class="ga-mv-status">${error ? '<img src="assets/ga-mv-alert_error.png" alt="">' : ''}<span>${e(T(lang, message))}</span>${error ? `<button class="ga-mv-retry" data-action="ga-mv-retry">${e(T(lang, 'Retry'))}</button>` : ''}</div>`;
   // list_status_item.xml's ProgressBar while Top Rentals is asked for again.
@@ -932,12 +987,14 @@
   function movies(ctx) {
     const {ui, lang} = ctx, tab = ui.gaMoviesTab || 'rentals';
     if (ui.gaSub === 'mv-settings' || ui.gaSub === 'mv-licenses') return mvSettings(ctx);
+    if (ui.gaSub === 'mv-watch') return mvWatch(ctx);
     const offline = !!ui.gaMvOffline;
-    const body = tab === 'rentals' && offline ? mvStatus(lang, 'Movies: no rentals')
+    // The rentals, then (online) Top Rentals, which the simulator's Google Play never sends: the network error and Retry.
+    const body = tab === 'rentals' && RENTALS.length ? `<div class="ga-mv-rentals">${rentalRows(ctx)}</div>${offline ? '' : `<h3 class="ga-mv-top">${e(T(lang, 'Movies: Top rentals'))}</h3>${ui.gaMvLoading ? mvLoading : mvStatus(lang, 'There was a problem with the network', true)}`}`
       : tab === 'rentals'
       ? `<h3 class="ga-mv-welcome">${e(T(lang, 'Welcome!'))}</h3><p class="ga-mv-intro">${e(T(lang, "Looks like you don't have any rentals. Touch the shop icon above to browse our full catalog, or select from our most popular rentals below."))}</p><hr class="ga-mv-rule">${ui.gaMvLoading ? mvLoading : mvStatus(lang, 'There was a problem with the network', true)}`
       : mvStatus(lang, "You don't have any personal videos");
-    return `<div class="app-view ga-app ga-movies"><header class="ga-bar ga-movies-bar"><button class="ga-home" data-action="home" aria-label="${e(T(lang, 'Play Movies'))}"><img src="assets/play-movies.png" alt=""></button><span class="ga-mv-fill"></span>${icon('ga-shop', T(lang, 'Movies: Shop'), 'ga-mv-ic_menu_shop_holo_dark')}${more()}</header><nav class="ga-mv-tabs">${[['rentals', 'My Rentals'], ['personal', 'Personal Videos']].map(([id, label]) => `<button class="${id === tab ? 'on' : ''}" data-action="ga-movies-tab" data-id="${id}">${e(T(lang, label))}</button>`).join('')}</nav><div class="ga-scroll ga-mv-page${tab === 'personal' ? ' ga-mv-empty' : ''}">${body}</div>${offline ? mvFooter(lang) : ''}</div>`;
+    return `<div class="app-view ga-app ga-movies mps-dark"><header class="ga-bar ga-movies-bar"><button class="ga-home" data-action="home" aria-label="${e(T(lang, 'Play Movies'))}"><img src="assets/play-movies.png" alt=""></button><span class="ga-mv-fill"></span>${icon('ga-shop', T(lang, 'Movies: Shop'), 'ga-mv-ic_menu_shop_holo_dark')}${more()}</header><nav class="ga-mv-tabs">${[['rentals', 'My Rentals'], ['personal', 'Personal Videos']].map(([id, label]) => `<button class="${id === tab ? 'on' : ''}" data-action="ga-movies-tab" data-id="${id}">${e(T(lang, label))}</button>`).join('')}</nav><div class="ga-scroll ga-mv-page${tab === 'personal' ? ' ga-mv-empty' : ''}">${body}</div>${offline ? mvFooter(lang) : ''}${mvDialog(ctx)}</div>`;
   }
 
   // ---- Google Search 1.4.1 (Quick Search Box) ----
@@ -946,7 +1003,7 @@
      (Messaging and Voice Search start off). Typing searches the items that are on and lists their suggestions under the
      query (suggestion.xml: the source's icon, text1 and text2); a touch opens the item in its app. SearchSettingsActivity
      shows them as searchable_item_preference.xml rows (the 48 dp icon, the title, the summary, the check box) under
-     "Searchable items" (Theme.Holo). Voice Search keeps no history here and Play Movies has no rentals. */
+     "Searchable items" (Theme.Holo). Voice Search keeps no history here; Play Movies offers the account's rentals. */
   const SOURCES = [
     ['apps', 'QSB Apps', 'Names of installed applications', true, 'assets/apps.png'],
     ['play-books', 'QSB Play Books', 'Books in your library', true, 'assets/play-books.png'],
@@ -976,6 +1033,7 @@
       if (id === 'browser') add([...new Set([...(data.bookmarks || []), ...[...(data.browserHistory || [])].reverse()])].filter(u => !String(u).startsWith('search:') && hit(u)).map(u => ['ga-qsb-url', u, u, '']));
       if (id === 'people') add((data.contacts || []).filter(c => hit(c.name)).map(c => ['ga-qsb-contact', c.id, c.name, c.phone || '']));
       if (id === 'messaging') add((data.messages || []).filter(m => hit(m.body)).reverse().map(m => ['ga-qsb-thread', m.contact, data.contacts?.find(c => c.id === m.contact)?.name || '', m.body]));
+      if (id === 'play-movies') add(RENTALS.filter(r => hit(r.title)).map(r => ['ga-qsb-movie', r.id, r.title, r.genres]));
       if (id === 'play-music') add((window.ICSMusic?.tracks || []).filter(t => hit(`${t.title} ${t.artist} ${t.album}`)).map(t => ['ga-qsb-music', t.title, t.title, `${t.artist} – ${t.album}`]));
     }
     return out;
@@ -1188,6 +1246,14 @@
       case 'ga-mv-retry': ui.gaMvLoading = true; ctx.render(); setTimeout(() => { ui.gaMvLoading = false; if (ctx.view === 'play-movies') ctx.render(); }, 1500); break;
       case 'ga-mv-offline': ctx.closeOverlay(); ui.gaMvOffline = true; ui.gaMoviesTab = 'rentals'; ctx.render(); break;
       case 'ga-mv-offline-done': ui.gaMvOffline = false; ctx.render(); break;
+      case 'ga-mv-popup': ui.gaMvAsk = {kind: 'popup', id}; ctx.render(); break;
+      case 'ga-mv-ask-close': ui.gaMvAsk = null; ctx.render(); break;
+      case 'ga-mv-pin': { const list = data.gaMvPinned || []; data.gaMvPinned = list.includes(id) ? list.filter(x => x !== id) : [...list, id]; ctx.save(); ctx.render(); break; }
+      // Watch: a rental not begun asks first (its 24 hours start), one with a place to resume from offers it.
+      case 'ga-mv-watch': { const r = rental(data, RENTALS.find(x => x.id === id) || RENTALS[0]); ui.gaMvAsk = !r.begun ? {kind: 'begin', id} : r.position > 0 ? {kind: 'resume', id} : null; if (!ui.gaMvAsk) mvPlay(ctx, id, 0); ctx.render(); break; }
+      case 'ga-mv-play': { const [rid, at] = String(id).split('|'); ui.gaMvAsk = null; mvPlay(ctx, rid, Number(at) || 0); break; }
+      case 'ga-mv-playpause': ui.gaMvPlaying = !ui.gaMvPlaying; ctx.render(); break;
+      case 'ga-mv-bars': ui.gaMvBars = ui.gaMvBars === false; ctx.render(); break;
       case 'ga-mv-settings': ctx.closeOverlay(); ui.gaSub = 'mv-settings'; ctx.render(); break;
       case 'ga-mv-licenses': ui.gaSub = 'mv-licenses'; ctx.render(); break;
       case 'ga-mv-toggle': (data.gaMvPrefs ||= {})[id] = !mvPref(data, id); ctx.save(); ctx.render(); break;
@@ -1215,6 +1281,7 @@
       case 'ga-qsb-contact': ctx.openContact(Number(id)); break;
       case 'ga-qsb-thread': ctx.openThread(String(id)); break;
       case 'ga-qsb-music': ctx.openApp('play-music'); break;
+      case 'ga-qsb-movie': ctx.openApp('play-movies'); ui.gaMoviesTab = 'rentals'; ui.gaMvAsk = {kind: 'popup', id}; ctx.render(); break;
       case 'ga-voice-listen': ctx.listen(); break;
       case 'ga-unsupported': case 'ga-yts-web': ctx.closeOverlay(); ctx.toast('This feature is not part of the simulator.'); break;
       default: return false;

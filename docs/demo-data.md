@@ -51,7 +51,8 @@ The account: `<device>.demo@gmail.com` (6.0.1: nexus5x.demo@gmail.com). Carrier:
   "City Lights", "Sunday Morning" and "Home Again" (Small Worlds) by Paper Satellites. 4.0.4–5.1.1 in their players;
   6.0.1 in Play Music's library (mm-music.js); 7.1.2 as MP3 files in the phone's Music folder, which Play Music lists
   (both since 2026-11-23).
-- **Films:** 4.3–5.1.1 their Play Movies libraries (5.1.1: The Last Lighthouse, Paper Planes, Northern Line, Orbit Nine);
+- **Films:** 4.0.4 two rentals in Play Movies 1.4.11's My Rentals, The Last Lighthouse (begun, 18 hours left, resumes at
+  0:43:41) and Paper Planes (27 days left to begin) (2026-11-28); 4.3–5.1.1 their Play Movies libraries (5.1.1: The Last Lighthouse, Paper Planes, Northern Line, Orbit Nine);
   6.0.1 and 7.1.2 the store's own Northern Lights and Paper Kites, owned by the demo account and playable (2026-11-23).
 - **Keep (4.3–5.1.1; 6.0.1 and 7.1.2 as an app installed from Play):** "Buy concert tickets", "Groceries: milk, eggs, lollipops", "Call Mom on Sunday".
 - **Fit (5.1.1; 6.0.1 and 7.1.2 as an app installed from Play):** walking 9 min at 8:05, biking 4 min at 12:40,

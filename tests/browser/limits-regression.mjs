@@ -884,6 +884,37 @@ const icsSmallCatchUps = async h => {
   h.check('Clear Search Results clears it and leaves the menu', await h.until(`!!document.querySelector('.holo-menu') && !document.querySelector('[data-action="earth-clear"]')`));
 };
 
+// 4.0.4 Play Movies 1.4.11 (T41): My Rentals lists the demo rentals with their expiry; the popup's Watch asks to begin
+// a rental not begun (its 24 hours) and to resume one with a place; Back keeps the place; the pin makes it available
+// offline; Google Search's Rented Movies finds a rental.
+const icsMoviesRentals = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  await h.openApp('play-movies');
+  h.check('My Rentals lists the two rentals with their expiry', await h.until(`document.querySelectorAll('#viewport .ga-mv-rental').length === 2 && /Expires in 18 hours/.test(document.querySelector('#viewport .ga-mv-rental-open > span:last-child > em')?.textContent || '')`));
+  await h.tap('#viewport .ga-mv-rental:nth-child(2) .ga-mv-rental-open');
+  h.check('the popup offers Watch this movie and Make available offline', await h.until(`[...document.querySelectorAll('#viewport .ga-mv-popup button')].map(b=>b.textContent).join()==='Watch this movie,Make available offline'`));
+  await h.tap('#viewport .ga-mv-popup [data-action="ga-mv-watch"]');
+  h.check('a rental not begun asks to begin its 24 hours', await h.until(`/expire 24 hours after/.test(document.querySelector('#viewport .ga-mv-ask p')?.textContent || '')`));
+  await h.tap('#viewport .ga-mv-ask .mps-buttons button:last-child');
+  h.check('OK starts it from the beginning', await h.until(`!!document.querySelector('#viewport .ga-mv-watch') && /^0:00:0/.test(document.querySelector('#viewport [data-mv-at]')?.textContent || '')`) && (await save()).gaMvRentals?.mv2?.begun === true);
+  await h.sleep(2200);
+  await h.key('Escape');
+  h.check('Back keeps the place and the rental now runs its hours', await h.until(`/Expires in 24 hours/.test(document.querySelectorAll('#viewport .ga-mv-rental-open > span:last-child > em')[1]?.textContent || '')`) && ((await save()).gaMvRentals?.mv2?.position || 0) >= 1);
+  await h.tap('#viewport .ga-mv-rental:nth-child(1) .ga-mv-rental-open');
+  await h.tap('#viewport .ga-mv-popup [data-action="ga-mv-watch"]');
+  h.check('a begun rental offers to resume from its place', await h.until(`/resume watching from 0:43:41/.test(document.querySelector('#viewport .ga-mv-ask p')?.textContent || '')`));
+  await h.tap('#viewport .ga-mv-ask .mps-buttons button:last-child');
+  h.check('OK resumes there', await h.until(`/^0:43:4/.test(document.querySelector('#viewport [data-mv-at]')?.textContent || '')`));
+  await h.key('Escape');
+  await h.tap('#viewport .ga-mv-rental:nth-child(1) .ga-mv-pin');
+  h.check('the pin makes it available offline', ((await save()).gaMvPinned || []).includes('mv1') && await h.until(`document.querySelector('#viewport .ga-mv-rental .ga-mv-pin')?.classList.contains('on')`));
+  await h.openApp('search');
+  await h.type('#viewport [data-ga-qsb]', 'paper');
+  h.check('Google Search finds the rental', await h.until(`[...document.querySelectorAll('#viewport .ga-qsb-hit')].some(b => /Paper Planes/.test(b.textContent))`));
+  await h.tap('#viewport .ga-qsb-hit[data-action="ga-qsb-movie"]');
+  h.check('and opens it in Play Movies', await h.until(`/Paper Planes/.test(document.querySelector('#viewport .ga-mv-popup h3')?.textContent || '')`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -3568,7 +3599,7 @@ const moviesOffline = async h => {
   h.check('Retry asks again', await h.until(`!!document.querySelector('#viewport .ga-mv-spinner')`));
   h.check('and comes back to the error', await h.until(`!!document.querySelector('#viewport [data-action="ga-mv-retry"]')`, 4000));
   await h.tap('#viewport [data-action="ga-menu"]'); await h.tap('[data-action="ga-mv-offline"]');
-  h.check('Manage offline rentals shows the offline footer', await h.until(`/9\\.93 GB/.test(document.querySelector('#viewport .ga-mv-offline')?.textContent || '') && /rentals/.test(document.querySelector('#viewport .ga-mv-page')?.textContent || '')`));
+  h.check('Manage offline rentals shows the offline footer over the rentals and their pins', await h.until(`/9\\.93 GB/.test(document.querySelector('#viewport .ga-mv-offline')?.textContent || '') && document.querySelectorAll('#viewport .ga-mv-page .ga-mv-pin').length === 2`));
   await h.shot('movies-offline');
   await h.tap('#viewport [data-action="ga-mv-offline-done"]');
   h.check('Done leaves offline mode', await h.until(`!document.querySelector('#viewport .ga-mv-offline')`));
@@ -4170,6 +4201,7 @@ const CASES = [
   {id: 'T38', version: '4.0.4', name: 'Play Store › Rate & review, Share, Accounts', run: icsPlayRateShare},
   {id: 'T39', version: '4.0.4', name: 'Play Books › book popup: About, Make available offline, Remove', run: icsBooksPopup},
   {id: 'T40', version: '4.0.4', name: 'Gmail Help, Talk status and picture, Google+ Refresh, Earth Clear Search Results', run: icsSmallCatchUps},
+  {id: 'T41', version: '4.0.4', name: 'Play Movies › rentals, Watch, begin / resume, pin, Google Search', run: icsMoviesRentals},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

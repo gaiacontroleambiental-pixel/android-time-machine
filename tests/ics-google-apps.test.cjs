@@ -48,7 +48,7 @@ for(const [v,bar,menu] of [['4.0.4',[],['Refresh','Settings']],['4.3',['nw-navig
 }
 // Play Movies 1.4.11 (audit step 9): no title (useLogo | showHome), Shop, rentals_controller.xml's welcome, menus.
 const mv=G.render('play-movies',base('play-movies'));
-assert.doesNotMatch(mv,/<h2>/);assert.match(mv,/ga-mv-ic_menu_shop_holo_dark/);assert.match(mv,/Welcome!/);assert.match(mv,/There was a problem with the network/);assert.match(mv,/MY RENTALS|My Rentals/);
+assert.doesNotMatch(mv,/<h2>/);assert.match(mv,/ga-mv-ic_menu_shop_holo_dark/);assert.match(mv,/The Last Lighthouse/);assert.match(mv,/Expires in 18 hours/);assert.match(mv,/There was a problem with the network/);assert.match(mv,/MY RENTALS|My Rentals/);
 assert.match(G.render('play-movies',base('play-movies',{gaMoviesTab:'personal'})),/You don&#39;t have any personal videos/);
 assert.deepEqual([...G.menu(base('play-movies')).map(i=>i.title)],['Manage offline rentals','Accounts','Settings','Help','Contact us','Send feedback']);
 // Play Books 2.3.6 (audit step 9): the carousel by default, "View as list" switches; the offline pin toggles.

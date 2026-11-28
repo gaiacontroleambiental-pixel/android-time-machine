@@ -44,8 +44,8 @@
 
   const spec = {
     init(c) { c.googleAppsContext = () => api(c).googleAppsContext(); },
-    // Clear data of Play Books: the shelf comes back whole, nothing pinned or downloaded.
-    clearData(c) { if (c.ui.settingsApp === 'play-books') { delete c.data.gaBkRemoved; delete c.data.gaBkLocal; delete c.data.gaBkPinned; } },
+    // Clear data: Play Books' shelf comes back whole, nothing pinned or downloaded; Play Movies' rentals as they came.
+    clearData(c) { if (c.ui.settingsApp === 'play-books') { delete c.data.gaBkRemoved; delete c.data.gaBkLocal; delete c.data.gaBkPinned; } if (c.ui.settingsApp === 'play-movies') { delete c.data.gaMvRentals; delete c.data.gaMvPinned; } },
     // Play Books' library: a long press on a book opens book_popup under it.
     contextmenu(event, c) {
       const {ui, render} = c, book = ui.view === 'play-books' && !ui.gaSub && !ui.overlay && event.target.closest?.('[data-ga-bk-hold]');
