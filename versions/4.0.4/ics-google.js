@@ -44,6 +44,19 @@
 
   const spec = {
     init(c) { c.googleAppsContext = () => api(c).googleAppsContext(); },
+    // Clear data of Play Books: the shelf comes back whole, nothing pinned or downloaded.
+    clearData(c) { if (c.ui.settingsApp === 'play-books') { delete c.data.gaBkRemoved; delete c.data.gaBkLocal; delete c.data.gaBkPinned; } },
+    // Play Books' library: a long press on a book opens book_popup under it.
+    contextmenu(event, c) {
+      const {ui, render} = c, book = ui.view === 'play-books' && !ui.gaSub && !ui.overlay && event.target.closest?.('[data-ga-bk-hold]');
+      if (!book) return;
+      event.preventDefault();
+      // Placed in the app view (the popup's positioned parent), in its own pixels.
+      const view = book.closest('.app-view'), r = book.getBoundingClientRect(), vr = view.getBoundingClientRect(), k = vr.width ? view.offsetWidth / vr.width : 1;
+      const top = Math.round((Math.min(r.bottom, vr.top + vr.height * .6) - vr.top) * k), left = Math.round(Math.max(0, Math.min(r.left - vr.left, vr.width * .4)) * k);
+      ui.gaBkPopup = {id: book.dataset.gaBkHold, top: Number.isFinite(top) ? top : 0, left: Number.isFinite(left) ? left : 0};
+      render();
+    },
     launch(c, resume, app) {
       const {ui, data, save, render, renderOverlay, renderStatus, toast, openApp, home, viewport, overlayRoot, screen, i18n, safe, clone, deviceDate, apps, iconAssets, tracks} = c;
       if (app === 'google-plus' && !resume) PlusPost.open(ui);

@@ -6140,7 +6140,15 @@
    "%s FREE": "BooksTablet:free_space_format",
    "Offline legend": "BooksTablet:make_available_offline",
    "%1$d pages": "BooksTablet:number_of_pages",
-   "Published %1$s": "BooksTablet:publication_date"
+   "Published %1$s": "BooksTablet:publication_date",
+   "About this book": "BooksTablet:book_popup_about",
+   "Popup: Make available offline": "BooksTablet:book_popup_available_offline",
+   "Remove from my library": "BooksTablet:book_popup_remove",
+   "Remove from this device": "BooksTablet:book_popup_remove_from_device_only",
+   "Remove \"%s\" from My Library?": "BooksTablet:remove_book_dialog_message",
+   "Remove \"%s\" from this device only?": "BooksTablet:remove_from_device_only_confirmation",
+   "Remove": "BooksTablet:remove_label",
+   "Cancel": "framework:cancel"
   },
   "camera": {
    "pref_camera_flashmode_title": "CameraGoogle:pref_camera_flashmode_title",

@@ -511,7 +511,7 @@
     }
     // Play Books: the share chooser or the About popup, the SearchView, then the offline panel.
     if (ctx.view === 'play-books') {
-      if (ui.gaBkDialog) ui.gaBkDialog = ''; else if (ui.gaBkAbout) ui.gaBkAbout = false; else if (ui.gaBkSearch) { ui.gaBkSearch = false; ui.gaBkQ = ''; } else if (ui.gaBkOffline && ui.gaSub !== 'read') ui.gaBkOffline = false; else return false;
+      if (ui.gaBkPopup) ui.gaBkPopup = null; else if (ui.gaBkDialog) ui.gaBkDialog = ''; else if (ui.gaBkAbout) ui.gaBkAbout = false; else if (ui.gaBkSearch) { ui.gaBkSearch = false; ui.gaBkQ = ''; } else if (ui.gaBkOffline && ui.gaSub !== 'read') ui.gaBkOffline = false; else return false;
       ctx.render(); return true;
     }
     if (ctx.view !== 'youtube') return false;
@@ -851,10 +851,25 @@
       ? `<form class="ga-bar ga-books-bar ga-bk-sv" data-form="ga-bk-search"><button type="button" class="ga-home" data-action="back" aria-label="Play Books"><img class="ga-back" src="assets/ga-fw-ic_ab_back_holo_light.png" alt=""><img src="assets/play-books.png" alt=""></button><input name="query" value="${e(q)}" placeholder="${e(BS(lang, 'Search for books'))}" autocomplete="off" spellcheck="false" aria-label="${e(BS(lang, 'Search for books'))}"></form><div class="ga-bk-suggestions">${bookSuggestions(lang, q)}</div>`
       : head('ga-books-bar', 'play-books', 'Play Books', icon('ga-shop', T(lang, 'Shop'), 'ga-bk-ic_menu_market_light') + icon('ga-bk-search', BS(lang, 'Search'), 'ga-bk-ic_menu_search_light') + more(true));
     const home = `app-view ga-app ga-books ga-bk-home${offline ? ' ga-bk-offline' : ''}${ui.gaBkSyncing ? ' ga-bk-syncing' : ''}`, panel = offline ? offlinePanel(ctx) : '';
-    if (data.gaBkView === 'list') return `<div class="${home}">${bar}<div class="ga-scroll ga-bk-list">${BOOKS.map(b => `<div class="ga-bk-row"><button class="ga-bk-open" data-action="${open}" data-id="${b.id}">${art(b.title, 'ga-bk-cover')}<span><b>${e(b.title)}</b><small>${e(b.author)}</small></span></button>${pin(b)}</div>`).join('')}</div>${panel}</div>`;
-    const at = Math.min(Math.max(ui.gaBkAt || 0, 0), BOOKS.length - 1), b = BOOKS[at];
-    const covers = BOOKS.map((x, i) => `<button class="ga-bk-slot" style="--d:${i - at};--a:${Math.min(1, Math.abs(i - at))};z-index:${10 - Math.abs(i - at)}" data-action="${i === at ? open : 'ga-bk-at'}" data-id="${i === at ? x.id : i}" aria-label="${e(x.title)}">${art(x.title, 'ga-bk-cover')}</button>`).join('');
-    return `<div class="${home}">${bar}<div class="ga-bk-carousel">${covers}</div><div class="ga-bk-detail">${pin(b)}<b>${e(b.title)}</b><span>${e(b.author)}</span></div>${panel}</div>`;
+    /* VolumeCarouselFragment.populateBookMenu: book_popup (About this book, Make available offline, Remove from my
+       library, Remove from this device: only for a book partly or fully on the device: one opened or pinned here). */
+    const shelf = BOOKS.filter(b => !(data.gaBkRemoved || []).includes(b.id)), popup = bookPopup(ctx);
+    if (data.gaBkView === 'list') return `<div class="${home}">${bar}<div class="ga-scroll ga-bk-list">${shelf.map(b => `<div class="ga-bk-row" data-ga-bk-hold="${b.id}"><button class="ga-bk-open" data-action="${open}" data-id="${b.id}">${art(b.title, 'ga-bk-cover')}<span><b>${e(b.title)}</b><small>${e(b.author)}</small></span></button>${pin(b)}</div>`).join('')}</div>${panel}${popup}</div>`;
+    if (!shelf.length) return `<div class="${home}">${bar}<div class="ga-bk-carousel"></div>${panel}${popup}</div>`;
+    const at = Math.min(Math.max(ui.gaBkAt || 0, 0), shelf.length - 1), b = shelf[at];
+    const covers = shelf.map((x, i) => `<button class="ga-bk-slot" data-ga-bk-hold="${x.id}" style="--d:${i - at};--a:${Math.min(1, Math.abs(i - at))};z-index:${10 - Math.abs(i - at)}" data-action="${i === at ? open : 'ga-bk-at'}" data-id="${i === at ? x.id : i}" aria-label="${e(x.title)}">${art(x.title, 'ga-bk-cover')}</button>`).join('');
+    return `<div class="${home}">${bar}<div class="ga-bk-carousel">${covers}</div><div class="ga-bk-detail">${pin(b)}<b>${e(b.title)}</b><span>${e(b.author)}</span></div>${panel}${popup}</div>`;
+  }
+  const bookOnDevice = (data, id) => !!(data.gaBkPinned || {})[id] || (data.gaBkLocal || []).includes(id);
+  function bookPopup(ctx) {
+    const {ui, data, lang} = ctx, p = ui.gaBkPopup, b = p && BOOKS.find(x => x.id === p.id);
+    if (!b) return '';
+    if (p.ask) {
+      const msg = AndroidStrings.format(BS(lang, p.ask === 'library' ? 'Remove "%s" from My Library?' : 'Remove "%s" from this device only?'), b.title);
+      return `<button type="button" class="nwp-scrim" data-action="ga-bk-popup-close" aria-label="${e(BS(lang, 'Cancel'))}"></button><div class="nwp-dialog ga-bk-remove" role="dialog" aria-label="${e(BS(lang, 'Remove'))}"><p>${e(msg)}</p><div class="nwp-buttons"><button type="button" data-action="ga-bk-popup-close">${e(BS(lang, 'Cancel'))}</button><button type="button" data-action="ga-bk-remove-ok">${e(BS(lang, 'Remove'))}</button></div></div>`;
+    }
+    const items = [['ga-bk-popup-about', 'About this book'], ['ga-bk-popup-offline', 'Popup: Make available offline'], ['ga-bk-popup-remove', 'Remove from my library'], ...(bookOnDevice(data, b.id) ? [['ga-bk-popup-device', 'Remove from this device']] : [])];
+    return `<button type="button" class="ga-bk-popup-scrim" data-action="ga-bk-popup-close" aria-label="${e(BS(lang, 'Cancel'))}"></button><div class="holo-menu ga-bk-popup" role="menu" style="top:${p.top}px;left:${p.left}px">${items.map(([action, key]) => `<button data-action="${action}" data-id="${b.id}">${e(BS(lang, key))}</button>`).join('')}</div>`;
   }
 
   // ---- Play Movies 1.4.11 ----
@@ -1081,7 +1096,7 @@
         (data.gaYtRatings ||= {})[v] = id; ctx.save(); ctx.render(); ctx.toast(T(ctx.lang, id === 'like' ? 'You like this video.' : 'You dislike this video.')); break;
       }
       case 'ga-yt-plus': { const v = ui.gaVideo || VIDEOS[0].id, list = data.gaYtPlus || []; data.gaYtPlus = list.includes(v) ? list.filter(x => x !== v) : [...list, v]; ctx.save(); ctx.render(); break; }
-      case 'ga-book': if (ui.gaBkAloud && ui.gaBkAloud !== id) stopAloud(ui); ui.gaBook = id; ui.gaSub = 'read'; ui.gaBkAbout = false; ctx.render(); break;
+      case 'ga-book': if (ui.gaBkAloud && ui.gaBkAloud !== id) stopAloud(ui); data.gaBkLocal = [...new Set([...(data.gaBkLocal || []), id])]; ctx.save(); ui.gaBook = id; ui.gaSub = 'read'; ui.gaBkAbout = false; ctx.render(); break;
       case 'ga-book-turn': { const b = BOOKS.find(x => x.id === ui.gaBook) || BOOKS[0]; data.gaBookPages ||= {}; data.gaBookPages[b.id] = ((data.gaBookPages[b.id] || 0) + 1) % b.pages.length; ctx.save(); ctx.render(); break; }
       // Play Books 2.3.6's reader: the Contents popup (TableOfContentsActionItem) and Display options (ReaderSettingsFragment).
       case 'ga-bk-toc': ui.gaBkToc = !ui.gaBkToc; ui.gaBkOptions = false; ui.gaBkSpin = ''; ctx.render(); break;
@@ -1103,6 +1118,19 @@
       case 'ga-bk-share': ctx.closeOverlay(); ui.gaBkDialog = 'share'; ctx.render(); break;
       case 'ga-bk-share-to': { const b = readingBook(ui); ui.gaBkDialog = ''; stopAloud(ui); ctx.share(id, AndroidStrings.format(BS(ctx.lang, 'Check out "%1$s"'), b.title), `http://books.google.com/books?id=${b.id}`); break; }
       case 'ga-bk-dialog-cancel': ui.gaBkDialog = ''; ctx.render(); break;
+      // book_popup's items: About (the book's store page), Make available offline (pin it and show the offline panel),
+      // and the two removals behind their questions.
+      case 'ga-bk-popup-close': ui.gaBkPopup = null; ctx.render(); break;
+      case 'ga-bk-popup-about': { const b = BOOKS.find(x => x.id === id); ui.gaBkPopup = null; if (b) ctx.play({page: 'detail', selected: b.store}); break; }
+      case 'ga-bk-popup-offline': ui.gaBkPopup = null; data.gaBkPinned = {...(data.gaBkPinned || {}), [id]: true}; ui.gaBkOffline = true; ctx.save(); ctx.render(); break;
+      case 'ga-bk-popup-remove': ui.gaBkPopup = {...ui.gaBkPopup, ask: 'library'}; ctx.render(); break;
+      case 'ga-bk-popup-device': ui.gaBkPopup = {...ui.gaBkPopup, ask: 'device'}; ctx.render(); break;
+      case 'ga-bk-remove-ok': {
+        const p = ui.gaBkPopup; ui.gaBkPopup = null; if (!p) break;
+        const pinned = {...(data.gaBkPinned || {})}; delete pinned[p.id]; data.gaBkPinned = pinned; data.gaBkLocal = (data.gaBkLocal || []).filter(x => x !== p.id);
+        if (p.ask === 'library') { data.gaBkRemoved = [...new Set([...(data.gaBkRemoved || []), p.id])]; ui.gaBkAt = 0; }
+        ctx.save(); ctx.render(); break;
+      }
       case 'ga-bk-keep': { const b = readingBook(ui); ctx.closeOverlay(); (data.gaBkPinned ||= {})[b.id] = !data.gaBkPinned[b.id]; ctx.save(); ctx.render(); break; }
       case 'ga-bk-aloud': ctx.closeOverlay(); if (ui.gaBkAloud) stopAloud(ui); else { ui.gaBkAloud = readingBook(ui).id; speakPage(ctx); } ctx.render(); break;
       // The library: Search, Refresh (a forced sync: the status bar's sync icon), Make available offline.

@@ -236,9 +236,9 @@
     switch (action) {
       case 'pm4-ctx': {
         // The dropdown opens under its button, right-aligned with it.
-        const screen = button?.closest('.screen'), b = button?.getBoundingClientRect(), sr = screen?.getBoundingClientRect(), k = screen ? screen.clientWidth / sr.width : 1;
+        const screen = button?.closest('.screen'), b = button?.getBoundingClientRect(), sr = screen?.getBoundingClientRect(), k = screen && sr.width ? screen.offsetWidth / sr.width : 1;
         ui.pm4Ctx = id; const top = b && sr ? Math.round((b.bottom - sr.top) * k) : NaN, right = b && sr ? Math.round((sr.right - b.right) * k) : NaN;
-        const above = b && sr ? Math.round((sr.bottom - b.top) * k) : NaN, low = screen && top > screen.clientHeight / 2;
+        const above = b && sr ? Math.round((sr.bottom - b.top) * k) : NaN, low = screen && top > screen.offsetHeight / 2;
         ui.pm4CtxPos = Number.isFinite(top) && Number.isFinite(right) ? (low ? {bottom: above, right} : {top, right}) : null;
         ui.overlay = 'pm4-ctx'; ctx.renderOverlay(); break;
       }

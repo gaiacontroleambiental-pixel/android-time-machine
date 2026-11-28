@@ -478,3 +478,8 @@
 .ga-qsb-row b,.ga-qsb-header b{font-weight:400;font-size:calc(18 * var(--dp))}
 .ga-qsb-row small{color:#aaa;font-size:calc(14 * var(--dp));margin-top:calc(2 * var(--dp))}
 .ga-qsb-dialog p{margin:0;padding:calc(12 * var(--dp)) calc(16 * var(--dp));white-space:pre-line}
+/* Play Books 2.3.6's book_popup (a Holo light PopupMenu under the book) and its removal questions. */
+.ga-bk-popup-scrim{position:absolute;inset:0;z-index:30;border:0;background:none}
+.ga-books .ga-bk-popup{right:auto;z-index:31;background:#fafafa;border-color:#00000026;color:#222}
+.ga-books .ga-bk-popup button{color:#222}
+.ga-bk-remove p{margin:0;padding:calc(16 * var(--dp));font-size:calc(16 * var(--dp))}

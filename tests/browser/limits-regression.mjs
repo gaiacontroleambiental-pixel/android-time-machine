@@ -797,6 +797,38 @@ const icsPlayRateShare = async h => {
   h.check('Accounts offers the phone\'s account', await h.until(`/Choose Google Account/.test(document.querySelector('.icsp-dialog h3')?.textContent || '') && /icecream\.demo@gmail\.com/.test(document.querySelector('.icsp-dialog')?.textContent || '')`));
 };
 
+// 4.0.4 Play Books 2.3.6 (T39): a long press on a book opens book_popup under it; Make available offline pins it and
+// shows the offline panel, Remove from this device appears for a book on the device, the removals ask first, and Remove
+// from my library takes the book off the shelf.
+const icsBooksPopup = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const hold = sel => h.ev(`(()=>{const el=document.querySelector(${JSON.stringify(sel)});const r=el.getBoundingClientRect();el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.x+r.width/2,clientY:r.y+r.height/2}));return 1})()`);
+  const items = () => h.ev(`[...document.querySelectorAll('#viewport .ga-bk-popup button')].map(b=>b.dataset.action.replace('ga-bk-popup-','')).join()`);
+  await h.openApp('play-books');
+  await h.until(`!!document.querySelector('#viewport .ga-bk-slot')`);
+  const slots = await h.ev(`document.querySelectorAll('#viewport .ga-bk-slot').length`);
+  await hold('#viewport .ga-bk-slot[style*="--d:0"]');
+  h.check('a long press opens About, Make available offline, Remove from my library', await h.until(`!!document.querySelector('#viewport .ga-bk-popup')`) && await items() === 'about,offline,remove');
+  h.check('the popup sits under the book', await h.ev(`(()=>{const p=document.querySelector('#viewport .ga-bk-popup').getBoundingClientRect(),b=document.querySelector('#viewport .ga-bk-slot[style*="--d:0"]').getBoundingClientRect();return p.top>b.top})()`));
+  await h.tap('#viewport [data-action="ga-bk-popup-offline"]');
+  h.check('Make available offline pins it and shows the offline panel', await h.until(`!!document.querySelector('#viewport .ga-bk-offline')`) && Object.values((await save()).gaBkPinned || {}).includes(true));
+  await h.key('Escape');
+  await hold('#viewport .ga-bk-slot[style*="--d:0"]');
+  h.check('on the device it also offers Remove from this device', await h.until(`!!document.querySelector('#viewport .ga-bk-popup')`) && await items() === 'about,offline,remove,device');
+  await h.tap('#viewport [data-action="ga-bk-popup-device"]');
+  h.check('Remove from this device asks first', await h.until(`/this device only/.test(document.querySelector('#viewport .ga-bk-remove p')?.textContent || '')`));
+  await h.tap('#viewport [data-action="ga-bk-remove-ok"]');
+  h.check('it leaves the device', !Object.values((await save()).gaBkPinned || {}).includes(true));
+  await hold('#viewport .ga-bk-slot[style*="--d:0"]');
+  await h.tap('#viewport [data-action="ga-bk-popup-remove"]');
+  h.check('Remove from my library asks first', await h.until(`/from My Library/.test(document.querySelector('#viewport .ga-bk-remove p')?.textContent || '')`));
+  await h.tap('#viewport [data-action="ga-bk-remove-ok"]');
+  h.check('the book leaves the shelf', await h.until(`document.querySelectorAll('#viewport .ga-bk-slot').length === ${slots - 1}`) && ((await save()).gaBkRemoved || []).length === 1);
+  await hold('#viewport .ga-bk-slot[style*="--d:0"]');
+  await h.tap('#viewport [data-action="ga-bk-popup-about"]');
+  h.check('About this book opens its store page', await h.until(`!!document.querySelector('#viewport .icsp-detail, #viewport .icsp')`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -4081,6 +4113,7 @@ const CASES = [
   {id: 'T36', version: '4.0.4', name: 'Google Search › menu, Searchable items, Google Search settings, Clear history', run: icsSearchSettings},
   {id: 'T37', version: '4.0.4', name: 'Play Music › context menus, playlists, Delete, thumbs, Shop', run: icsPlayMusicMenus},
   {id: 'T38', version: '4.0.4', name: 'Play Store › Rate & review, Share, Accounts', run: icsPlayRateShare},
+  {id: 'T39', version: '4.0.4', name: 'Play Books › book popup: About, Make available offline, Remove', run: icsBooksPopup},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},
