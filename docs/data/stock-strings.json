@@ -6364,6 +6364,23 @@
    "Please plug headphones for these effects": "MusicFX:headset_plug",
    "FX Booster": "MusicFX:ci_extreme",
    "User": "MusicFX:user"
+  },
+  "certinstall": {
+   "Certificate Installer": "CertInstaller:app_name",
+   "Pick a certificate": "CertInstaller:pick_file_title",
+   "Name the certificate": "CertInstaller:name_credential_dialog_title",
+   "Certificate name:": "CertInstaller:credential_name",
+   "The package contains:": "CertInstaller:credential_info",
+   "one CA certificate": "CertInstaller:one_cacrt",
+   "Please enter a name.": "CertInstaller:name_empty_error",
+   "Please enter a name that contains only letters and numbers.": "CertInstaller:name_char_error",
+   "The certificate is invalid.": "CertInstaller:invalid_cert",
+   "%s is installed.": "CertInstaller:cert_is_added",
+   "No certificate file found in USB storage.": "CertInstaller:no_cert_file_found",
+   "You need to set a lock screen PIN or password before you can use credential storage.": "Settings:credentials_configure_lock_screen_hint",
+   "Attention": "framework:dialog_alert_title",
+   "OK": "framework:ok",
+   "Cancel": "framework:cancel"
   }
  }
 }

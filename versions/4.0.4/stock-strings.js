@@ -672,5 +672,22 @@ window.StockStrings = {
   "Please plug headphones for these effects": {"res": "MusicFX:headset_plug", "hu": "Kérjük, dugja be a fejhallgatót ezekért a hatásokért", "de": "Bitte schließen Sie für diese Effekte Kopfhörer an.", "fr": "Veuillez brancher un casque pour ces effets", "es": "Para disfrutar de los efectos, debes conectar los auriculares."},
   "FX Booster": {"res": "MusicFX:ci_extreme", "hu": "FX Booster", "de": "FX-Verstärker", "fr": "FX Booster", "es": "FX Booster"},
   "User": {"res": "MusicFX:user", "hu": "Felhasználó", "de": "Nutzer", "fr": "Utilisateur", "es": "Usuario"}
+ },
+ "certinstall": {
+  "Certificate Installer": {"res": "CertInstaller:app_name", "hu": "Tanúsítványtelepítő", "de": "Zertifikats-Installer", "fr": "Programme d'installation du certificat", "es": "Instalador de certificados"},
+  "Pick a certificate": {"res": "CertInstaller:pick_file_title", "hu": "Válasszon tanúsítványt", "de": "Zertifikat auswählen", "fr": "Choisir un certificat", "es": "Selecciona un certificado."},
+  "Name the certificate": {"res": "CertInstaller:name_credential_dialog_title", "hu": "A tanúsítvány neve", "de": "Zertifikat benennen", "fr": "Attribuer un nom au certificat", "es": "Nombre del certificado"},
+  "Certificate name:": {"res": "CertInstaller:credential_name", "hu": "Tanúsítvány neve:", "de": "Zertifikatname:", "fr": "Nom du certificat :", "es": "Nombre del certificado:"},
+  "The package contains:": {"res": "CertInstaller:credential_info", "hu": "A csomag tartalma:", "de": "Das Paket enthält Folgendes:", "fr": "Le package contient :", "es": "El paquete contiene:"},
+  "one CA certificate": {"res": "CertInstaller:one_cacrt", "hu": "egy CA tanúsítvány", "de": "ein CA-Zertifikat", "fr": "un certificat de l'autorité de certification", "es": "un certificado CA"},
+  "Please enter a name.": {"res": "CertInstaller:name_empty_error", "hu": "Kérjük, adjon meg egy nevet.", "de": "Geben Sie einen Namen ein.", "fr": "Veuillez entrer un nom.", "es": "Introduce un nombre."},
+  "Please enter a name that contains only letters and numbers.": {"res": "CertInstaller:name_char_error", "hu": "Kérjük, csak betűket és számokat tartalmazó nevet adjon meg.", "de": "Geben Sie einen Namen ein, der ausschließlich aus Buchstaben und Zahlen besteht.", "fr": "Entrez un nom ne contenant que des lettres et des chiffres.", "es": "Introduce un nombre que contenga solo letras y números."},
+  "The certificate is invalid.": {"res": "CertInstaller:invalid_cert", "hu": "Ez a tanúsítvány érvénytelen.", "de": "Das Zertifikat ist ungültig.", "fr": "Le certificat est incorrect.", "es": "El certificado no es válido."},
+  "%s is installed.": {"res": "CertInstaller:cert_is_added", "hu": "A(z) %s tanúsítvány telepítve van.", "de": "%s ist installiert.", "fr": "%s est installé.", "es": "%s se ha instalado."},
+  "No certificate file found in USB storage.": {"res": "CertInstaller:no_cert_file_found", "hu": "Nem található tanúsítványfájl az USB-táron.", "de": "Keine Zertifikatdatei auf USB-Speicher gefunden.", "fr": "Fichier de certificat introuvable dans la mémoire de stockage USB", "es": "No se ha encontrado el archivo del certificado en el almacenamiento USB."},
+  "You need to set a lock screen PIN or password before you can use credential storage.": {"res": "Settings:credentials_configure_lock_screen_hint", "hu": "Be kell állítani a zárolási képernyő PIN kódját vagy jelszavát, mielőtt használhatja az azonosítótárolót.", "de": "Zur Verwendung des Anmeldeinformationsspeichers müssen Sie eine PIN oder ein Passwort für die Bildschirmsperre festlegen.", "fr": "Avant de pouvoir utiliser le stockage des identifiants, vous devez définir un code PIN ou un mot de passe d'écran de verrouillage.", "es": "Para poder usar el almacenamiento de credenciales, debes establecer una contraseña o un PIN para la pantalla de bloqueo.", "en": "You must set a lock screen PIN or password before you can use credential storage."},
+  "Attention": {"res": "framework:dialog_alert_title", "hu": "Figyelem", "de": "Achtung", "fr": "Attention", "es": "Atención"},
+  "OK": {"res": "framework:ok", "hu": "OK", "de": "OK", "fr": "OK", "es": "Aceptar"},
+  "Cancel": {"res": "framework:cancel", "hu": "Mégse", "de": "Abbruch", "fr": "Annuler", "es": "Cancelar"}
  }
 };

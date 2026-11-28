@@ -23,6 +23,9 @@ assert.match(L.render(data,{sub:'lng-tts'},'en-US').body,/<button class="setting
 const c={data,ui:{sub:'lng-latin'},save(){},render(){},renderOverlay(){},toast(){}};
 L.handle('lng-toggle','sound',c);assert.equal(L.prefs(data).sound,true);
 L.handle('lng-set','autoCorrect:very',c);assert.match(L.render(data,{sub:'lng-latin'},'en-US').body,/data-id="autoCorrect"/);assert.equal(L.prefs(data).autoCorrect,'very');
+// Use system language (on while nothing was picked) greys the list; off keeps the system language as the pick.
+L.handle('lng-toggle','subtype:hu',c);assert.equal(data.inputPrefs.subtypes,undefined);
+L.handle('lng-toggle','systemLanguage',c);assert.equal(data.inputPrefs.systemLanguage,false);assert.deepEqual([...L.prefs(data).subtypes],['en_US']);
 L.handle('lng-toggle','subtype:hu',c);assert.deepEqual([...L.prefs(data).subtypes],['en_US','hu']);L.handle('lng-toggle','subtype:en_US',c);L.handle('lng-toggle','subtype:hu',c);assert.deepEqual([...L.prefs(data).subtypes],['hu']);
 const form=new Map([['word','Kecskemét'],['old','']]);L.submit('lng-word',{get:k=>form.get(k)},c);assert.deepEqual([...data.userDictionary],['Kecskemét']);
 assert.match(L.render(data,{sub:'lng-dict'},'en-US').body,/Kecskemét/);L.handle('lng-word-delete','Kecskemét',c);assert.match(L.render(data,{sub:'lng-dict'},'en-US').body,/You don&#39;t have any words/);

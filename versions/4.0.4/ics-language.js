@@ -16,6 +16,7 @@
   'use strict';
   const e = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const STRINGS = {
+    "Use system language": {"res": "Settings:use_system_language_to_select_input_method_subtypes", "hu": "A rendszer nyelvének használata", "de": "Systemsprache", "fr": "Utiliser la langue du système", "es": "Utilizar idioma del sistema"},
     "Language & input": {"res": "Settings:language_keyboard_settings_title", "hu": "Nyelv és bevitel", "de": "Sprache & Eingabe", "fr": "Langue et saisie", "es": "Idioma y entrada de texto"},
     "Language": {"res": "Settings:phone_language", "hu": "Nyelv", "de": "Sprache", "fr": "Langue", "es": "Idioma"},
     "Spelling correction": {"res": "Settings:spellcheckers_settings_title", "hu": "Helyesírás-ellenőrzés és -javítás", "de": "Rechtschreibprüfung", "fr": "Correction orthographique", "es": "Corrección ortográfica"},
@@ -113,6 +114,11 @@
     voiceKey: 'main', autoCorrect: 'modest', suggestions: 'show', contactsDict: true, bigram: true, recorrection: true, subtypes: ['en_US'],
     vsLanguage: 'en-US', safeSearch: 'moderate', profanity: true, personalized: false, imeProfanity: true, ttsRate: 'normal', ttsLang: 'en-US', pointerSpeed: 0};
   const prefs = data => ({...DEFAULTS, ...data.inputPrefs});
+  /* InputMethodAndSubtypeEnabler's "Use system language": on while no language was picked by hand; then the keyboard
+     takes the system language's subtype (the implicitly enabled one, English (US) where LatinIME has none). */
+  const systemLanguage = data => data.inputPrefs?.systemLanguage ?? !Array.isArray(data.inputPrefs?.subtypes);
+  const systemSubtype = locale => { const [l, r] = String(locale || 'en-US').split(/[-_]/), full = r ? `${l}_${r.toUpperCase()}` : l; return SUBTYPES.includes(full) ? full : SUBTYPES.includes(l) ? l : 'en_US'; };
+  const enabledSubtypes = (data, locale) => systemLanguage(data) ? [systemSubtype(locale)] : prefs(data).subtypes;
   const subtypeName = (code, locale) => code === 'en_US' ? T(locale, 'English (US)') : code === 'en_GB' ? T(locale, 'English (UK)')
     : (() => { const [lang, region] = code.split('_'); const n = new Intl.DisplayNames([locale], {type: 'language'}).of(lang === 'iw' ? 'he' : lang); const name = n.charAt(0).toUpperCase() + n.slice(1); return region ? `${name} (${region})` : name; })();
   const LISTS = {
@@ -137,11 +143,11 @@
   const section = title => `<div class="section-label">${e(title)}</div>`;
   function render(data, ui, locale) {
     const p = prefs(data), t = key => T(locale, key), s = ui.sub;
-    const imeName = p.ime === 'voice' ? t('Google voice typing') : `${subtypeName(p.subtypes[0] || 'en_US', locale)} - ${t('Android keyboard')}`;
+    const imeName = p.ime === 'voice' ? t('Google voice typing') : `${subtypeName(enabledSubtypes(data, locale)[0], locale)} - ${t('Android keyboard')}`;
     if (s === 'language') return {title: t('Language & input'), body: row(t('Language'), new Intl.DisplayNames([locale], {type: 'language'}).of(locale.slice(0, 2)).replace(/^./, c => c.toUpperCase()), 'settings-sub', 'lng-locale')
       + withSettings(t('Spelling correction'), t('Android correction'), 'spell', p.spell, 'lng-spell') + row(t('Personal dictionary'), '', 'settings-sub', 'lng-dict')
       + section(t('Keyboard & input methods')) + row(t('Default'), imeName, 'lng-dialog', 'ime')
-      + withSettings(t('Android keyboard'), p.subtypes.map(c => subtypeName(c, locale)).join(', '), 'latin', p.latin, 'lng-latin')
+      + withSettings(t('Android keyboard'), enabledSubtypes(data, locale).map(c => subtypeName(c, locale)).join(', '), 'latin', p.latin, 'lng-latin')
       + withSettings(t('Google voice typing'), localeName(p.vsLanguage, locale), 'voiceIme', p.voiceIme, 'lng-voiceime')
       + section(t('Speech')) + row(t('Voice Search'), '', 'settings-sub', 'lng-vs') + row(t('Text-to-speech output'), '', 'settings-sub', 'lng-tts')
       + section(t('Mouse/trackpad')) + row(t('Pointer speed'), '', 'lng-dialog', 'pointer')};
@@ -152,7 +158,7 @@
       return {title: t('Personal dictionary'), right: `<button class="lng-add" data-action="lng-dialog" data-id="add" aria-label="${e(t('Add'))}"><img src="assets/lng-ic_menu_add.png" alt=""></button>`,
         body: words.length ? words.map(w => row(w, '', 'lng-dialog', 'word:' + w)).join('') : `<p class="lng-empty">${e(t("You don't have any words in the user dictionary. Add a word by touching the Add (+) button"))}</p>`};
     }
-    if (s === 'lng-latin') return {title: t('Android keyboard settings'), body: section(t('General')) + row(t('Input languages'), p.subtypes.map(c => subtypeName(c, locale)).join(', '), 'settings-sub', 'lng-subtypes')
+    if (s === 'lng-latin') return {title: t('Android keyboard settings'), body: section(t('General')) + row(t('Input languages'), enabledSubtypes(data, locale).map(c => subtypeName(c, locale)).join(', '), 'settings-sub', 'lng-subtypes')
       + check(t('Auto-capitalization'), 'autoCap', p.autoCap) + check(t('Vibrate on keypress'), 'vibrate', p.vibrate) + check(t('Sound on keypress'), 'sound', p.sound)
       + check(t('Popup on keypress'), 'popup', p.popup) + check(t('Show settings key'), 'settingsKey', p.settingsKey) + row(t('Voice input key'), label('voiceKey', p.voiceKey, locale), 'lng-dialog', 'voiceKey')
       + section(t('Text correction')) + row(t('Add-on dictionaries'), '', 'lng-addons') + row(t('Auto correction'), t('Spacebar and punctuation automatically correct mistyped words'), 'lng-dialog', 'autoCorrect')
@@ -160,7 +166,8 @@
       + section(t('Other options')) + row(t('Advanced settings'), t('Options for expert users'), 'settings-sub', 'lng-latin-adv')};
     if (s === 'lng-latin-adv') return {title: t('Advanced settings'), body: check(t('Suggest Contact names'), 'contactsDict', p.contactsDict, t('Use names from Contacts for suggestions and corrections'))
       + check(t('Bigram suggestions'), 'bigram', p.bigram, t('Use previous word to improve suggestion')) + check(t('Enable recorrections'), 'recorrection', p.recorrection, t('Set suggestions for recorrections'))};
-    if (s === 'lng-subtypes') return {title: t('Input languages'), body: SUBTYPES.map(code => check(subtypeName(code, locale), 'subtype:' + code, p.subtypes.includes(code))).join('')};
+    // The list under "Use system language": greyed out while it is on, the implicitly enabled language checked.
+    if (s === 'lng-subtypes') { const auto = systemLanguage(data), on = enabledSubtypes(data, locale); return {title: t('Input languages'), body: check(t('Use system language'), 'systemLanguage', auto) + SUBTYPES.map(code => check(subtypeName(code, locale), 'subtype:' + code, on.includes(code)).replace('<button ', auto ? '<button disabled ' : '<button ')).join('')}; }
     if (s === 'lng-voiceime') return {title: t('Google voice typing settings'), body: section(t('General')) + check(t('Block offensive words'), 'imeProfanity', p.imeProfanity, t('Hide recognized offensive text'))};
     if (s === 'lng-vs') return {title: t('Voice Search settings'), body: row(t('Language'), localeName(p.vsLanguage, locale), 'lng-dialog', 'vsLanguage') + row(t('SafeSearch'), label('safeSearch', p.safeSearch, locale), 'lng-dialog', 'safeSearch')
       + check(t('Block offensive words'), 'profanity', p.profanity, t('Hide recognized offensive voice results')) + check(t('Personalized recognition'), 'personalized', p.personalized, t('Improve speech recognition accuracy'))
@@ -178,7 +185,7 @@
     const shell = (title, body, buttons) => `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog lng-dialog" role="dialog" aria-label="${e(title)}"><h3>${e(title)}</h3>${body}${buttons ? `<div class="settings-dialog-actions">${buttons}</div>` : ''}</div>`;
     const radios = (list, title, value) => shell(title, `<div class="lng-radios">${LISTS[list].map(([id, text]) => `<button class="sx-radio" data-action="lng-set" data-id="${list}:${id}" role="radio" aria-checked="${id === value}"><span>${e(text ? t(text) : localeName(id, locale))}</span><img src="assets/btn_radio_${id === value ? 'on' : 'off'}_holo_dark.png" alt=""></button>`).join('')}</div>`, `<button data-action="close-overlay">${e(t('Cancel'))}</button>`);
     if (LISTS[field]) return radios(field, {voiceKey: t('Voice input key'), autoCorrect: t('Auto correction'), suggestions: t('Show correction suggestions'), safeSearch: t('SafeSearch'), ttsRate: t('Speech rate'), vsLanguage: t('Language'), ttsLang: t('Language')}[field], p[field]);
-    if (field === 'ime') return shell(t('Select input method'), `<div class="lng-radios">${[['latin', t('Android keyboard'), subtypeName(p.subtypes[0] || 'en_US', locale)], ['voice', t('Google voice typing'), localeName(p.vsLanguage, locale)]].filter(([id]) => id === 'latin' ? p.latin : p.voiceIme).map(([id, name, sub]) => `<button class="sx-radio" data-action="lng-set" data-id="ime:${id}" role="radio" aria-checked="${p.ime === id}"><span>${e(name)}<small>${e(sub)}</small></span><img src="assets/btn_radio_${p.ime === id ? 'on' : 'off'}_holo_dark.png" alt=""></button>`).join('')}</div><button class="lng-setup" data-action="lng-setup">${e(t('Set up input methods'))}</button>`, '');
+    if (field === 'ime') return shell(t('Select input method'), `<div class="lng-radios">${[['latin', t('Android keyboard'), subtypeName(enabledSubtypes(data, locale)[0], locale)], ['voice', t('Google voice typing'), localeName(p.vsLanguage, locale)]].filter(([id]) => id === 'latin' ? p.latin : p.voiceIme).map(([id, name, sub]) => `<button class="sx-radio" data-action="lng-set" data-id="ime:${id}" role="radio" aria-checked="${p.ime === id}"><span>${e(name)}<small>${e(sub)}</small></span><img src="assets/btn_radio_${p.ime === id ? 'on' : 'off'}_holo_dark.png" alt=""></button>`).join('')}</div><button class="lng-setup" data-action="lng-setup">${e(t('Set up input methods'))}</button>`, '');
     if (field === 'pointer') return shell(t('Pointer speed'), `<input class="lng-seek" type="range" min="-7" max="7" step="1" value="${p.pointerSpeed}" aria-label="${e(t('Pointer speed'))}">`, `<button data-action="close-overlay">${e(t('Cancel'))}</button><button data-action="lng-pointer-ok">${e(t('OK'))}</button>`);
     if (field === 'add' || field.startsWith('edit:')) return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><form class="settings-dialog lng-dialog" data-form="lng-word" role="dialog"><h3>${e(t(field === 'add' ? 'Add to dictionary' : 'Edit word'))}</h3><input class="lng-word" name="word" maxlength="48" value="${e(field.startsWith('edit:') ? field.slice(5) : '')}" autocomplete="off" required><input type="hidden" name="old" value="${e(field.startsWith('edit:') ? field.slice(5) : '')}"><div class="settings-dialog-actions"><button type="button" data-action="close-overlay">${e(t('Cancel'))}</button><button type="submit">${e(t('OK'))}</button></div></form>`;
     if (field.startsWith('word:')) { const w = field.slice(5); return shell(w, `<div class="lng-radios"><button class="sx-radio" data-action="lng-dialog" data-id="edit:${e(w)}"><span>${e(t('Edit'))}</span></button><button class="sx-radio" data-action="lng-word-delete" data-id="${e(w)}"><span>${e(t('Delete'))}</span></button></div>`, ''); }
@@ -189,7 +196,9 @@
     const {data, ui} = ctx, p = (data.inputPrefs ||= {}), close = () => { ui.overlay = ''; ui.lngDialog = ''; ctx.renderOverlay(); };
     switch (action) {
       case 'lng-toggle': {
-        if (id.startsWith('subtype:')) { const code = id.slice(8), list = prefs(data).subtypes; p.subtypes = list.includes(code) ? (list.length > 1 ? list.filter(c => c !== code) : list) : [...list, code]; }
+        // Use system language off keeps the implicit language as the picked one; on again drops the picks.
+        if (id === 'systemLanguage') { if (systemLanguage(data)) { p.subtypes = enabledSubtypes(data, window.AndroidI18n?.locale?.()); p.systemLanguage = false; } else { delete p.subtypes; p.systemLanguage = true; } }
+        else if (id.startsWith('subtype:')) { if (systemLanguage(data)) return true; const code = id.slice(8), list = prefs(data).subtypes; p.subtypes = list.includes(code) ? (list.length > 1 ? list.filter(c => c !== code) : list) : [...list, code]; }
         else { const cur = prefs(data); if ((id === 'latin' && cur.latin && !cur.voiceIme) || (id === 'voiceIme' && cur.voiceIme && !cur.latin)) return true; p[id] = !cur[id]; if (id === 'latin' && !p[id]) p.ime = 'voice'; if (id === 'voiceIme' && !p[id]) p.ime = 'latin'; }
         ctx.save(); ctx.render(); return true;
       }

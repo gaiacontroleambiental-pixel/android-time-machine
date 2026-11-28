@@ -637,6 +637,49 @@ const icsGallery = async h => {
   h.check('then to the album', await h.until(`(document.querySelector('#viewport .gallery-header h2')?.innerText || '') === 'Pictures'`));
 };
 
+// 4.0.4 Settings (T35): Security's Install from storage through CertInstaller (its file list, a damaged file, the
+// name's errors, the screen lock warning opening the lock choice), Location & Google search, the keyboard's Use system
+// language and Wireless & networks' "Wi-Fi direct".
+const icsSettingsCatchUp = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const sub = id => h.ev(`(()=>{const el=document.createElement('button');el.dataset.action='settings-sub';el.dataset.id=${JSON.stringify(id)};document.querySelector('#viewport').firstElementChild.append(el);el.click();el.remove();return 1})()`);
+  const rows = () => h.ev(`[...document.querySelectorAll('#viewport .settings-row')].map(r=>r.innerText.split('\\n')[0]).join('|')`);
+  await h.openApp('settings');
+  await sub('security');
+  h.check('Install from storage is on', await h.until(`document.querySelector('#viewport [data-action="cert-install"]')?.disabled === false`));
+  await h.tap('#viewport [data-action="cert-install"]');
+  h.check('CertFileList lists the storage under Certificate Installer', await h.until(`/Certificate Installer/.test(document.querySelector('#viewport')?.innerText || '') && document.querySelectorAll('#viewport [data-action="cert-pick"]').length === 2`));
+  await h.tap('#viewport [data-action="cert-pick"][data-id="router-backup.cer"]');
+  h.check('a damaged file is invalid and leaves the installer', await h.until(`!!document.querySelector('#viewport [data-action="cert-install"]')`));
+  await h.tap('#viewport [data-action="cert-install"]');
+  await h.tap('#viewport [data-action="cert-pick"][data-id="OfficeWiFi.crt"]');
+  h.check('Name the certificate has no Credential use', await h.until(`/Name the certificate/.test(document.querySelector('.cert-dialog')?.textContent || '') && !document.querySelector('.cert-dialog select')`));
+  await h.ev(`(document.querySelector('[data-cert-name]').value = '', 1)`);
+  await h.tap('[data-action="cert-ok"]');
+  h.check('an empty name asks for one', await h.until(`document.querySelector('.cert-error')?.textContent === 'Please enter a name.'`));
+  await h.ev(`(document.querySelector('[data-cert-name]').value = 'Office wifi', 1)`);
+  await h.tap('[data-action="cert-ok"]');
+  h.check('letters and numbers only', await h.until(`/only letters and numbers/.test(document.querySelector('.cert-error')?.textContent || '')`));
+  await h.ev(`(document.querySelector('[data-cert-name]').value = 'Office', 1)`);
+  await h.tap('[data-action="cert-ok"]');
+  h.check('without a PIN or password it warns', await h.until(`/lock screen PIN or password/.test(document.querySelector('.cert-dialog')?.textContent || '')`));
+  await h.tap('[data-action="cert-lock"]');
+  h.check('OK opens the screen lock choice', await h.until(`!!document.querySelector('#viewport .credential-setup')`));
+  await h.key('Escape');
+  await sub('location');
+  h.check('Location services has Location & Google search', await h.until(`/Location & Google search/.test(document.querySelector('#viewport')?.innerText || '')`));
+  await h.tap('#viewport [data-id="useLocation"]');
+  h.check('Location & Google search turns off', (await save()).settings?.useLocation === false);
+  await sub('wireless');
+  h.check('Wireless & networks says Wi-Fi direct', /\|Wi-Fi direct\|/.test(await rows()));
+  await sub('lng-subtypes');
+  h.check('Input languages starts with Use system language, the list greyed', await h.until(`document.querySelector('#viewport [data-id="systemLanguage"]')?.getAttribute('aria-checked') === 'true' && document.querySelector('#viewport [data-id="subtype:en_GB"]')?.disabled === true`));
+  await h.tap('#viewport [data-id="systemLanguage"]');
+  h.check('off, the system language stays picked and the list opens', await h.until(`document.querySelector('#viewport [data-id="subtype:en_US"]')?.getAttribute('aria-checked') === 'true' && document.querySelector('#viewport [data-id="subtype:en_GB"]')?.disabled === false`));
+  await h.tap('#viewport [data-id="subtype:en_GB"]');
+  h.check('a picked language is kept', JSON.stringify((await save()).inputPrefs?.subtypes) === '["en_US","en_GB"]');
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -3914,6 +3957,7 @@ const CASES = [
   {id: 'T32', version: '4.0.4', name: 'Calendar › Settings and Calendars to display', run: calendarSettingsICS},
   {id: 'T33', version: '4.0.4', name: 'Clock › alarm list menu, Settings, default ringtone, volume key snooze', run: icsClockSettings},
   {id: 'T34', version: '4.0.4', name: 'Gallery › cluster spinner, Group by, Set picture as (Wallpaper, Contact photo)', run: icsGallery},
+  {id: 'T35', version: '4.0.4', name: 'Settings › Install from storage, Location & Google search, Use system language, Wi-Fi direct', run: icsSettingsCatchUp},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},
