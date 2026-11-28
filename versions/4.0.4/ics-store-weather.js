@@ -1,6 +1,6 @@
 /* Daily Weather on Android 4.0.4: the Play Store's made-up app (docs/plans/play-apps.md) in the Holo look of the apps of
    2011–2012. The forecast, the texts and the weather icons are shared (store-apps/daily-weather.js);
-   store-apps/legacy-host.js hosts it in simulator.js. This file only draws it:
+   module-host.js hosts it in simulator.js. This file only draws it:
    - the action bar (#1e88e5) with the app icon and title, and the overflow (Units, Refresh) as a Holo popup menu; Units
      is a single-choice dialog (Celsius, Fahrenheit)
    - now in Riverside: the sky's icon and the temperature in thin Roboto, the sky, high and low, feels like, wind,

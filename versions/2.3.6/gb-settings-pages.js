@@ -35,7 +35,7 @@
     const head = `<div class="gbp-tabs gbsp-tabs" role="tablist">${tabs.map(([id, key]) => `<button class="gbp-tab${tab === id ? ' selected' : ''}" role="tab" aria-selected="${tab === id}" data-action="gbsp-tab" data-id="${id}"><span class="gbsp-tablabel">${e(T(key))}</span></button>`).join('')}</div>`;
     if (tab === 'running') return `<div class="app-view gbset gbsp" data-no-translate>${head}${running(ctx)}</div>`;
     // The simulator's applications are part of the system image; Downloaded lists the ones the Market installed
-    // (store-apps/legacy-host.js), All lists every one.
+    // (module-host.js), All lists every one.
     let list = tab === 'all' ? [...ctx.apps] : tab === 'downloaded' ? ctx.apps.filter(app => String(app.id).startsWith('store-')) : [];
     list.sort((a, b) => ctx.sortBySize ? (sizes(b.id).code + sizes(b.id).data) - (sizes(a.id).code + sizes(a.id).data) : a.name.localeCompare(b.name, ctx.locale));
     const rows = list.map(app => `<button class="gbsp-app" data-action="gbsp-app" data-id="${e(app.id)}">${app.icon}<span><b>${e(app.name)}</b><small>${e(size(sizes(app.id).code + sizes(app.id).data + sizes(app.id).cache))}</small></span></button>`).join('');

@@ -7,7 +7,7 @@
    - the keys (jb-keys.js): Back, Home, Recents, power (held: GlobalActions), volume, the computer's keyboard
    - the device clock: every second the alarms, timers, reminders, music, the widgets and the screen timeout
    - the site controls around the phone: language, full screen, the header, reset
-   Every screen is a jb- module that registers itself with JB (store-apps/legacy-host.js's StoreHost, named here):
+   Every screen is a jb- module that registers itself with JB (module-host.js's StoreHost, named here):
      JB.register(id, {render(c), mount(c, root), action(name, el, c), actionEarly(name, el, c), submit(name, values, c),
                       input(event, c), back(c), key(event, c), open(c, resume, app), openUnlocked(c, resume, app),
                       overlay(c), overlayEarly(c), afterRender(c), pointerMove(event, start, dx, dy, c),
@@ -267,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const i18n = window.AndroidI18n;
   const appNames = Object.fromEntries(apps.map(app => [app[0], app[1]]));
   appNames.google = 'Google';
-  /* The store apps that work (docs/plans/play-apps.md, store-apps/legacy-host.js): the store's installed ones join the
+  /* The store apps that work (docs/plans/play-apps.md, module-host.js): the store's installed ones join the
      launcher's apps (icon assets/<id>.png) while installed, open as StoreHost modules, and leave with their icons and
      data when uninstalled. */
   function storeAppsSync() {
@@ -690,7 +690,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if(pending&&ui.view==='lock'){requestBouncer(pending);return;}
       if(!['back','alarm-dismiss','alarm-snooze','lock-media'].includes(action))return;
     }
-    // A store app's own controls and the host's dialog and menu (store-apps/legacy-host.js).
+    // A store app's own controls and the host's dialog and menu (module-host.js).
     if ((action.startsWith('sth-') || ui.view.startsWith('store-') && StoreHost.has(ui.view)) && StoreHost.action(action, button, storeContext())) return;
     // The jb-* modules' cases, where they stood in this switch.
     if (moduleHook('action', {event}, action, button)) return;

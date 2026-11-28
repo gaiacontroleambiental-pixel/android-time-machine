@@ -22,7 +22,7 @@ with its own modules and look.
 Step by step, every step shippable with the tests green (the "strangler" way: the new design grows around the old one
 until the old one is empty).
 
-1. **The host.** `store-apps/legacy-host.js` (StoreHost) is already a module host with the core's hooks (render,
+1. **The host.** `module-host.js` (StoreHost) is already a module host with the core's hooks (render,
    mount, action, back, menu, tick, clearData) and the five simulator.js files already ask it first when they draw,
    take a click, go Back and open the Menu. It learns the missing hooks (submit, open) and takes any screen, not only
    the store apps. Each version names it as its core will be named: `GB` (2.3.6), `ICS` (4.0.4), `JB` (4.3), `KK`
@@ -67,8 +67,23 @@ and modules use the same hook names as EC / MM / NG.
 - 2026-11-28: **2.3.6, 4.4.4 and 5.1.1 done** and live (120503e3). No version has a simulator.js any more: all eight
   run on their own `<pfx>-core.js` (ec, gb, ics, jb, kk, lp, mm, ng) with modules. The full CI on the merged state
   (all ten browser jobs) passed before main got it; each version was also clicked through on the live site.
-- Follow-ups: the cores differ in size (gb 810, ics 572, jb 1078, kk 2139, lp 1060 lines): kk-core.js still holds
-  shell code the others moved into modules; store-apps/legacy-host.js is now the five cores' shared module host and
-  could be renamed for that role; 5.1.1's modules reach the core through `lp.<name>`.
+- 2026-11-28, the cores aligned (branch cores-align):
+  - kk-core.js 2139 → about 1410 lines: the launcher's drag and drop, page swipes, widgets and clings went to
+    kk-launcher.js, the keyguard's functions to kk-keyguard.js, and each app's helpers (browser, dialer, people,
+    Hangouts, camera, calendar, Keep, mail, Drive, the dream) to that app's module, through docs/tools/core-move.cjs:
+    a moved function keeps its code, reads the core's changing bindings (`let`s) as live context properties and its
+    other names from the context, and the core keeps a one-line function that calls the module's api(c). The keys,
+    power and volume stay in the core, as in ec-core.js.
+  - Every core (ec, gb, ics, jb, kk, lp, mm, ng) has the same section headings: (The module registry and the screens),
+    The saved state and ui, The screen's elements and the helpers every screen shares, The context c and the module
+    dispatch, (The device clock), Drawing: render and renderOverlay, Opening, home and Back, The click, form, field and
+    key dispatch, (Gestures), (The keys), (The site controls around the phone), (The device clock), Start. Two order
+    differences are kept on purpose because the blocks register listeners: ec/mm/ng put the elements before the saved
+    state and the keys before the dispatch.
+  - The shared module host is module-host.js (it was store-apps/legacy-host.js until 2026-11-28); its global stays `StoreHost`, which the
+    store apps and every module use.
+  - 5.1.1's modules keep reaching the core through `lp.<name>` (LP.live, getters set by LP.kernel): the same live
+    binding as kkScope's getters, on one shared object instead of a context argument; changing 1,300 uses would gain
+    nothing.
 - Local note: this checkout uses `core.autocrlf=false` (set 2026-11-28); with Windows' default CRLF checkout some
   tests that read sources (sitemap, text-tables, settings-detail) fail locally though CI passes.

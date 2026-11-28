@@ -6,7 +6,7 @@
      module that has the action (an ongoing call in the shade); forms, fields and keys go to the screen in front
    - the keys: Back, Menu, Search, Home (held: recent apps; gb-system.js), power (held: the phone options) and volume
    - the site controls around the phone: language, full screen, reset
-   Every screen, and the system UI, is a module that registers itself (the module host is store-apps/legacy-host.js,
+   Every screen, and the system UI, is a module that registers itself (the module host is module-host.js,
    which the store's apps share):
      GB.register(id, {render(c), mount(c, root), action(name, el, c), submit(name, values, c), input(event, c),
                       key(event, c), back(c), menu(c), dialog(kind, c), overlay(c, root), open(c, resume), tick(c),
@@ -214,7 +214,7 @@ GB.gesture = (root, {move, end, cancel}) => {
     const iconAssets = new Set(['car-home', 'google-voice', 'tags', 'voice-dialer', 'gmail', 'maps', 'navigation', 'places', 'latitude', 'talk', 'youtube', 'news-weather', 'books', 'earth', 'voice-search', 'phone', 'people', 'messaging', 'browser', 'camera', 'gallery', 'settings', 'clock', 'calendar', 'calculator', 'music', 'email', 'apps', 'search', 'downloads']);
     const appNames = Object.fromEntries(apps.map(app => [app[0], app[1]]));
     appNames.google = 'Google';
-    /* The store apps that work (docs/plans/play-apps.md, store-apps/legacy-host.js): the store's installed ones join the
+    /* The store apps that work (docs/plans/play-apps.md, module-host.js): the store's installed ones join the
        launcher's apps (icon assets/<id>.png) while installed, open as StoreHost modules, and leave with their icons and
        data when uninstalled. */
     function storeAppsSync() {
@@ -300,7 +300,7 @@ GB.gesture = (root, {move, end, cancel}) => {
     ui.locked=ICSLockscreen.secure(data);if(ui.locked)ui.view='lock';lockControls.lock();lockControls.bind(screen);
     function lockScreen(){captureRecentView();lockControls.lock();ui.locked=ICSLockscreen.secure(data);ui.gbPasswordEntry=false;ui.sleeping=data.settings.screenLock==='none';ui.view=ui.sleeping?'home':'lock';ui.overlay='';render();}
     // ---- The context c and the module dispatch ----
-    // (The context c every module hook gets (store-apps/legacy-host.js adds c.dialog and c.menu), the module in front, and)
+    // (The context c every module hook gets (module-host.js adds c.dialog and c.menu), the module in front, and)
     // what one app asks of another (a page, a message, a call, a capture)
     // Gingerbread's own AlertDialog (GBUI.dialog) and the Menu key's IconMenu (GBUI.menu) for the store apps.
     function storeContext() {
@@ -659,7 +659,7 @@ GB.gesture = (root, {move, end, cancel}) => {
       if (Date.now() < suppressClickUntil) return;
       const { action, id, app, url } = button.dataset;
       if(ui.locked&&!['back','alarm-dismiss','alarm-snooze'].includes(action))return;
-      // A store app's own controls and the host's dialog and menu (store-apps/legacy-host.js).
+      // A store app's own controls and the host's dialog and menu (module-host.js).
       if ((action.startsWith('sth-') || moduleView()) && StoreHost.action(action, button, storeContext())) return;
       if (googleBehindPrefs()?.action(action, button, storeContext())) return;
       switch (action) {

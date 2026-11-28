@@ -8,7 +8,7 @@
    - one click, one form and one field handler: the modules first, then the core's own actions
    - the gestures (one pointer pipeline around pointerStart), the keys, the device clock's tick
    - the site controls around the phone: language, full screen, reset
-   Every screen is drawn by an lp- module that registers itself. The host is store-apps/legacy-host.js, named LP here:
+   Every screen is drawn by an lp- module that registers itself. The host is module-host.js, named LP here:
      LP.register(id, {title, render(c), mount(c, root), action(name, el, c), back(c), menu(c), key(event, c),
                       submit(name, values, c), input(event, c), open(c, resume), clearData(c, id), tick(c)})
    render() returns the screen's HTML; the other hooks are optional and return true when they handled the event.
@@ -313,7 +313,7 @@ function start() {
 
   // ---- The context c and the module dispatch ----
   // (The context c: the store apps and the modules)
-  /* The store apps that work (docs/plans/play-apps.md, store-apps/legacy-host.js): the store's installed ones join the
+  /* The store apps that work (docs/plans/play-apps.md, module-host.js): the store's installed ones join the
      launcher's apps (icon assets/<id>.png) while installed, open as StoreHost modules, and leave with their icons and
      data when uninstalled. */
   function storeAppsSync() {
@@ -650,7 +650,7 @@ function start() {
       if(pending&&ui.view==='lock'){lp.requestBouncer(pending);return;}
       if(!['back','alarm-dismiss','alarm-snooze','lock-media'].includes(action))return;
     }
-    // A store app's own controls and the host's dialog and menu (store-apps/legacy-host.js).
+    // A store app's own controls and the host's dialog and menu (module-host.js).
     if ((action.startsWith('sth-') || StoreHost.has(ui.view)) && StoreHost.action(action, button, storeContext())) return;
     // The Phone app's Settings (lp-dialer-prefs.js).
     // The screens' own buttons (lp-*.js modules).

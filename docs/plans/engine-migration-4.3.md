@@ -1,12 +1,12 @@
 # Engine migration: 4.3 onto the module core
 
 4.3's part of docs/plans/engine-migration.md: `versions/4.3/simulator.js` moves into `jb-*.js` modules registered with
-`JB.register(id, {...})` (`JB` = store-apps/legacy-host.js's StoreHost, named in `jb-core.js`), until simulator.js is
+`JB.register(id, {...})` (`JB` = module-host.js's StoreHost, named in `jb-core.js`), until simulator.js is
 gone and what is left of it is `jb-core.js`.
 
 ## How a module is hosted
 
-`jb-core.js` names the host (`window.JB = StoreHost`) when it loads, right after legacy-host.js, so every `jb-*.js`
+`jb-core.js` names the host (`window.JB = StoreHost`) when it loads, right after module-host.js, so every `jb-*.js`
 module can register; the core itself starts on DOMContentLoaded, once all of them have. Its header lists the hooks.
 
 - the context `c` (`storeContext()`): the store apps' context plus `moduleApi`, every name of the core a module uses,

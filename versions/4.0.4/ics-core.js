@@ -2,14 +2,14 @@
    Logic only, nothing of a look:
    - the saved state (AndroidState, key android-time-machine-ics-v1, with the upgrades of older saves) and the on-screen
      state (ui): ui.view is the open screen ('home', 'lock', an app), ui.sub its page, ui.overlay a dialog or menu
-   - the apps the launcher lists (the store's installed apps join them, store-apps/legacy-host.js), the device clock,
+   - the apps the launcher lists (the store's installed apps join them, module-host.js), the device clock,
      drawing (the wallpaper, the window transitions, the status and navigation bars through their modules), opening an
      app, Home and Back, toasts, notifications, Recents' task records, factory reset and Clear data
    - one click, form, typing and key handler, and one pointer pipeline with the list scrolling of the mouse: every event
      goes to the modules' hooks, the open screen's module first, then the others in the order they registered
    - the screen-off timeout, the site controls around the phone (full screen, the header, language, reset)
    Every screen is a module that registers itself, as 2.1's (EC), 6.0.1's (MM) and 7.1.2's (NG) do, through
-   store-apps/legacy-host.js (StoreHost), named ICS here:
+   module-host.js (StoreHost), named ICS here:
      ICS.register(id, {render(c), mount(c, root), drawn(c, root), action(name, el, c), early(name, el, c), overlay(c),
                        ownOverlay(c), mountOverlay(c, root), submit(form, values, c), input(event, c), key(event, c),
                        contextmenu(event, c), back(c), goHome(c), launch(c, resume, app), open(c, resume), clearData(c),
@@ -217,7 +217,7 @@ window.ICS = window.StoreHost;
       ui.browserTab = ui.browserSession.active;
       ui.browserTabs = ui.browserSession.tabs.map(tab => tab.history[tab.index]);
     }
-    /* The store apps that work (docs/plans/play-apps.md, store-apps/legacy-host.js): the store's installed ones join the
+    /* The store apps that work (docs/plans/play-apps.md, module-host.js): the store's installed ones join the
        launcher's apps (icon assets/<id>.png) while installed, open as StoreHost modules, and leave with their icons and
        data when uninstalled. */
     function storeAppsSync() {
@@ -455,7 +455,7 @@ window.ICS = window.StoreHost;
       if(ui.locked&&!['back','alarm-dismiss','alarm-snooze'].includes(action))return;
       // The modules' own controls (the open screen's module first).
       if (ask('action', action, button)) return;
-      // A store app's own controls and the host's dialog and menu (store-apps/legacy-host.js).
+      // A store app's own controls and the host's dialog and menu (module-host.js).
       if ((action.startsWith('sth-') || isStoreApp(ui.view)) && StoreHost.action(action, button, storeContext())) return;
       switch (action) {
         case 'open-app': openApp(app || id, !!button.closest('.recent-item')); break;

@@ -1,21 +1,20 @@
-/* The store apps that work (docs/plans/play-apps.md) on the versions built on one simulator.js each (2.3.6, 4.0.4, 4.3,
-   4.4.4, 5.1.1). Logic only: it carries no look of its own. The dialog and the menu are put together from each
-   version's own framework pieces: settings-dialog with its scrim and actions, the version's AlertDialog, and
-   holo-menu, the version's popup menu (or the class the version names: menuClass, lp-popup-menu on 5.1.1). A version
-   with framework widgets of its own passes them: dialogMarkup(spec) for its AlertDialog and menu(items) / closeMenu()
-   for its options panel (2.3.6: GBUI.dialog and the Menu key's IconMenu).
-   An app registers itself as the newer versions' modules do (EC / MM / NG.register):
-     StoreHost.register('store-<id>', {title, statusColor, render(c), mount(c, root), action(name, el, c), menu(c),
-                        back(c), key(event, c), submit(name, values, c), input(event, c), open(c, resume),
-                        clearData(c), tick(c)})
-   It is also the module host of the engine migration (docs/plans/engine-migration.md): a version's own screens move
-   out of its simulator.js into modules registered here under their view id (2.3.6: GB.register('calculator', ...),
-   gb-core.js), and simulator.js asks the host first.
-   and the version's simulator.js hosts it: renderApp() draws StoreHost.render, the click handler offers
-   StoreHost.action first, Back offers StoreHost.back, renderOverlay() draws StoreHost.overlay for the overlay
-   'store-host'. The context `c` an app gets is the version's own: {data, ui, save, render, toast, lang, locale, safe,
-   openApp, notify(title, text)}, plus c.dialog(spec) and c.menu(items, anchor) from here. The version gives its context
-   to StoreHost.provide(fn); an app's tick(c) then runs every second, open or not (a timer that ends while closed).
+/* The module host of the five cores that grew out of a simulator.js each (2.3.6 gb-core.js, 4.0.4 ics-core.js, 4.3
+   jb-core.js, 4.4.4 kk-core.js, 5.1.1 lp-core.js; docs/plans/engine-migration.md). Each core names it as its own
+   registry (GB, ICS, JB, KK, LP = StoreHost) and its screens register here under their view id, as 2.1's, 6.0.1's and
+   7.1.2's modules register with EC / MM / NG:
+     GB.register('calculator', {title, statusColor, render(c), mount(c, root), action(name, el, c), menu(c), back(c),
+                                key(event, c), submit(name, values, c), input(event, c), open(c, resume), clearData(c),
+                                tick(c)})
+   The core asks the host first when it draws, takes a click, a form or typing, goes Back or opens the Menu; the
+   hooks return true when they handled the event. The store apps that work (docs/plans/play-apps.md) register the same
+   way as 'store-<id>' (a store app's `key` is the name of its saved data, not the key hook).
+   Logic only: the host carries no look of its own. The dialog and the menu are put together from each version's own
+   framework pieces: settings-dialog with its scrim and actions, the version's AlertDialog, and holo-menu, the
+   version's popup menu (or the class the version names: menuClass, lp-popup-menu on 5.1.1). A version with framework
+   widgets of its own passes them: dialogMarkup(spec) for its AlertDialog and menu(items) / closeMenu() for its
+   options panel (2.3.6: GBUI.dialog and the Menu key's IconMenu). The context `c` a module gets is the core's own,
+   plus c.dialog(spec) and c.menu(items, anchor) from here; the core gives its context to StoreHost.provide(fn), and
+   a module's tick(c) then runs every second, open or not (a timer that ends while closed).
      c.dialog({title, message, html, items: [label], buttons: [{label, action(c, value)}], onItem(i, c), enter: index})
        (buttons in the order the version shows them; value is the dialog's text field, if it has one)
      c.menu([{label, action(c), disabled}], anchor) */

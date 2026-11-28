@@ -1,6 +1,6 @@
 /* Pocket Planner on Android 4.4.4: the Play Store's made-up app (docs/plans/play-apps.md) in the Holo look of the apps of
    2013–2014 (Theme.Holo.Light.DarkActionBar with the app's own action bar colour). The logic and the texts are shared
-   (store-apps/pocket-planner.js); store-apps/legacy-host.js hosts it in simulator.js. This file only draws it:
+   (store-apps/pocket-planner.js); module-host.js hosts it in simulator.js. This file only draws it:
    - the action bar (48 dp, #2a6fbd): the app icon and its title, the week's progress under it, the add action and the
      overflow (ic_menu_moreoverflow_normal_holo_dark: This week, Clear completed) as a Holo popup menu
    - the week bar (the previous and next week around the dates, borderless buttons)

@@ -1,6 +1,6 @@
 /* Daily Weather on Android 2.3.6: the Market's made-up app (docs/plans/play-apps.md) in the look apps had in 2011, from
    the framework of GRK39F. The forecast, the texts and the weather icons are shared (store-apps/daily-weather.js);
-   store-apps/legacy-host.js hosts it in simulator.js. This file only draws it:
+   module-host.js hosts it in simulator.js. This file only draws it:
    - the default theme's window title bar on the black window background
    - now in Riverside: the sky's icon and the temperature large, the sky, high and low, feels like, wind, humidity
    - list separators (dark_header) over the next six hours (a row) and the seven days (list rows with their icon)

@@ -10,7 +10,7 @@ the module core, screen by screen, until it was gone (done the same day).
   click / form / field dispatch, the gestures, the keys, the cold boot, the site controls, the device clock's tick,
   start). Its `start()` runs on DOMContentLoaded, after every module has loaded (simulator.js was the page's last
   script).
-- It names the host `LP` (= `StoreHost`, store-apps/legacy-host.js) and adds what the moved screens need (it refuses
+- It names the host `LP` (= `StoreHost`, module-host.js) and adds what the moved screens need (it refuses
   a name the host already has):
   - `LP.define(id, factory)`: a screen's module. The factory gets the core's bindings (`{ui, render, safe, ...}`) and
     `lp` (`LP.live`); it returns the module (`render`, `click`, `submit`, `input`, `overlays`, `overlay`, `back`,

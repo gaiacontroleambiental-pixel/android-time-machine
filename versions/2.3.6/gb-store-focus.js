@@ -1,5 +1,5 @@
 /* Focus Timer on Android 2.3.6: the Market's made-up app (docs/plans/play-apps.md) in the look apps had in 2011, from the
-   framework of GRK39F. The logic and the texts are shared (store-apps/focus-timer.js); store-apps/legacy-host.js hosts
+   framework of GRK39F. The logic and the texts are shared (store-apps/focus-timer.js); module-host.js hosts
    it in simulator.js. This file only draws it and wires its notification:
    - the default theme's window title bar on the black window background
    - the kind of session (textAppearanceLarge), the time left in large digits, a horizontal ProgressBar

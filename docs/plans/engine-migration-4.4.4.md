@@ -1,7 +1,7 @@
 # Engine migration: 4.4.4 (KK)
 
 4.4.4's part of docs/plans/engine-migration.md: `versions/4.4.4/simulator.js` moved into `kk-core.js` and `kk-*.js`
-modules registered with `KK.register(id, {...})` (KK is store-apps/legacy-host.js's StoreHost, as GB is on 2.3.6).
+modules registered with `KK.register(id, {...})` (KK is module-host.js's StoreHost, as GB is on 2.3.6).
 Done 2026-11-28: simulator.js is gone.
 
 ## How a module looks

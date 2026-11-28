@@ -9,7 +9,7 @@
    - the keys: the navigation bar on the screen (Back, Home, Recent apps, the search swipe), the side keys: power (held:
      the power menu) and volume
    - the site controls around the phone: language, full screen, reset; the device clock
-   Every screen is drawn by a kk- module that registers itself (KK is store-apps/legacy-host.js's host, which also carries
+   Every screen is drawn by a kk- module that registers itself (KK is module-host.js's host, which also carries
    the store apps):
      KK.register(id, {render(c), mount(c, root), back(c), backAlways(c), key(event, c), open(c, resume), clearData(c),
                       tick(c), action(name, el, event, c), submit(form, event, c), input(event, c), overlay(c),
@@ -283,7 +283,7 @@
     const i18n = window.AndroidI18n;
     const appNames = Object.fromEntries(apps.map(app => [app[0], app[1]]));
     appNames.google = 'Google';
-    /* The store apps that work (docs/plans/play-apps.md, store-apps/legacy-host.js): the store's installed ones join the
+    /* The store apps that work (docs/plans/play-apps.md, module-host.js): the store's installed ones join the
        launcher's apps (icon assets/<id>.png) while installed, open as StoreHost modules, and leave with their icons and
        data when uninstalled. */
     function storeAppsSync() {
@@ -296,7 +296,7 @@
     // (The context `c` the modules get (kkScope) and the module dispatch)
     /* kk-scope: what the kk-*.js modules use of the core, by name (each module lists them in its scope's `const {...} = c`
        line); getters, so a binding the core reassigns (data on a reset) stays current, and setters for the few the
-       modules assign. store-apps/legacy-host.js hands it to them as `c`. */
+       modules assign. module-host.js hands it to them as `c`. */
     const kkScope = {
       get A11Y() { return A11Y; }, get HOLD_NAMES() { return HOLD_NAMES; }, get PLAY_APPS() { return PLAY_APPS; },
       get REPLIES() { return REPLIES; }, get addNotification() { return addNotification; },
@@ -897,7 +897,7 @@
         if(pending&&ui.view==='lock'){requestBouncer(pending);return;}
         if(!['back','alarm-dismiss','alarm-snooze','lock-media'].includes(action))return;
       }
-      // A store app's own controls and the host's dialog and menu (store-apps/legacy-host.js).
+      // A store app's own controls and the host's dialog and menu (module-host.js).
       if ((action.startsWith('sth-') || ui.view.startsWith('store-') && StoreHost.has(ui.view)) && StoreHost.action(action, button, storeContext())) return;
       if (kkOffer('action', action, button, event, storeContext())) return;
       switch (action) {

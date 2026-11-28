@@ -1,5 +1,5 @@
 /* Focus Timer on Android 5.1.1: the Play Store's made-up app (docs/plans/play-apps.md) in the Material look of 2015. The
-   logic and the texts are shared (store-apps/focus-timer.js); store-apps/legacy-host.js hosts it in simulator.js. This
+   logic and the texts are shared (store-apps/focus-timer.js); module-host.js hosts it in simulator.js. This
    file only draws it and wires its notification:
    - the Toolbar in colorPrimary #e53935 (status bar #b71c1c) with the title and the overflow (Reset, Skip)
    - the three kinds of session as chips (the current one filled), the time left inside a ring that fills as the

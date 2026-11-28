@@ -5,10 +5,10 @@ following the pattern of 2.3.6's Calculator (commit 3585865f).
 
 ## The design
 
-- `ics-core.js` names the module host `ICS` (`window.ICS = window.StoreHost`, store-apps/legacy-host.js), loaded right
-  after legacy-host.js; every screen is a module, `ICS.register('<view>', {...})`, in its own `ics-<view>.js` (where the
+- `ics-core.js` names the module host `ICS` (`window.ICS = window.StoreHost`, module-host.js), loaded right
+  after module-host.js; every screen is a module, `ICS.register('<view>', {...})`, in its own `ics-<view>.js` (where the
   app's logic file already has that name, e.g. ics-gmail.js from a template, the module is `ics-<view>-app.js`).
-- legacy-host.js is not changed for 4.0.4: the core calls the module hooks itself (`ICS.module(id)`), so the host's own
+- module-host.js is not changed for 4.0.4: the core calls the module hooks itself (`ICS.module(id)`), so the host's own
   paths (render, mount, the store apps' action, Back, Clear data) work as they did.
 - One context `c` for every hook (the core's state with getters, the shell's drawing and navigation, shared helpers);
   `storeContext()` = `StoreHost.context(c)` adds the host's dialog and menu. A module may add the helpers it shares to `c`
@@ -37,7 +37,7 @@ following the pattern of 2.3.6's Calculator (commit 3585865f).
     `pointerdown(event, p, c)` (all), `pointermove(event, p, dx, dy, c)`, then the core's list scrolling (`scrollstart(c)`
     when it starts), then `pointerdrag(...)` (the launcher's page swipe and icon drag); `pointerup(...)`, the list
     scrolling's end, `pointerdrop(...)` (the launcher's drop, the shade's swipe and pull); `pointercancel(c)` (all)
-  - `tick(c, now)` every second, open or not: run by the host (store-apps/legacy-host.js ticks every registered
+  - `tick(c, now)` every second, open or not: run by the host (module-host.js ticks every registered
     module), as EC / MM / NG name it; the core itself keeps only the screen-off timeout
   - `clearData(c)`: Settings › Apps › Clear data; `init(c)`: once, before the first draw; `start(c)`: once, after it
   - `scroller`: the screen's scrolling list (Recents keeps its scroll); `legacyMenu(c)`: the navigation bar's menu key

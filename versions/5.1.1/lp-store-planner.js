@@ -1,6 +1,6 @@
 /* Pocket Planner on Android 5.1.1: the Play Store's made-up app (docs/plans/play-apps.md) in the Material look of the apps
    of 2015 (AppCompat's Toolbar, CardView and FloatingActionButton). The logic and the texts are shared
-   (store-apps/pocket-planner.js); store-apps/legacy-host.js hosts it in simulator.js. This file only draws it:
+   (store-apps/pocket-planner.js); module-host.js hosts it in simulator.js. This file only draws it:
    - the Toolbar in the app's colorPrimary #2a6fbd (status bar colorPrimaryDark #1f5594) with the title, the week's
      progress as the subtitle and the overflow (This week, Clear completed) as the version's popup menu, extended by the
      week bar (the previous and next week arrows around the dates)

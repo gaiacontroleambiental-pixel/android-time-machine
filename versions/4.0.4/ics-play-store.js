@@ -1,7 +1,7 @@
 /* Google Play Store 3.4.7 (the IMM76I image's Phonesky.apk), moved out of simulator.js (docs/plans/engine-migration.md).
    ics-play.js draws its pages and dialogs; this module is the app around them: the pages and their back stack, the
    tabs' fling, search with its history, an item's install (Accept & download: a download notification, then
-   "Successfully installed."; the store apps that work join the launcher, store-apps/legacy-host.js), +1, My apps,
+   "Successfully installed."; the store apps that work join the launcher, module-host.js), +1, My apps,
    Settings with content filtering and its PIN. The older Play Store screens' play-* actions stay here as well, and the
    home screen's Play Store widget opens its item here. */
 (() => {

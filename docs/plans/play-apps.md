@@ -86,7 +86,7 @@ Following the owner's "done means done" rule, for each app and each version:
 ## Progress
 
 - 2026-11-27: Pocket Planner works in all eight versions (store-apps/pocket-planner.js; ec-, gb-, ics-, jb-, kk-, lp-,
-  mm-, ng-store-planner.js; store-apps/legacy-host.js hosts it on 2.3.6–5.1.1). tests/store-pocket-planner.test.cjs
+  mm-, ng-store-planner.js; module-host.js hosts it on 2.3.6–5.1.1). tests/store-pocket-planner.test.cjs
   covers the logic, tests/browser/store-apps.mjs installs, opens, uses and uninstalls it in every version.
 - 2026-11-27/28: Lunar Golf and Orbit Hopper work in all eight versions. A game draws itself on its canvas (its own
   art, as games had in every era), so its rules, physics, texts and drawing are shared (store-apps/lunar-golf.js,
@@ -97,7 +97,7 @@ Following the owner's "done means done" rule, for each app and each version:
 - Round 1 is done.
 - 2026-11-28: Focus Timer (round 2) works in all eight versions (store-apps/focus-timer.js; ec-, gb-, ics-, jb-, kk-,
   lp-, mm-, ng-store-focus.js). Its session runs from the end time it keeps, so it ends while the app is closed and
-  posts the version's notification; store-apps/legacy-host.js now gives the older versions' apps a tick every second
+  posts the version's notification; module-host.js now gives the older versions' apps a tick every second
   (StoreHost.provide) and notify(). The older catalogues sell it next to Pocket Planner.
 - 2026-11-28: Daily Weather (round 2) works in all eight versions (store-apps/daily-weather.js; ec-, gb-, ics-, jb-,
   kk-, lp-, mm-, ng-store-weather.js): Riverside's made-up forecast, the same for everyone on a given day and hour (from

@@ -1,6 +1,6 @@
 /* The Market's made-up games on Android 2.3.6 (docs/plans/play-apps.md): Lunar Golf, Orbit Hopper and Pixel Blocks. A game draws
    itself on its canvas (its rules and art are shared: store-apps/lunar-golf.js, orbit-hopper.js, pixel-blocks.js);
-   store-apps/legacy-host.js hosts it in simulator.js. This file registers each as the store's runtime 'store-<id>',
+   module-host.js hosts it in simulator.js. This file registers each as the store's runtime 'store-<id>',
    full screen under the status bar, with New game in the Menu key's options panel. */
 (() => {
   'use strict';

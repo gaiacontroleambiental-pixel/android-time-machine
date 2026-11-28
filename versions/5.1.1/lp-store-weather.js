@@ -1,5 +1,5 @@
 /* Daily Weather on Android 5.1.1: the Play Store's made-up app (docs/plans/play-apps.md) in the Material look of 2015.
-   The forecast, the texts and the weather icons are shared (store-apps/daily-weather.js); store-apps/legacy-host.js
+   The forecast, the texts and the weather icons are shared (store-apps/daily-weather.js); module-host.js
    hosts it in simulator.js. This file only draws it:
    - the Toolbar in colorPrimary #1e88e5 (status bar #1565c0) with the title and the overflow (Units: a single-choice
      dialog with Celsius and Fahrenheit; Refresh)

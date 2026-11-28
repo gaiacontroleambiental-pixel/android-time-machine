@@ -1,5 +1,5 @@
 /* Pocket Planner on Android 2.3.6: the Market's made-up app (docs/plans/play-apps.md) in the look apps had in 2011, from
-   the framework of GRK39F. The logic and the texts are shared (store-apps/pocket-planner.js); store-apps/legacy-host.js
+   the framework of GRK39F. The logic and the texts are shared (store-apps/pocket-planner.js); module-host.js
    hosts it in simulator.js. This file only draws it:
    - the default theme's window title bar (gb-titlebar) on the black window background
    - the week's header (the dates between ‹ and ›, the week's progress under them)

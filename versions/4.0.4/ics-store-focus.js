@@ -1,5 +1,5 @@
 /* Focus Timer on Android 4.0.4: the Play Store's made-up app (docs/plans/play-apps.md) in the Holo look of the apps of
-   2011–2012. The logic and the texts are shared (store-apps/focus-timer.js); store-apps/legacy-host.js hosts it in
+   2011–2012. The logic and the texts are shared (store-apps/focus-timer.js); module-host.js hosts it in
    simulator.js. This file only draws it and wires its notification:
    - the action bar (#e53935) with the app icon and title, and the overflow (Skip) as a Holo popup menu
    - the three kinds of session as action bar tabs under it (the current one underlined), the time left in thin
