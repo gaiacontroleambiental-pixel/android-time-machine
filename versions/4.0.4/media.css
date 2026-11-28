@@ -111,3 +111,12 @@
 .icm-track{position:relative;flex:1;height:calc(4 * var(--dp));background:#808080}
 .icm-played{position:absolute;left:0;top:0;bottom:0;width:0;background:#fff}
 .icm-knob{position:absolute;top:50%;left:0;width:calc(30 * var(--dp));height:calc(30 * var(--dp));transform:translate(-50%,-50%)}
+/* A capture request's review_control.xml (media.js camera(), ics-camera.js): ReviewControlIcon at the sides, 20 dp in,
+   and btn_retake_shutter_holo on the shutter's place. */
+.screen .camera-review-icon{position:absolute;top:50%;transform:translateY(-50%);width:calc(48 * var(--dp));height:calc(48 * var(--dp));padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.camera-review-icon.cancel{left:calc(20 * var(--dp))}.camera-review-icon.done{right:calc(20 * var(--dp))}
+.camera-review-icon img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.screen .camera-review-icon:active{background:#33b5e566}
+.screen .camera-retake{width:calc(70 * var(--dp));height:calc(70 * var(--dp));padding:0;border:0;background:url('assets/camera-btn_retake_shutter_holo.png') center/contain no-repeat}
+.screen .camera-retake:active{filter:brightness(1.3)}
+.camera-taken{pointer-events:none}

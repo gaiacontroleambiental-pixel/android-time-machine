@@ -4,7 +4,10 @@
    - the shutter: a photo into the Camera album, or in video mode recording (VideoCamera; the time runs on screen) and in
      panorama mode the sweep (PanoramaActivity), each kept as a clip or panorama named as the image names them
    - leaving the camera while recording stops and keeps the clip; YouTube's Record (VIDEO_CAPTURE with quickCapture)
-     returns to YouTube at once with the clip, Back before recording returns without one. */
+     returns to YouTube at once with the clip, Back before recording returns without one
+   - a capture request (ui.camIntent from Messaging's Attach, IMAGE_CAPTURE / VIDEO_CAPTURE): the picture is kept for its
+     review instead of the Gallery, a clip once recording stops; Done hands it back, Retake goes back to the shutter,
+     Cancel or Back returns without one. */
 (() => {
   'use strict';
   let panoCtl = null, recTimer = 0;
@@ -21,6 +24,7 @@
     const {ui, openApp} = c;
     const rec = ui.cameraRec; ui.cameraRec = null; clearInterval(recTimer); if (!rec) return;
     const clip = cameraSave(c, {duration: Date.now() - rec.start});
+    if (ui.camIntent?.type === 'video' && ui.view === 'camera') { ui.camIntent.taken = clip; return; }
     if (ui.captureFor === 'youtube' && ui.view === 'camera') { openApp('youtube', true); ICSGoogleApps.captured(clip, c.googleAppsContext()); }
   }
 
@@ -31,7 +35,7 @@
     rendered(c) {
       const {ui, viewport, render} = c;
       if (ui.cameraRec && ui.view !== 'camera') cameraStop(c);
-      if (ui.view !== 'camera') ui.captureFor = '';
+      if (ui.view !== 'camera') { ui.captureFor = ''; ui.camIntent = null; }
       if (panoCtl && !viewport.querySelector('[data-icp]')?.isSameNode(panoCtl.root)) { panoCtl.destroy(); panoCtl = null; }
       const icp = viewport.querySelector('[data-icp]');
       if (icp && !panoCtl) panoCtl = {...ICSPano.attach(icp, {ui, rerender: render, shoot: clip => cameraSave(c, clip)}), root: icp};
@@ -45,9 +49,14 @@
           // Video: the shutter starts and stops recording; Panorama: it starts and stops the sweep.
           if (ui.cameraMode === 'video') { if (ui.cameraRec) cameraStop(c); else ui.cameraRec = {start: Date.now()}; render(); break; }
           if (ui.cameraMode === 'panorama') { panoCtl?.toggle(); break; }
+          // IMAGE_CAPTURE: the picture waits for its review, out of the Gallery.
+          if (ui.camIntent) { if (!ui.camIntent.taken) { ui.camIntent.taken = {...ICSMedia.scene(data), id: Date.now(), name: `IMG_${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}`, album: 'camera', created: Date.now()}; screen.animate([{opacity: 1}, {opacity: .4}, {opacity: 1}], {duration: 240}); render(); } break; }
           const photo={...ICSMedia.scene(data),id:Date.now(),name:`IMG_${new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)}`,album:'camera',created:Date.now()};
           data.photos.unshift(photo);save();render();screen.animate([{opacity:1},{opacity:.4},{opacity:1}],{duration:240});toast('Photo saved to Gallery');break;
         }
+        case 'cam-review-done': if (ui.camIntent?.taken) ui.camIntent.done(); break;
+        case 'cam-review-retake': if (ui.camIntent) { ui.camIntent.taken = null; render(); } break;
+        case 'cam-review-cancel': if (ui.cameraRec) { ui.cameraRec = null; clearInterval(recTimer); } ui.camIntent?.cancel(); break;
         case 'camera-review': {const photo=ICSMedia.photos(data,'camera')[0];openApp('gallery');if(photo){ui.galleryAlbum='camera';ui.selectedPhoto=photo.id;ui.sub='photo';render();}break;}
         case 'camera-focus': {const preview=viewport.querySelector('.camera-focus-area');preview.classList.remove('focusing');void preview.offsetWidth;preview.classList.add('focusing');break;}
         case 'camera-flip': data.cameraSettings=ICSMedia.settings(data);data.cameraSettings.front=!data.cameraSettings.front;save();render();break;
@@ -76,6 +85,8 @@
       if (ui.overlay) return false;
       // YouTube's capture: Back before recording returns to it without a clip (RESULT_CANCELED).
       if (ui.view === 'camera' && ui.captureFor && !ui.cameraRec && !ui.overlay) { openApp(ui.captureFor, true); return true; }
+      // A capture request: Back cancels it (RESULT_CANCELED).
+      if (ui.view === 'camera' && ui.camIntent && !ui.cameraRec) { ui.camIntent.cancel(); return true; }
       if (ui.view === 'camera' && ui.cameraRec && !ui.overlay) { cameraStop(c); render(); return true; }
       if (ui.view === 'camera' && ui.icsPano?.state === 'capture' && !ui.overlay) { ui.icsPano = null; render(); return true; }
       return false;

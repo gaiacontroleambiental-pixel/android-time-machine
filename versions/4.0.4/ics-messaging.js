@@ -3,7 +3,9 @@
    - a thread (also opened from People, Phone's call log, the notification and Search), the compose box with its
      recipient suggestions, counter and attachment; a draft per conversation in data.messageDrafts
    - the overflow menus, Insert smiley, a message's long-press menu (Copy text, Forward, Lock / Unlock, View details,
-     Delete) and the delete confirmations, in this image's words (mms-strings.js). */
+     Delete) and the delete confirmations, in this image's words (mms-strings.js)
+   - the Attach dialog's sources (ics-mms-attach.js draws the attachment editor and the slideshow screens): Capture
+     picture / video open the Camera's capture review, Record audio opens Sound Recorder (ics-sound-recorder.js). */
 (() => {
   'use strict';
   let holdTimer = null;
@@ -25,6 +27,27 @@
     data.messages.filter(m => String(m.contact) === String(key)).forEach(m => { m.read = true; });
     if (String(key) === '1') data.notifications = data.notifications.filter(n => n.id !== 2);
     save(); render(); scrollMessages(c);
+  }
+  // ics-mms-attach.js's context: the draft, the shell, the Camera's capture request (IMAGE_CAPTURE / VIDEO_CAPTURE, with
+  // the review's Done / Retake / Cancel in ics-camera.js) and Sound Recorder.
+  function icsmaContext(c) {
+    const {ui, data, i18n, viewport, save, render, renderOverlay, toast, openApp, clone} = c;
+    const ctx = {ui, data, t: key => i18n.t(key), root: viewport, draftOf: () => messageDraft(c), save, render, renderOverlay, toast, back: () => c.back(),
+      capture(type, target) {
+        const ret = {sub: ui.sub, thread: ui.thread, screen: ui.icsmaScreen, slide: ui.icsmaSlide};
+        const home = () => { openApp('messaging', true); Object.assign(ui, {sub: ret.sub, thread: ret.thread, icsmaScreen: ret.screen, icsmaSlide: ret.slide}); };
+        openApp('camera'); ui.cameraMode = type === 'video' ? 'video' : 'camera'; ui.icsPano = null;
+        const intent = {type, taken: null,
+          done() { const taken = intent.taken; ui.camIntent = null; home(); ICSMmsAttach.apply(ctx, target, taken.video ? {video: clone(taken)} : {image: clone(taken)}); render(); scrollMessages(c); },
+          cancel() { ui.camIntent = null; home(); render(); scrollMessages(c); }};
+        ui.camIntent = intent; render();
+      },
+      record(target) {
+        ui.overlay = ''; renderOverlay();
+        ui.srReturn = {view: ui.view, sub: ui.sub, thread: ui.thread, target, screen: ui.icsmaScreen, slide: ui.icsmaSlide};
+        ui.sr = SoundRecorder.initial(); ui.view = 'sound-recorder'; ui.sub = ''; render();
+      }};
+    return ctx;
   }
   function scrollMessages(c) {
     const history = c.viewport.querySelector('.mms-history');
@@ -61,7 +84,10 @@
         : option('mmsp-open', M('Settings')) + (data.messages.length ? option('mms-delete-all', M('Delete all threads')) : '');
       return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu ${composing ? '' : 'mms-menu-root'}" data-no-translate>${items}</div>`;
     }
-    if (ui.overlay === 'mms-attach') return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog mms-dialog" role="dialog" aria-label="${safe(MmsStrings.t('Attach'))}" data-no-translate><h3>${safe(MmsStrings.t('Attach'))}</h3><div class="mms-dialog-list">${data.photos.map(p => `<button data-action="mms-photo" data-id="${p.id}">${ICSMessaging.photo(p)}</button>`).join('') || `<p>${safe(i18n.t('No photos'))}</p>`}</div></div>`;
+    /* ComposeMessageActivity's attachment chooser: an AlertDialog ("Attach", ic_dialog_attach) over
+       AttachmentTypeSelectorAdapter's icon_list_item rows in its order; Pictures then lists the simulator's photos. */
+    if (ui.overlay === 'mms-attach') { const types = [['pictures', 'Pictures', 'ic_attach_picture_holo_light'], ['capture-picture', 'Capture picture', 'ic_attach_capture_picture_holo_light'], ['videos', 'Videos', 'ic_attach_video_holo_light'], ['capture-video', 'Capture video', 'ic_attach_capture_video_holo_light'], ['audio', 'Audio', 'ic_attach_audio_holo_light'], ['record-audio', 'Record audio', 'ic_attach_capture_audio_holo_light'], ['slideshow', 'Slideshow', 'ic_attach_slideshow_holo_light']]; return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog mms-dialog mms-attach-types" role="dialog" aria-label="${safe(M('Attach'))}" data-no-translate><h3><img src="assets/mms-ic_dialog_attach.png" alt="">${safe(M('Attach'))}</h3><div class="mms-dialog-list">${types.map(([id, label, icon]) => `<button data-action="mms-attach-type" data-id="${id}"><img src="assets/mms-${icon}.png" alt=""><span>${safe(M(label))}</span></button>`).join('')}</div></div>`; }
+    if (ui.overlay === 'mms-attach-pick') return `<div class="settings-dialog-scrim" data-action="close-overlay"></div><div class="settings-dialog mms-dialog" role="dialog" aria-label="${safe(M('Attach'))}" data-no-translate><h3>${safe(M('Attach'))}</h3><div class="mms-dialog-list">${data.photos.filter(p => !p.video).map(p => `<button data-action="mms-photo" data-id="${p.id}">${ICSMessaging.photo(p)}</button>`).join('') || `<p>${safe(i18n.t('No photos'))}</p>`}</div></div>`;
     if (ui.overlay === 'mms-smiley') return alert(M('Insert smiley'), `<div class="mms-smileys">${MmsStrings.SMILEYS.map(([name, text, icon]) => `<button data-action="mms-insert-smiley" data-id="${safe(text)}"><img src="assets/mms-emo_im_${icon}.png" alt=""><span>${safe(M(name))}</span><b>${safe(text)}</b></button>`).join('')}</div>`);
     if (ui.overlay === 'mms-delete-confirm') {
       const scope = ui.mmsDelete === 'all' ? data.messages : ui.mmsDelete === 'thread' ? data.messages.filter(m => String(m.contact) === String(ui.thread)) : [];
@@ -81,13 +107,15 @@
 
   ICS.register('messaging', {
     scroller: '.mms-scroll',
-    init(c) { c.openMessageThread = key => openMessageThread(c, key); c.messageDraft = () => messageDraft(c); },
+    init(c) { c.openMessageThread = key => openMessageThread(c, key); c.messageDraft = () => messageDraft(c); c.icsmaContext = () => icsmaContext(c); },
     render(c) {
       const {ui, data, i18n} = c;
       if (ui.mmsPrefs) return MmsPrefs.render(mmspContext(c));
       return ICSMessaging.render(data, ui, key => i18n.t(key), i18n.locale());
     },
-    overlay(c) { if (c.ui.overlay.startsWith('mms-')) return renderMessageOverlay(c); },
+    overlay(c) { if (c.ui.overlay.startsWith('icsma-')) return ICSMmsAttach.overlay(c.ui.overlay, icsmaContext(c)) || ''; if (c.ui.overlay.startsWith('mms-')) return renderMessageOverlay(c); },
+    // The slideshow player's timer and the slide editor's text field.
+    rendered(c) { if (c.ui.view === 'messaging') ICSMmsAttach.mounted(icsmaContext(c)); },
     // Messaging › Settings' controls (also from the overflow menu, which they close first), before the lock check.
     early(action, button, c) {
       const {ui, renderOverlay} = c, {id} = button.dataset;
@@ -95,12 +123,14 @@
     },
     action(action, button, c) {
       const {ui, data, save, render, renderOverlay, viewport, contact, clone} = c, {id} = button.dataset, messageDraft_ = () => messageDraft(c);
+      if (ui.view === 'messaging' && action.startsWith('icsma-') && ICSMmsAttach.handle(action, id, icsmaContext(c))) return true;
       switch (action) {
         case 'thread': openMessageThread(c, id); break;
         case 'mms-search': ui.sub = 'search'; ui.overlay = ''; ui.mmsSearch = ''; render(); viewport.querySelector('.mms-search input')?.focus(); break;
         case 'mms-menu': case 'mms-attach': case 'mms-smiley': ui.overlay = action; renderOverlay(); break;
         case 'mms-recipient': { const person = contact(id); if (person) { messageDraft_().recipient = person.phone; save(); render(); viewport.querySelector('.mms-compose textarea').focus(); } break; }
         case 'mms-call': {const person=ICSMessaging.identity(ui.thread,data.contacts);c.startPhoneCall(person.phone);break;}
+        case 'mms-attach-type': if (id === 'pictures') { ui.overlay = 'mms-attach-pick'; renderOverlay(); } else ICSMmsAttach.start(icsmaContext(c), id); break;
         case 'mms-photo': { const photo = data.photos.find(p => p.id === Number(id)); if (photo) { messageDraft_().attachment = clone(photo); messageDraft_().updated = Date.now(); save(); ui.overlay = ''; render(); scrollMessages(c); } break; }
         case 'mms-remove-attachment': delete messageDraft_().attachment; save(); render(); scrollMessages(c); break;
         case 'mms-insert-smiley': messageDraft_().body = ((messageDraft_().body || '') + ' ' + id).trim().slice(0,2000); messageDraft_().updated = Date.now(); save(); ui.overlay = ''; render(); scrollMessages(c); break;
@@ -162,6 +192,7 @@
       const {ui, render} = c;
       if (ui.overlay) return false;
       if (ui.view === 'messaging' && !ui.overlay && MmsPrefs.back(ui)) { render(); return true; }
+      if (ui.view === 'messaging' && ICSMmsAttach.back(icsmaContext(c))) { render(); return true; }
       if (ui.view === 'messaging' && ui.sub === 'thread') { ui.sub = ui.mmsListMode || ''; render(); return true; }
       return false;
     },

@@ -127,6 +127,15 @@
     const timer=rec?`<div class="camera-rec"><img src="assets/camera-ic_recording_indicator.png" alt=""><span data-camera-rec>00:00</span></div>`:'';
     const preview=pano?ICSPano.render(data,ui,CS,{image,scene}):`<button class="camera-focus-area" data-action="camera-focus" aria-label="Focus">${art(scene(data))}<span class="camera-focus-ring"></span></button>${timer}${bar}`;
     const on=id=>mode===id?' on':'';
+    /* A capture request (ui.camIntent, review_control.xml): Cancel (ic_menu_cancel_holo_light, 20 dp from the left), the
+       shutter; once taken the picture fills the preview, btn_shutter_retake takes the shutter's place and Done
+       (ic_menu_done_holo_light) sits 20 dp from the right. No mode switcher and no thumbnail in a request. */
+    const intent=ui.camIntent;
+    if(intent){
+      const taken=intent.taken,rev=(action,cls,label,src)=>`<button class="camera-review-icon ${cls}" data-action="${action}" aria-label="${e(label)}"><img src="assets/camera-${src}.png" alt=""></button>`;
+      const shot=taken?`<div class="camera-focus-area camera-taken">${art(taken)}</div>`:preview;
+      return `<div class="app-view camera-app camera-${mode} camera-capture${taken?' camera-taken-review':''}"><div class="camera-preview">${shot}</div><div class="camera-bottom">${rev('cam-review-cancel','cancel','Cancel','ic_menu_cancel_holo_light')}${taken?`<button class="camera-retake" data-action="cam-review-retake" aria-label="Retake"></button>${rev('cam-review-done','done','Done','ic_menu_done_holo_light')}`:`<button class="camera-shutter${mode==='camera'?'':' '+mode}${rec?' recording':''}" data-action="shoot" aria-label="Shutter button"></button>`}</div></div>`;
+    }
     return `<div class="app-view camera-app camera-${mode}${review?' camera-review':''}"><div class="camera-preview">${preview}</div><div class="camera-bottom"><button class="camera-mode" data-action="camera-modes" aria-label="Camera, video, or panorama selector"${rec?' disabled':''}><img class="m0${on('video')}" src="assets/camera-ic_switch_video_holo_light.png" alt=""><img class="m1${on('camera')}" src="assets/camera-ic_switch_camera_holo_light.png" alt=""><img class="m2${on('panorama')}" src="assets/camera-ic_switch_pan_holo_light.png" alt=""></button>${modes}<button class="camera-shutter${mode==='camera'?'':' '+mode}${rec||(pano&&ui.icsPano?.state==='capture')?' recording':''}" data-action="shoot" aria-label="Shutter button"></button>${last?`<button class="camera-thumbnail" data-action="camera-review" aria-label="Most recent photo">${art(last)}</button>`:''}</div></div>`;
   }
   // BasicSettingPopup (basic_setting_popup.xml: the 22 dp #33b5e5 title over a 2 dp rule, setting_item.xml rows of 50 dp

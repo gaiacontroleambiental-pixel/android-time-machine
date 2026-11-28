@@ -1,6 +1,7 @@
 file	sha256	status	source	qualifier	transform	source sha256
 versions/4.0.4/assets/AndroidClock.ttf	025fb23f6e670ef5	copy	maguro:/system/fonts/AndroidClock.ttf			025fb23f6e670ef5
 versions/4.0.4/assets/Roboto-Regular.ttf	e7fc7282c9e0d976	copy	maguro:/system/fonts/Roboto-Regular.ttf			e7fc7282c9e0d976
+versions/4.0.4/assets/activity_title_bar.png	78699fed9978a4a8	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/activity_title_bar.9.png	drawable-xhdpi		78699fed9978a4a8
 versions/4.0.4/assets/aosp-wallpaper.jpg	ba4ff41f6784f77c	converted	mako:/system/app/Launcher2.apk!res/drawable-sw600dp-nodpi/wallpaper_11.jpg	drawable-sw600dp-nodpi	JPG, resized 1600×1280 → 960×800, mean difference 3.25	c77c43d495f292ab
 versions/4.0.4/assets/apps.png	8f0227e050e8703d	same pixels	maguro:/system/app/Launcher2.apk!res/drawable-xhdpi/ic_allapps.png	drawable-xhdpi		166e2806f8b98e6b
 versions/4.0.4/assets/appwidget_clock_dial.png	f9a8d29b6efb5893	resized	maguro:/system/app/DeskClockGoogle.apk!res/drawable-xhdpi/appwidget_clock_dial.png	drawable-xhdpi	resized 392×392 → 294×294, mean difference 0.10	064b52177be2c930
@@ -15,6 +16,11 @@ versions/4.0.4/assets/btn_check_off_holo_dark.png	d741031387f84797	resized	magur
 versions/4.0.4/assets/btn_check_off_holo_light.png	6dc9e2d45d89fbda	resized	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_check_off_holo_light.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.15	3cba4cdfa35fc191
 versions/4.0.4/assets/btn_check_on_holo_dark.png	d1818f8472663929	resized	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_check_on_holo_dark.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.63	f17303734b571210
 versions/4.0.4/assets/btn_check_on_holo_light.png	2a4d0ee0c7ae5bd2	resized	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_check_on_holo_light.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.61	e64a2fa42e444bae
+versions/4.0.4/assets/btn_default_disabled_holo_dark.png	158f06c4f53adb02	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_default_disabled_holo_dark.9.png	drawable-xhdpi		158f06c4f53adb02
+versions/4.0.4/assets/btn_default_normal_holo_dark.png	23a2d0a742840110	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_default_normal_holo_dark.9.png	drawable-xhdpi		23a2d0a742840110
+versions/4.0.4/assets/btn_default_normal_holo_light.png	23a2d0a742840110	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_default_normal_holo_light.9.png	drawable-xhdpi		23a2d0a742840110
+versions/4.0.4/assets/btn_default_pressed_holo_dark.png	4fc12a2519b43b9b	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_default_pressed_holo_dark.9.png	drawable-xhdpi		4fc12a2519b43b9b
+versions/4.0.4/assets/btn_default_pressed_holo_light.png	4fc12a2519b43b9b	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_default_pressed_holo_light.9.png	drawable-xhdpi		4fc12a2519b43b9b
 versions/4.0.4/assets/btn_radio_off_holo_dark.png	43b30deb63b0b056	resized	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_radio_off_holo_dark.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.31	3cf5a0937caa2a70
 versions/4.0.4/assets/btn_radio_off_holo_light.png	0807ff7cb009b09e	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_radio_off_holo_light.png	drawable-xhdpi		0807ff7cb009b09e
 versions/4.0.4/assets/btn_radio_on_holo_dark.png	31abf09f93bb528b	resized	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_radio_on_holo_dark.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.64	ff13903fa5d0e323
@@ -44,6 +50,7 @@ versions/4.0.4/assets/camera-btn_pan_shutter_holo.png	f4a6ac52d9d3340b	copy	magu
 versions/4.0.4/assets/camera-btn_pan_shutter_pressed_holo.png	c734ece33a94d9a8	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/btn_pan_shutter_pressed_holo.png	drawable-xhdpi		c734ece33a94d9a8
 versions/4.0.4/assets/camera-btn_pan_shutter_recording_holo.png	0e4e6fedd5b35d93	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/btn_pan_shutter_recording_holo.png	drawable-xhdpi		0e4e6fedd5b35d93
 versions/4.0.4/assets/camera-btn_pan_shutter_recording_pressed_holo.png	303854fb5af444c0	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/btn_pan_shutter_recording_pressed_holo.png	drawable-xhdpi		303854fb5af444c0
+versions/4.0.4/assets/camera-btn_retake_shutter_holo.png	febca52cc5c1abc8	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/btn_retake_shutter_holo.png	drawable-xhdpi		febca52cc5c1abc8
 versions/4.0.4/assets/camera-btn_video_shutter_holo.png	c34d573eb9437d05	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/btn_video_shutter_holo.png	drawable-xhdpi		c34d573eb9437d05
 versions/4.0.4/assets/camera-btn_video_shutter_pressed_holo.png	417f89d708a0cc21	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/btn_video_shutter_pressed_holo.png	drawable-xhdpi		417f89d708a0cc21
 versions/4.0.4/assets/camera-btn_video_shutter_recording_holo.png	ed87af64fbaebc96	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/btn_video_shutter_recording_holo.png	drawable-xhdpi		ed87af64fbaebc96
@@ -53,6 +60,7 @@ versions/4.0.4/assets/camera-ic_flash_auto_holo_light.png	207cd0d1fbafb3f0	resiz
 versions/4.0.4/assets/camera-ic_flash_off_holo_light.png	fbe1a982e1726356	resized	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/ic_flash_off_holo_light.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.46	b9e87cd65e5a8885
 versions/4.0.4/assets/camera-ic_flash_on_holo_light.png	4ddc25ea24d29502	resized	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/ic_flash_on_holo_light.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.41	d5a7c0f72eef38ff
 versions/4.0.4/assets/camera-ic_menu_cancel_holo_light.png	c0cf8b237145e045	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/ic_menu_cancel_holo_light.png	drawable-xhdpi		c0cf8b237145e045
+versions/4.0.4/assets/camera-ic_menu_done_holo_light.png	1664185db2eca21a	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/ic_menu_done_holo_light.png	drawable-xhdpi		1664185db2eca21a
 versions/4.0.4/assets/camera-ic_menu_overflow.png	b0192b8dc17e0798	copy	maguro:/system/app/BrowserGoogle.apk!res/drawable-xhdpi/ic_menu_overflow.png	drawable-xhdpi		b0192b8dc17e0798
 versions/4.0.4/assets/camera-ic_pan_left_indicator.png	d9c4a40d1501c81c	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/ic_pan_left_indicator.png	drawable-xhdpi		d9c4a40d1501c81c
 versions/4.0.4/assets/camera-ic_pan_progression.png	0b8da56b898c07c4	copy	maguro:/system/app/CameraGoogle.apk!res/drawable-xhdpi/ic_pan_progression.png	drawable-xhdpi		0b8da56b898c07c4
@@ -126,6 +134,7 @@ versions/4.0.4/assets/ea6-ic_menu_mylocation.png	60ef0e16135c38fb	copy	maguro:/s
 versions/4.0.4/assets/ea6-ic_menu_northup.png	0fbcfff631376396	copy	maguro:/system/app/GoogleEarth.apk!res/drawable-xhdpi/ic_menu_northup.png	drawable-xhdpi		0fbcfff631376396
 versions/4.0.4/assets/ea6-ic_menu_search.png	1077780271e06a84	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_menu_search.png	drawable-xhdpi		1077780271e06a84
 versions/4.0.4/assets/earth.png	7d3fefbe150997bd	copy	maguro:/system/app/GoogleEarth.apk!res/drawable-hdpi/icon.png	drawable-hdpi		7d3fefbe150997bd
+versions/4.0.4/assets/editbox_background_normal.png	6586c2cf718e467c	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/editbox_background_normal.9.png	drawable-xhdpi		6586c2cf718e467c
 versions/4.0.4/assets/em-btn_check_off_normal_holo_light.png	caf46710b1206890	copy	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/btn_check_off_normal_holo_light.png	drawable-xhdpi		caf46710b1206890
 versions/4.0.4/assets/em-btn_check_on_normal_holo_light.png	f2daa037933d8d56	copy	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/btn_check_on_normal_holo_light.png	drawable-xhdpi		f2daa037933d8d56
 versions/4.0.4/assets/em-btn_star_off_convo_holo_light.png	c56ccece7d2930e0	copy	maguro:/system/app/EmailGoogle.apk!res/drawable-xhdpi/btn_star_off_convo_holo_light.png	drawable-xhdpi		c56ccece7d2930e0
@@ -483,6 +492,7 @@ versions/4.0.4/assets/lw-water_thumb.jpg	c75fae46e56a6e68	copy	maguro:/system/ap
 versions/4.0.4/assets/maps.png	b065759798169f82	copy	maguro:/system/app/Maps.apk!res/drawable-320dpi/ic_launcher_maps.png	drawable-320dpi		b065759798169f82
 versions/4.0.4/assets/messaging.png	f5c0d18b9b571414	same pixels	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_launcher_smsmms.png	drawable-xhdpi		d4ec32ad6b2da9d2
 versions/4.0.4/assets/messenger.png	8c64fdbc4382c750	copy	maguro:/system/app/PlusOne.apk!res/drawable-xhdpi/realtimechat_launcher_icon.png	drawable-xhdpi		8c64fdbc4382c750
+versions/4.0.4/assets/mms-attachment_editor_bg.png	bd2bbc89e0a1f44e	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/attachment_editor_bg.9.png	drawable-xhdpi		bd2bbc89e0a1f44e
 versions/4.0.4/assets/mms-emo_im_angel.png	c0985f96b8ac42fe	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/emo_im_angel.png	drawable-xhdpi		c0985f96b8ac42fe
 versions/4.0.4/assets/mms-emo_im_cool.png	f2b4d1602afdc762	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/emo_im_cool.png	drawable-xhdpi		f2b4d1602afdc762
 versions/4.0.4/assets/mms-emo_im_crying.png	5c4d0f3731dacc2b	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/emo_im_crying.png	drawable-xhdpi		5c4d0f3731dacc2b
@@ -504,14 +514,31 @@ versions/4.0.4/assets/mms-emo_im_undecided.png	655290e34c6c8134	copy	maguro:/sys
 versions/4.0.4/assets/mms-emo_im_winking.png	2643bbef7634798d	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/emo_im_winking.png	drawable-xhdpi		2643bbef7634798d
 versions/4.0.4/assets/mms-emo_im_wtf.png	5c0f059ad9666935	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/emo_im_wtf.png	drawable-xhdpi		5c0f059ad9666935
 versions/4.0.4/assets/mms-emo_im_yelling.png	706816fbe07cf9a4	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/emo_im_yelling.png	drawable-xhdpi		706816fbe07cf9a4
+versions/4.0.4/assets/mms-ic_attach_audio_holo_light.png	7fe1fd3488d32432	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_attach_audio_holo_light.png	drawable-xhdpi		7fe1fd3488d32432
+versions/4.0.4/assets/mms-ic_attach_capture_audio_holo_light.png	1932637f1bb2240d	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_attach_capture_audio_holo_light.png	drawable-xhdpi		1932637f1bb2240d
+versions/4.0.4/assets/mms-ic_attach_capture_picture_holo_light.png	b9157fa83066c79c	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_attach_capture_picture_holo_light.png	drawable-xhdpi		b9157fa83066c79c
+versions/4.0.4/assets/mms-ic_attach_capture_video_holo_light.png	86d25976600712d7	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_attach_capture_video_holo_light.png	drawable-xhdpi		86d25976600712d7
+versions/4.0.4/assets/mms-ic_attach_picture_holo_light.png	c2170d1965891ead	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_attach_picture_holo_light.png	drawable-xhdpi		c2170d1965891ead
+versions/4.0.4/assets/mms-ic_attach_slideshow_holo_light.png	7cab841687a60fb1	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_attach_slideshow_holo_light.png	drawable-xhdpi		7cab841687a60fb1
+versions/4.0.4/assets/mms-ic_attach_video_holo_light.png	27ea8f92d0141393	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_attach_video_holo_light.png	drawable-xhdpi		27ea8f92d0141393
 versions/4.0.4/assets/mms-ic_contact_picture.png	5f9b8ffe18169c78	same pixels	maguro:/system/app/CalendarGoogle.apk!res/drawable-hdpi/ic_contact_picture.png	drawable-hdpi		e3b34f9124fe0431
 versions/4.0.4/assets/mms-ic_dialog_alert_holo_light.png	0cc296ff215265c5	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_dialog_alert_holo_light.png	drawable-xhdpi		0cc296ff215265c5
+versions/4.0.4/assets/mms-ic_dialog_attach.png	afe163d9fd057670	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_dialog_attach.png	drawable-xhdpi		afe163d9fd057670
+versions/4.0.4/assets/mms-ic_gallery_video_overlay.png	4f9bdde0e7476f72	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_gallery_video_overlay.png	drawable-xhdpi		4f9bdde0e7476f72
 versions/4.0.4/assets/mms-ic_lock_message_sms.png	e6f99129b8aec188	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_lock_message_sms.png	drawable-xhdpi		e6f99129b8aec188
+versions/4.0.4/assets/mms-ic_maps_back.png	394bcf79eba410b4	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_maps_back.png	drawable-xhdpi		394bcf79eba410b4
+versions/4.0.4/assets/mms-ic_maps_next.png	c7752582e71dd23d	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_maps_next.png	drawable-xhdpi		c7752582e71dd23d
 versions/4.0.4/assets/mms-ic_menu_attachment.png	2216150d74fe1618	resized	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_menu_attachment.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.53	3ff746dd792f8430
 versions/4.0.4/assets/mms-ic_menu_call.png	5d2a8a53144ded26	resized	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_menu_call.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.26	76105472dc706ca4
 versions/4.0.4/assets/mms-ic_menu_msg_compose_holo_dark.png	5052e2203f979f2b	resized	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_menu_msg_compose_holo_dark.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.79	2fcaf5103c6e3a99
 versions/4.0.4/assets/mms-ic_menu_search_holo_dark.png	f05de6317a5688d1	resized	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_menu_search_holo_dark.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.45	f6c15bffbc6db298
+versions/4.0.4/assets/mms-ic_mms_duration.png	e0efa935a710ddab	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_mms_duration.png	drawable-xhdpi		e0efa935a710ddab
+versions/4.0.4/assets/mms-ic_mms_layout.png	84d38f7b91ab386c	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_mms_layout.png	drawable-xhdpi		84d38f7b91ab386c
+versions/4.0.4/assets/mms-ic_mms_music.png	3feaca40d76db4ee	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_mms_music.png	drawable-xhdpi		3feaca40d76db4ee
+versions/4.0.4/assets/mms-ic_mms_text_bottom.png	13914479c90061f9	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_mms_text_bottom.png	drawable-xhdpi		13914479c90061f9
+versions/4.0.4/assets/mms-ic_mms_text_top.png	6c3038717111dea4	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_mms_text_top.png	drawable-xhdpi		6c3038717111dea4
 versions/4.0.4/assets/mms-ic_send_holo_light.png	875633c8ab72d166	resized	maguro:/system/app/Mms.apk!res/drawable-xhdpi/ic_send_holo_light.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.19	c578e949d4fa8cfc
+versions/4.0.4/assets/mms-mms_play_btn.png	929e3a867281aa57	copy	maguro:/system/app/Mms.apk!res/drawable-xhdpi/mms_play_btn.png	drawable-xhdpi		929e3a867281aa57
 versions/4.0.4/assets/mms-msg_bubble_left.png	79b6ff7963d6f74c	resized	maguro:/system/app/Mms.apk!res/drawable-xhdpi/msg_bubble_left.png	drawable-xhdpi	resized 12×32 → 9×24, mean difference 2.08	1844aa3b46ad03db
 versions/4.0.4/assets/mms-msg_bubble_right.png	4dfe61cc2aee9ebf	resized	maguro:/system/app/Mms.apk!res/drawable-xhdpi/msg_bubble_right.png	drawable-xhdpi	resized 12×32 → 9×24, mean difference 2.08	8f4a590047af83df
 versions/4.0.4/assets/movie-studio.png	38e99cca84c74ab2	copy	maguro:/system/app/VideoEditorGoogle.apk!res/mipmap-hdpi/ic_launcher_moviestudio.png	mipmap-hdpi		38e99cca84c74ab2
@@ -655,6 +682,7 @@ versions/4.0.4/assets/phone-ic_mute_holo_dark.png	76ef1200ad6184cd	copy	maguro:/
 versions/4.0.4/assets/phone-ic_sound_speakerphone_holo_dark.png	ceee9fdbcfaa0b88	copy	maguro:/system/app/Contacts.apk!res/drawable-xhdpi/ic_sound_speakerphone_holo_dark.png	drawable-xhdpi		ceee9fdbcfaa0b88
 versions/4.0.4/assets/phone-picture_unknown.png	87449a8c6588e991	copy	maguro:/system/app/Phone.apk!res/drawable-xhdpi/picture_unknown.png	drawable-xhdpi		87449a8c6588e991
 versions/4.0.4/assets/phone.png	efa9bcf09f484612	same pixels	maguro:/system/app/Contacts.apk!res/mipmap-xhdpi/ic_launcher_phone.png	mipmap-xhdpi		17c8cf94d89108a8
+versions/4.0.4/assets/picture_frame.png	935c6bd73c8f703f	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/picture_frame.9.png	drawable-xhdpi		935c6bd73c8f703f
 versions/4.0.4/assets/platlogo.png	de51d4a7b62bcfe8	same pixels	maguro:/system/framework/framework-res.apk!res/drawable-nodpi/platlogo.png	drawable-nodpi		7da7909a27059783
 versions/4.0.4/assets/play-books.png	7c7f432b8cb28a87	copy	maguro:/system/app/BooksTablet.apk!res/drawable-xhdpi/ic_apps_books.png	drawable-xhdpi		7c7f432b8cb28a87
 versions/4.0.4/assets/play-movies.png	9721dd71f870002b	copy	maguro:/system/app/Videos.apk!res/mipmap-hdpi/ic_launcher_videos.png	mipmap-hdpi		9721dd71f870002b
@@ -673,6 +701,8 @@ versions/4.0.4/assets/power-sync-off.png	c1779757f33684de	resized	maguro:/system
 versions/4.0.4/assets/power-sync-on.png	2710c1385b0f576d	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_appwidget_settings_sync_on_holo.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.34	0cb7736b409a310e
 versions/4.0.4/assets/power-wifi-off.png	b280ba85b54c50e6	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_appwidget_settings_wifi_off_holo.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.21	132da9aa3321dcf2
 versions/4.0.4/assets/power-wifi-on.png	471b14b360a64964	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_appwidget_settings_wifi_on_holo.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.32	145d4128d427a36d
+versions/4.0.4/assets/progress_bg_holo_dark.png	68b885728be2e1d8	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/progress_bg_holo_dark.9.png	drawable-xhdpi		68b885728be2e1d8
+versions/4.0.4/assets/progress_primary_holo_dark.png	b50563f5716ab560	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/progress_primary_holo_dark.9.png	drawable-xhdpi		b50563f5716ab560
 versions/4.0.4/assets/ps347-ic_ab_back.png	13fff1face45bfd7	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_ab_back.png	drawable-hdpi		13fff1face45bfd7
 versions/4.0.4/assets/ps347-ic_launcher_play_store.png	761c0765b341ddb4	copy	maguro:/system/app/Phonesky.apk!res/mipmap-xhdpi/ic_launcher_play_store.png	mipmap-xhdpi		761c0765b341ddb4
 versions/4.0.4/assets/ps347-ic_market_home_nav_apps.png	818cb3131fae26f5	copy	maguro:/system/app/Phonesky.apk!res/drawable-hdpi/ic_market_home_nav_apps.png	drawable-hdpi		818cb3131fae26f5
@@ -707,6 +737,13 @@ versions/4.0.4/assets/setting-sync.png	7a44dff3e42d52b4	resized	maguro:/system/a
 versions/4.0.4/assets/setting-wifi.png	0bd09ea6571db7e5	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_wifi.png	drawable-xhdpi	resized 96×96 → 72×72, mean difference 1.49	43cd78c383e4cefc
 versions/4.0.4/assets/setting-wireless.png	fa6b07a174e89ae2	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_settings_wireless.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.66	e7e3fcd057c8476b
 versions/4.0.4/assets/settings.png	c62897b4fa64b9ab	same pixels	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_launcher_settings.png	drawable-xhdpi		69ce68e4c32d1f20
+versions/4.0.4/assets/sr-gradient_bg.png	a5bf77070a479269	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/gradient_bg.png	drawable-hdpi		a5bf77070a479269
+versions/4.0.4/assets/sr-ic_launcher_soundrecorder.png	6341416287f562af	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/ic_launcher_soundrecorder.png	drawable-hdpi		6341416287f562af
+versions/4.0.4/assets/sr-play.png	68e73afaf6f2ab97	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/play.png	drawable-hdpi		68e73afaf6f2ab97
+versions/4.0.4/assets/sr-record.png	06fa15a9140da8c1	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/record.png	drawable-hdpi		06fa15a9140da8c1
+versions/4.0.4/assets/sr-recording_led.png	c744e6e85805763c	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/recording_led.png	drawable-hdpi		c744e6e85805763c
+versions/4.0.4/assets/sr-stop.png	f66ae7cdc2053843	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/stop.png	drawable-hdpi		f66ae7cdc2053843
+versions/4.0.4/assets/sr-vumeter.png	89e440c9b320e11c	copy	maguro:/system/app/SoundRecorder.apk!res/drawable-hdpi/vumeter.png	drawable-hdpi		89e440c9b320e11c
 versions/4.0.4/assets/star0.png	4ecaad9dbeab4c3c	same pixels	maguro:/system/app/SystemUI.apk!res/drawable-nodpi/star0.png	drawable-nodpi		430bff5a57f07b80
 versions/4.0.4/assets/star1.png	15f0a51374edf187	same pixels	maguro:/system/app/SystemUI.apk!res/drawable-nodpi/star1.png	drawable-nodpi		32360ec2502a6620
 versions/4.0.4/assets/star2.png	f10c1471f520bb6c	same pixels	maguro:/system/app/SystemUI.apk!res/drawable-nodpi/star2.png	drawable-nodpi		75972a8ed2c80f95

@@ -1,0 +1,70 @@
+/* Messaging attachments (ics-mms-attach.js): the AttachmentEditor views on attachment_editor_bg like the audio editor's,
+   the media 135 dp high, buttonStyleSmall 100 x 45 dp buttons 8 dp in from the right. */
+.icsma{display:flex;align-items:center;flex-shrink:0;margin:calc(4.6971 * var(--dp)) calc(7.0456 * var(--dp));padding:calc(6 * var(--dp)) calc(5.0024 * var(--dp)) calc(7 * var(--dp)) calc(6 * var(--dp));border:0 solid transparent;border-width:calc(10.0047 * var(--dp)) calc(16.0052 * var(--dp)) calc(17.0033 * var(--dp));border-image:url('assets/mms-attachment_editor_bg.png') 20 32 34 32 fill / calc(10.0047 * var(--dp)) calc(16.0052 * var(--dp)) calc(17.0033 * var(--dp)) stretch;color:#333;font-family:Roboto,sans-serif}
+.icsma-media{position:relative;flex:1;min-width:0;height:calc(135 * var(--dp));display:flex;align-items:center;justify-content:center;overflow:hidden}
+.icsma-media>.media-photo,.icsma-framepic>.media-photo,.icsma-epic>.media-photo,.icsma-slidemedia>.media-photo{object-fit:contain}
+.icsma-overlay{position:absolute;inset:0;margin:auto;width:calc(25.5 * var(--dp));height:calc(25.5 * var(--dp))}
+.icsma-btns{flex:none;display:flex;flex-direction:column;justify-content:center;padding-right:calc(8 * var(--dp))}
+.screen .icsma-btn,.screen .icsma-small,.screen .icsma-done{width:calc(100 * var(--dp));height:calc(45 * var(--dp));padding:0;border:0 solid transparent;border-width:calc(7.9968 * var(--dp)) calc(12.001 * var(--dp)) calc(6.9986 * var(--dp));border-image:url('assets/btn_default_normal_holo_light.png') 32 24 28 24 fill / calc(7.9968 * var(--dp)) calc(12.001 * var(--dp)) calc(6.9986 * var(--dp)) stretch;background:none;color:#000!important;font:400 calc(15 * var(--dp)) Roboto,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen .icsma-btn:active,.screen .icsma-small:active:not(:disabled),.screen .icsma-done:active{border-image-source:url('assets/btn_default_pressed_holo_light.png')}
+.icsma-sound{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;font-size:calc(16 * var(--dp))}
+.icsma-sound img{width:calc(32 * var(--dp));height:calc(32 * var(--dp));padding-bottom:calc(10 * var(--dp))}
+.icsma-sound b,.icsma-sound small{max-width:100%;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icsma-showbox{flex:1;min-width:0;display:flex;justify-content:center}
+.icsma-frame{position:relative;width:min(calc(240 * var(--dp)),100%);aspect-ratio:4/3;border:0 solid transparent;border-width:calc(5.5 * var(--dp)) calc(9.5 * var(--dp)) calc(8.5 * var(--dp)) calc(6.5 * var(--dp));border-image:url('assets/picture_frame.png') 11 19 17 13 fill / calc(5.5 * var(--dp)) calc(9.5 * var(--dp)) calc(8.5 * var(--dp)) calc(6.5 * var(--dp)) stretch;box-sizing:border-box}
+.icsma-framebody{display:flex;flex-direction:column;width:100%;height:100%;font-size:calc(14 * var(--dp))}
+.icsma-framebody.top{flex-direction:column-reverse}
+.icsma-framepic{flex:1;min-height:0;display:flex;overflow:hidden}
+.icsma-frametext{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen .icsma-play{position:absolute;left:50%;top:50%;z-index:2;translate:-50% -50%;padding:0;border:0;background:none;cursor:pointer}
+.icsma-play img{display:block;width:calc(65.5 * var(--dp));height:calc(65.5 * var(--dp))}
+.mms-compose-bar.icsma-hidden{visibility:hidden}
+/* A message's attachment with mms_play_btn over it. */
+.icsma-row{position:relative;display:block}
+.icsma-rowaudio{min-height:calc(65.5 * var(--dp))}
+.icsma-rowaudio .icsma-play{left:auto;right:0;translate:0 -50%}
+.icsma-rowicon{display:block;width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.mms-dialog-list>button{position:relative}
+/* SlideshowActivity. */
+.icsma-slideshow{position:absolute;inset:0;display:flex;flex-direction:column;background:#000;color:#fff;font-family:Roboto,sans-serif}
+.icsma-slideshow.top{flex-direction:column-reverse}
+.icsma-slidemedia{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.icsma-slidemedia>.media-photo{width:100%;height:100%}
+.icsma-slidetext{flex:none;padding:calc(5 * var(--dp));font-size:calc(18 * var(--dp));text-align:center}
+.icsma-playing{display:flex;align-items:center;gap:calc(5 * var(--dp));font-size:calc(18 * var(--dp))}
+.icsma-playing img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+/* SlideshowEditActivity and SlideEditorActivity (Holo dark, the app's action bar with the overflow). */
+#viewport>.app-view.mms-app.icsma-slides,#viewport>.app-view.mms-app.icsma-editor{display:flex;flex-direction:column;background:#000;color:#fff}
+.icsma-slist{flex:1;min-height:0;overflow-y:auto}
+.screen .icsma-srow{display:flex;align-items:center;width:100%;min-height:calc(64 * var(--dp));padding:0;border:0;border-bottom:calc(1 * var(--dp)) solid #ffffff1f;background:none;color:#fff!important;text-align:left;font-family:Roboto,sans-serif}
+.screen .icsma-srow:active{background:#33b5e566}
+.icsma-sthumb{flex:none;width:calc(60 * var(--dp));height:calc(60 * var(--dp));padding-left:calc(2 * var(--dp));display:flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box}
+img.icsma-sthumb.icon{object-fit:none}
+.icsma-stext{flex:1;min-width:0;display:flex;flex-direction:column}
+.icsma-stext b{padding-left:calc(5 * var(--dp));font-weight:400;font-size:calc(18 * var(--dp))}
+.icsma-sline{display:flex;font-size:calc(22 * var(--dp))}
+.icsma-sprev{min-width:0;padding:0 calc(5 * var(--dp));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icsma-sdur{flex:none;margin-left:auto;padding:0 calc(10 * var(--dp))}
+.icsma-epanel{flex:1;min-height:0;display:flex;align-items:center;margin:calc(4 * var(--dp));border:0 solid transparent;border-width:calc(6 * var(--dp)) calc(10 * var(--dp)) calc(6 * var(--dp)) calc(9.5 * var(--dp));border-image:url('assets/editbox_background_normal.png') 12 20 12 19 fill / calc(6 * var(--dp)) calc(10 * var(--dp)) calc(6 * var(--dp)) calc(9.5 * var(--dp)) stretch;color:#000}
+.icsma-eleft{flex:1;min-width:0;align-self:stretch;display:flex;flex-direction:column;margin:calc(10 * var(--dp)) calc(20 * var(--dp))}
+.icsma-epic{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;border:0 solid transparent;border-width:calc(5.5 * var(--dp)) calc(9.5 * var(--dp)) calc(8.5 * var(--dp)) calc(6.5 * var(--dp));border-image:url('assets/picture_frame.png') 11 19 17 13 fill / calc(5.5 * var(--dp)) calc(9.5 * var(--dp)) calc(8.5 * var(--dp)) calc(6.5 * var(--dp)) stretch}
+.icsma-eaudio{display:flex;align-items:center;gap:calc(4 * var(--dp));font-size:calc(14 * var(--dp))}
+.icsma-eaudio img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.icsma-ectl{flex:none;display:flex;flex-direction:column}
+.icsma-enav{display:flex}
+.screen .icsma-small{width:auto;min-width:calc(100 * var(--dp));height:calc(50 * var(--dp))}
+.screen .icsma-enav .icsma-small{flex:1;min-width:0}
+.icsma-small:disabled{opacity:.5}
+.icsma-small img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.icsma-ebottom{flex:none;display:flex;align-items:center;gap:calc(4 * var(--dp));padding:calc(4 * var(--dp));background:#fff}
+.icsma-etext{flex:1;min-width:0;height:calc(40 * var(--dp));padding:0 calc(4 * var(--dp));border:0;border-bottom:calc(2 * var(--dp)) solid #33b5e5;background:none;color:#000;font:400 calc(16 * var(--dp)) Roboto,sans-serif;outline:0}
+.screen .icsma-done{width:auto;padding:0 calc(8 * var(--dp))}
+/* The lists of the dialogs: the sounds with radio buttons, durations, layouts with their icons. */
+.icsma-choices{display:flex;flex-direction:column;max-height:calc(330 * var(--dp));overflow-y:auto}
+.screen .icsma-choices button{display:flex;align-items:center;gap:calc(9 * var(--dp));min-height:calc(48 * var(--dp));padding:0 calc(16 * var(--dp));border:0;border-bottom:calc(1 * var(--dp)) solid #ddd;background:none;text-align:left;font:400 calc(18 * var(--dp)) Roboto,sans-serif}
+.icsma-choices span{flex:1}
+.icsma-choices img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.icsma-radio{width:calc(32 * var(--dp));height:calc(32 * var(--dp));background:url('assets/btn_radio_off_holo_light.png') center/contain no-repeat}
+.icsma-radio.on{background-image:url('assets/btn_radio_on_holo_light.png')}
+.icsma-dialog h3 img{width:calc(32 * var(--dp));height:calc(32 * var(--dp));vertical-align:middle;margin-right:calc(8 * var(--dp))}
+.icsma-number{display:block;width:calc(100% - calc(32 * var(--dp)));margin:calc(16 * var(--dp));font-size:calc(18 * var(--dp))}
