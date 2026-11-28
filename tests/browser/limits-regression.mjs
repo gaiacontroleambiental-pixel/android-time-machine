@@ -538,6 +538,59 @@ const clockSettings = spec => async h => {
   h.check('Help opens the article in the browser', await h.until(`/support\\.google\\.com/.test(document.querySelector('#viewport .chr-omnibox input')?.value || '')`));
 };
 
+// 4.0.4 DeskClock's alarm list (T33): Done and the overflow (Desk clock, Add alarm, Settings); Settings' values in
+// their summaries, a new alarm on the default ringtone, and a ringing alarm snoozed by a volume key for the snooze
+// duration.
+const icsClockSettings = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return JSON.parse(localStorage.getItem(k))})()`);
+  const prefs = async () => ((await save()).icsClock || {}).prefs || {};
+  const summary = id => h.ev(`document.querySelector('#viewport .desk-preference[data-id="${id}"] small')?.textContent || ''`);
+  const pick = async (row, value) => { await h.tap(`#viewport .desk-preference[data-id="${row}"]`); h.check(`${row} opens its dialog`, await h.until(`!!document.querySelector('#viewport .cpref-dialog')`)); await h.tap(`#viewport .cpref-choice[data-id="${value}"]`); };
+  const menu = async () => { await h.tap('#viewport .desk-header [data-action="clock-menu"]'); await h.until(`!!document.querySelector('.desk-menu')`); };
+  await h.openApp('clock');
+  await h.tap('#viewport [data-action="clock-alarms"]');
+  h.check('the alarm list has Done and More options', await h.until(`!!document.querySelector('#viewport .desk-header [data-action="clock-done"]') && !!document.querySelector('#viewport .desk-header [data-action="clock-menu"]')`));
+  await menu();
+  h.check('the menu holds Desk clock, Add alarm and Settings', await h.ev(`[...document.querySelectorAll('.desk-menu button')].map(b=>b.dataset.action).join()`) === 'clock-desk,alarm-new,cpref-open');
+  await h.tap('.desk-menu [data-action="cpref-open"]');
+  h.check('Settings opens its six rows', await h.until(`document.querySelectorAll('#viewport .desk-preference').length === 6`));
+  await h.tap('#viewport .desk-preference[data-id="silentMode"]');
+  h.check('Alarm in silent mode turns off', (await prefs()).silentMode === false);
+  await pick('snooze', '5');
+  h.check('Snooze duration shows 5 minutes', /^5\b/.test(await summary('snooze')) && (await prefs()).snooze === '5');
+  await pick('silence', '-1');
+  h.check('Auto-silence shows Off', /^Off$/.test(await summary('silence')));
+  await pick('silence', '15');
+  h.check('Auto-silence shows its minutes', /15 minutes/.test(await summary('silence')));
+  await pick('buttons', '1');
+  h.check('Volume buttons keeps its summary and saves Snooze', /Set what these buttons do/.test(await summary('buttons')) && (await prefs()).buttons === '1');
+  await h.tap('#viewport .desk-preference[data-id="tone"]');
+  await h.tap('#viewport .cpref-choice[data-id="Hassium"]');
+  await h.tap('#viewport .cpref-dialog [data-action="cpref-save"]');
+  h.check('Set default ringtone shows Hassium', /Hassium/.test(await summary('tone')));
+  await h.tap('#viewport .desk-preference[data-id="volume"]');
+  await h.drag('#viewport [data-cpref-volume]', -150, 0);
+  await h.tap('#viewport .cpref-dialog [data-action="cpref-save"]');
+  h.check('Alarm volume sets the alarm stream', (await save()).settings.alarmVolume < 80);
+  await h.key('Escape');
+  h.check('Back returns to the alarm list', await h.until(`!!document.querySelector('#viewport .desk-add')`));
+  await menu();
+  await h.tap('.desk-menu [data-action="alarm-new"]');
+  h.check('a new alarm takes the default ringtone', await h.until(`/Hassium/.test(document.querySelector('#viewport .desk-preference[data-id="tone"] small')?.textContent || '')`));
+  await h.key('Escape');
+  await h.tap('#viewport .desk-header [data-action="clock-done"]');
+  h.check('Done returns to the clock', await h.until(`!!document.querySelector('#viewport .desk-face')`));
+  // An alarm due this minute rings after the reload; the volume key snoozes it for the snooze duration.
+  await h.until(`new Date().getSeconds() < 45`, 20000);
+  await h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=JSON.parse(localStorage.getItem(k));const n=new Date(),p=x=>String(x).padStart(2,'0');d.alarms=[{id:777,time:p(n.getHours())+':'+p(n.getMinutes()),enabled:true,days:[],label:'T33'}];localStorage.setItem(k,JSON.stringify(d));return 1})()`);
+  await h.reload();
+  h.check('the due alarm rings', await h.until(`!!document.querySelector('.dcal-ics')`, 10000));
+  await h.ev(`(document.querySelector('#volume-down').click(), 1)`);
+  h.check('the volume key snoozes it', await h.until(`!document.querySelector('.dcal-ics')`));
+  const alarm = (await save()).alarms.find(a => a.id === 777);
+  h.check('for the snooze duration', alarm && Math.abs(alarm.snoozedUntil - Date.now() - 5 * 60000) < 15000, JSON.stringify(alarm));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -3813,6 +3866,7 @@ const CASES = [
   {id: 'T13', version: '4.3', name: 'Messaging › Audio Play, Capture picture / video, Slideshow', run: jbMmsAttach},
   {id: 'T31', version: '4.0.4', name: 'Messaging › Attach: Audio, Capture picture / video, Record audio, Slideshow', run: icsMmsAttach},
   {id: 'T32', version: '4.0.4', name: 'Calendar › Settings and Calendars to display', run: calendarSettingsICS},
+  {id: 'T33', version: '4.0.4', name: 'Clock › alarm list menu, Settings, default ringtone, volume key snooze', run: icsClockSettings},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

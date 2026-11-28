@@ -17,3 +17,13 @@
 .dcal-divider{display:block;height:calc(1.0589 * var(--dp));margin:0 calc(16.9412 * var(--dp));background:#ffffff1f}
 .dcal-dismiss{height:calc(50.8236 * var(--dp));border:0;background:none;color:#fff;font:400 calc(19.0589 * var(--dp)) RobotoICS,Roboto,sans-serif;cursor:pointer}
 .dcal-snooze:active,.dcal-dismiss:active{background:#33b5e599}
+/* The alarm list's action bar (alarm_list_menu.xml): Done's check (ic_cab_done_holo_dark) and the overflow; Settings'
+   dialogs (ics-clock-prefs.js): radio lists, the alarm volume slider. */
+.desk-header .desk-ab-done{margin-left:auto}
+.desk-header .desk-ab-done img,.desk-header .desk-ab-menu img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.desk-header .desk-ab-done,.desk-header .desk-ab-menu{width:calc(56 * var(--dp))}
+.screen .cpref-choice{width:100%;border:0;border-bottom:calc(1.1765 * var(--dp)) solid #ffffff25;background:none;text-align:left;color:inherit}
+.cpref-choice img{width:calc(32 * var(--dp));height:calc(32 * var(--dp));flex:none}
+.cpref-volume{display:flex;align-items:center;gap:calc(12 * var(--dp));padding:calc(16 * var(--dp)) 0}
+.cpref-volume img{width:calc(32 * var(--dp));height:calc(32 * var(--dp));flex:none}
+.cpref-volume input{flex:1;accent-color:#33b5e5}

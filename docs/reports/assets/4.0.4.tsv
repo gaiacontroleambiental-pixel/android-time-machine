@@ -370,11 +370,13 @@ versions/4.0.4/assets/ic_ab_back_holo_light.png	b337b8aae35678b0	copy	maguro:/sy
 versions/4.0.4/assets/ic_ab_dialer_holo_dark.png	12661aa54aedca89	copy	maguro:/system/app/Contacts.apk!res/drawable-xhdpi/ic_ab_dialer_holo_dark.png	drawable-xhdpi		12661aa54aedca89
 versions/4.0.4/assets/ic_ab_favourites_holo_dark.png	881274f78151ac6d	copy	maguro:/system/app/Contacts.apk!res/drawable-xhdpi/ic_ab_favourites_holo_dark.png	drawable-xhdpi		881274f78151ac6d
 versions/4.0.4/assets/ic_ab_history_holo_dark.png	b610d539d14eccdf	copy	maguro:/system/app/Contacts.apk!res/drawable-xhdpi/ic_ab_history_holo_dark.png	drawable-xhdpi		b610d539d14eccdf
+versions/4.0.4/assets/ic_audio_alarm.png	1c90f78d310fbd69	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_audio_alarm.png	drawable-xhdpi		1c90f78d310fbd69
 versions/4.0.4/assets/ic_bt_cellphone.png	e87c48ccecbc984f	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_bt_cellphone.png	drawable-xhdpi	resized 96×96 → 72×72, mean difference 0.08	52410583db6052f8
 versions/4.0.4/assets/ic_bt_config.png	58392d9791c44587	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_bt_config.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 1.60	8cff53512037734d
 versions/4.0.4/assets/ic_bt_headphones_a2dp.png	8b13a455c8095a12	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_bt_headphones_a2dp.png	drawable-xhdpi	resized 96×96 → 72×72, mean difference 0.23	f9c506bb94586acc
 versions/4.0.4/assets/ic_bt_headset_hfp.png	4438e0a870ff5a5c	resized	maguro:/system/app/Settings.apk!res/drawable-xhdpi/ic_bt_headset_hfp.png	drawable-xhdpi	resized 96×96 → 72×72, mean difference 0.24	1f535174da2782e3
 versions/4.0.4/assets/ic_btn_speak_now.png	162afcabc495d9a0	resized	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/ic_btn_speak_now.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.42	36beaf1726d6e777
+versions/4.0.4/assets/ic_cab_done_holo_dark.png	fb47e8d72e97faba	copy	maguro:/system/app/BooksTablet.apk!res/drawable-xhdpi/ic_cab_done_holo_dark.png	drawable-xhdpi		fb47e8d72e97faba
 versions/4.0.4/assets/ic_call_incoming_holo_dark.png	de6d461a7602da01	copy	maguro:/system/app/Contacts.apk!res/drawable-xhdpi/ic_call_incoming_holo_dark.png	drawable-xhdpi		de6d461a7602da01
 versions/4.0.4/assets/ic_call_missed_holo_dark.png	f07efae7f1080f88	copy	maguro:/system/app/Contacts.apk!res/drawable-xhdpi/ic_call_missed_holo_dark.png	drawable-xhdpi		f07efae7f1080f88
 versions/4.0.4/assets/ic_call_outgoing_holo_dark.png	a523f5eb7fa5db69	copy	maguro:/system/app/Contacts.apk!res/drawable-xhdpi/ic_call_outgoing_holo_dark.png	drawable-xhdpi		a523f5eb7fa5db69

@@ -4,14 +4,17 @@
      and label dialogs, Delete alarm
    - AlarmAlertFullScreen: an alarm due rings over whatever is on screen (also over the keyguard), Snooze (10 min) or
      Dismiss; an alarm without repeat days turns itself off once rung
-   - the clock face's time and date every second. */
+   - the clock face's time and date every second
+   - the alarm list's Done and overflow (Desk clock, Add alarm, Settings) and Settings (ics-clock-prefs.js): Snooze
+     waits the snooze duration, Auto-silence stops an alarm left ringing, a new alarm takes the default ringtone. */
 (() => {
   'use strict';
 
   function editAlarm(c, id) {
     const {ui, data, render} = c;
-    ui.alarmDraft=ICSDeskClock.normalize(data.alarms.find(alarm=>alarm.id===Number(id)));
-    ui.sub='alarm-edit'; ui.overlay=''; render();
+    // A new alarm rings the default ringtone (Settings › Set default ringtone).
+    ui.alarmDraft=ICSDeskClock.normalize(data.alarms.find(alarm=>alarm.id===Number(id)) || {tone:ICSClockPrefs.prefs(data).tone});
+    ui.sub='alarm-edit'; if(ui.overlay){ui.overlay='';c.renderOverlay();} render();
   }
   function checkAlarms(c, now) {
     const {ui, data, save, renderOverlay, clone} = c;
@@ -22,20 +25,29 @@
     delete alarm.snoozedUntil;
     if(!ICSDeskClock.normalize(alarm).days.length)alarm.enabled=false;
     ui.ringingAlarm=clone(alarm); save(); ui.overlay='clock-ringing'; renderOverlay();
+    // Auto-silence: an alarm left ringing stops by itself (AlarmKlaxon's timeout).
+    clearTimeout(silenceTimer); { const after = ICSClockPrefs.silenceMinutes(data), ringing = ui.ringingAlarm; if (after > 0) silenceTimer = setTimeout(() => { if (ui.overlay === 'clock-ringing' && ui.ringingAlarm === ringing) { ui.overlay = ''; renderOverlay(); c.render(); } }, after * 60000); }
   }
+  let silenceTimer = 0;
+  const prefsCtx = c => ({data: c.data, ui: c.ui, t: key => c.i18n.t(key), locale: c.i18n.locale(), save: c.save, render: c.render, renderOverlay: c.renderOverlay});
 
   ICS.register('clock', {
     scroller: '.desk-scroll',
-    render(c) { const {data, ui, i18n, deviceDate} = c; return ICSDeskClock.render(data,ui,key=>i18n.t(key),i18n.locale(),deviceDate()); },
+    render(c) { const {data, ui, i18n, deviceDate} = c; if (ui.sub === 'clock-settings') return ICSClockPrefs.settings(prefsCtx(c)); return ICSDeskClock.render(data,ui,key=>i18n.t(key),i18n.locale(),deviceDate()); },
     overlay(c) {
       const {ui, data, i18n, deviceDate} = c;
+      if (ui.overlay === 'clock-menu') return ICSClockPrefs.menu(prefsCtx(c));
       if (ui.overlay.startsWith('clock-')) return ICSDeskClock.overlay(ui,key=>i18n.t(key),{hour24:!!data.settings.hour24,locale:i18n.locale(),now:deviceDate()});
     },
     mountOverlay(c, root) { if(c.ui.overlay==='clock-ringing')ICSDeskClock.bindRinging?.(root); },
     action(action, button, c) {
       const {ui, data, save, render, renderOverlay, toast, i18n, deviceDate} = c, {id} = button.dataset;
+      if (action.startsWith('cpref-') && ICSClockPrefs.handle(action, id, prefsCtx(c))) return true;
       switch (action) {
         case 'clock-alarms': ui.sub='alarms'; render(); break;
+        // AlarmClock's action bar: Done and Desk clock return to the clock, the overflow pops its menu.
+        case 'clock-menu': ui.overlay='clock-menu'; renderOverlay(); break;
+        case 'clock-done': case 'clock-desk': ui.overlay=''; renderOverlay(); ui.sub=''; render(); break;
         case 'clock-dim': ui.clockDim=!ui.clockDim; render(); break;
         case 'alarm-new': editAlarm(c); break;
         case 'alarm-edit': editAlarm(c, id); break;
@@ -54,8 +66,9 @@
         case 'alarm-confirm-delete': data.alarms=data.alarms.filter(alarm=>alarm.id!==ui.alarmDraft.id); save(); ui.alarmDraft=null; ui.overlay=''; ui.sub='alarms'; render(); break;
         case 'alarm-snooze': {
           const alarm=data.alarms.find(item=>item.id===ui.ringingAlarm.id);
-          if(alarm){alarm.enabled=true;alarm.snoozedUntil=deviceDate().getTime()+10*60000;save();}
-          ui.overlay='';render();{const message=ICSDeskClock.snoozeMessage(new Date(alarm?.snoozedUntil||deviceDate().getTime()+600000),{hour24:!!data.settings.hour24,locale:i18n.locale()});if(message)toast(message);}break;
+          const minutes=ICSClockPrefs.snoozeMinutes(data);
+          if(alarm){alarm.enabled=true;alarm.snoozedUntil=deviceDate().getTime()+minutes*60000;save();}
+          ui.overlay='';render();{const message=ICSDeskClock.snoozeMessage(new Date(alarm?.snoozedUntil||deviceDate().getTime()+minutes*60000),{hour24:!!data.settings.hour24,locale:i18n.locale()},minutes);if(message)toast(message);}break;
         }
         case 'alarm-dismiss': ui.overlay=''; render(); break;
         case 'alarm-toggle': { const alarm = data.alarms.find(item => item.id === Number(id)); if (alarm) { alarm.enabled = !alarm.enabled; delete alarm.snoozedUntil; } save(); render(); break; }
@@ -73,9 +86,12 @@
       }
       return true;
     },
+    // Alarm volume's slider keeps its value until OK.
+    input(event, c) { if (ICSClockPrefs.input(event, c.ui)) return true; },
     back(c) {
       const {ui, render} = c;
       if (ui.overlay) return false;
+      if (ui.view === 'clock' && ICSClockPrefs.back(ui)) { render(); return true; }
       if (ui.view === 'clock' && ui.sub === 'alarm-edit') { ui.alarmDraft=null; ui.sub='alarms'; render(); return true; }
       return false;
     },

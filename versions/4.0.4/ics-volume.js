@@ -11,6 +11,9 @@
       let volumeTimer = 0, volumePrevious = 0;
       const volumeStream = () => VolumePanel.activeStream({inCall: !!ui.activeCall, musicActive: !!ui.music?.playing});
       function volumeKey(direction) {
+        // A ringing alarm takes the keys (AlarmAlertFullScreen.dispatchKeyEvent): Snooze or Dismiss as Settings' Volume
+        // buttons says, nothing for None; the volume stays.
+        if (ui.overlay === 'clock-ringing') { const how = window.ICSClockPrefs?.buttons(c.data); if (how === '1' || how === '2') { const b = document.createElement('button'); b.dataset.action = how === '1' ? 'alarm-snooze' : 'alarm-dismiss'; c.viewport.append(b); b.click(); b.remove(); } return; }
         if (ui.power) return;
         const stream = volumeStream();
         // With the screen off the keys only reach music that is playing, and no panel is shown.
