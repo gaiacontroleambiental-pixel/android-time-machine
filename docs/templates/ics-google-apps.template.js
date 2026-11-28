@@ -230,6 +230,16 @@
     "Google Search": "GoogleQuickSearchBox:google_search_hint",
     "Searchable items": "GoogleQuickSearchBox:search_sources",
     "Choose what to search on the phone": "GoogleQuickSearchBox:search_sources_summary",
+    "QSB: Menu": "GoogleQuickSearchBox:accessibility_menu_button", "QSB: Settings": "GoogleQuickSearchBox:menu_settings", "QSB: Help": "GoogleQuickSearchBox:menu_help",
+    "QSB: Google Search settings": "GoogleQuickSearchBox:search_settings", "QSB: Google Search": "GoogleQuickSearchBox:google_settings_category_title",
+    "QSB: Google Account": "GoogleQuickSearchBox:select_google_account", "QSB: Use Web History": "GoogleQuickSearchBox:search_history",
+    "QSB: history on": "GoogleQuickSearchBox:search_history_summary_enabled", "QSB: history off": "GoogleQuickSearchBox:search_history_summary_disabled",
+    "QSB: Manage Web History": "GoogleQuickSearchBox:manage_search_history", "QSB: manage summary": "GoogleQuickSearchBox:manage_search_history_summary",
+    "QSB: Clear on-device search history": "GoogleQuickSearchBox:clear_shortcuts", "QSB: clear prompt": "GoogleQuickSearchBox:clear_shortcuts_prompt",
+    "QSB: Clear history": "GoogleQuickSearchBox:clear_shortcuts_agree", "QSB: Don't clear history": "GoogleQuickSearchBox:clear_shortcuts_disagree",
+    "QSB: Use My Location": "GoogleQuickSearchBox:use_location_title", "QSB: location summary": "GoogleQuickSearchBox:yes_agree_use_location",
+    "QSB: Search on google.com": "GoogleQuickSearchBox:use_google_com", "QSB: google.com summary": "GoogleQuickSearchBox:current_search_base_url_google_com",
+    "QSB: Terms of Service": "GoogleQuickSearchBox:settings_tos_title", "QSB: Open Source Licenses": "GoogleQuickSearchBox:license_activity_title",
     "QSB Apps": "ApplicationsProvider:search_label",
     "Names of installed applications": "ApplicationsProvider:settings_description",
     "QSB Play Books": "BooksTablet:main_activity_name",
@@ -336,16 +346,21 @@
   ];
   function gplus(ctx) {
     const {ui, lang, data} = ctx, sub = ui.gaSub || '';
+    // New post (post_fragment) and Settings (notifications_preferences.xml) are plus-post.js's; home_menu.xml's
+    // New post and the overflow (Settings, Send feedback, Sign out) are on the home and Stream bars.
+    const pp = ctx.plus && window.PlusPost?.render({...ctx.plus, bar: ({title, action}) => head('ga-gp-bar', 'google-plus', title, action || '', true)});
+    if (pp) return pp;
+    const newPost = icon('gpp-new', T(lang, 'New post'), 'ga-gp-ic_menu_new_post_action_bar');
     if (sub === 'stream') {
       const tab = ui.gaStream || 'All circles', plus = data.gaPlus || [];
       const posts = tab === 'Nearby' ? POSTS.slice(0, 1) : tab === "What's hot" ? POSTS.slice(2) : POSTS;
-      return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Stream'), icon('ga-unsupported', T(lang, 'New post'), 'ga-gp-ic_menu_new_post_action_bar'), true)}${tabs(['All circles', 'Nearby', "What's hot"].map(t => [t, T(lang, t)]), tab, 'ga-stream')}<div class="ga-scroll ga-gp-stream">${posts.map(p => `<article class="ga-post"><header><img src="${AVATAR.gplus}" alt=""><span><b>${e(p.name)}</b><small>${e(p.time)}</small></span></header><p>${e(p.text)}</p><footer><button class="ga-plus${plus.includes(p.id) ? ' on' : ''}" data-action="ga-plus" data-id="${p.id}">+${p.plus + (plus.includes(p.id) ? 1 : 0)}</button><span><img src="assets/ga-gp-ic_comment.png" alt=""> ${p.comments}</span></footer></article>`).join('')}</div></div>`;
+      return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Stream'), newPost + more(), true)}${tabs(['All circles', 'Nearby', "What's hot"].map(t => [t, T(lang, t)]), tab, 'ga-stream')}<div class="ga-scroll ga-gp-stream">${[...(tab === 'All circles' && ctx.plus ? window.PlusPost.posts(ctx.plus) : []), ...posts].map(p => `<article class="ga-post"><header><img src="${AVATAR.gplus}" alt=""><span><b>${e(p.name)}</b><small>${e(p.time)}</small></span></header><p>${e(p.text)}</p>${ctx.plus && p.mine ? window.PlusPost.place(ctx.plus, p) : ''}${p.photo != null && window.StockApps ? `<div class="ga-gp-photo">${StockApps.thumb(p.photo)}</div>` : ''}<footer><button class="ga-plus${plus.includes(p.id) ? ' on' : ''}" data-action="ga-plus" data-id="${p.id}">+${p.plus + (plus.includes(p.id) ? 1 : 0)}</button><span><img src="assets/ga-gp-ic_comment.png" alt=""> ${p.comments ?? 0}</span>${ctx.plus ? window.PlusPost.del(ctx.plus, p) : ''}</footer></article>`).join('')}</div>${window.PlusPost?.overlay(ctx.plus) || ''}</div>`;
     }
     if (sub === 'photos') return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Photos'), '', true)}<div class="ga-scroll ga-gp-photos"><h3>${e(T(lang, 'Your albums'))}</h3><div class="ga-grid">${(data.photos || []).map(p => `<span class="ga-photo" style="background:linear-gradient(135deg,${p.colors?.[0] || '#555'},${p.colors?.[2] || '#222'})"><em>${e(p.name)}</em></span>`).join('')}</div></div></div>`;
     if (sub === 'circles') return `<div class="app-view ga-app ga-gplus">${head('ga-gp-bar', 'google-plus', T(lang, 'Circles'), '', true)}<div class="ga-scroll">${(data.contacts || []).map(c => `<div class="ga-person"><img src="${AVATAR.gplus}" alt=""><b>${e(c.name)}</b></div>`).join('')}</div></div>`;
     // home_screen_*_icon_default (xhdpi 128 px) over the labels.
     const tile = (id, label, src) => `<button class="ga-gp-tile" data-action="ga-gp-open" data-id="${id}"><img src="assets/ga-gp-home_screen_${src}_icon_default.png" alt=""><b>${e(T(lang, label))}</b></button>`;
-    return `<div class="app-view ga-app ga-gplus ga-gp-home">${head('ga-gp-bar', 'google-plus', 'Google+')}<div class="ga-gp-grid">${tile('stream', 'Stream', 'stream')}${tile('photos', 'Photos', 'photos')}${tile('profile', 'Profile', 'profile')}${tile('circles', 'Circles', 'people')}${tile('messenger', 'Messenger', 'huddle')}${tile('games', 'Games', 'games')}</div></div>`;
+    return `<div class="app-view ga-app ga-gplus ga-gp-home">${head('ga-gp-bar', 'google-plus', 'Google+', newPost + more())}<div class="ga-gp-grid">${tile('stream', 'Stream', 'stream')}${tile('photos', 'Photos', 'photos')}${tile('profile', 'Profile', 'profile')}${tile('circles', 'Circles', 'people')}${tile('messenger', 'Messenger', 'huddle')}${tile('games', 'Games', 'games')}</div></div>`;
   }
 
   // ---- Google Talk ----
@@ -485,6 +500,10 @@
   function ytGo(ui, sub, extra = {}) { (ui.gaYtStack ||= []).push(Object.fromEntries(YT_STATE.map(k => [k, ui[k]]))); Object.assign(ui, {gaSub: sub, gaYtDialog: null, gaYtDrop: ''}, extra); }
   function back(ctx) {
     const {ui} = ctx;
+    if (ctx.view === 'search') {
+      if (ui.gaQsbDialog) ui.gaQsbDialog = ''; else if (['google', 'sources'].includes(ui.gaSub)) ui.gaSub = 'settings'; else if (ui.gaSub === 'licenses') ui.gaSub = 'google'; else if (ui.gaSub) ui.gaSub = ''; else return false;
+      ctx.render(); return true;
+    }
     // Play Movies: a dialog, Licenses, Settings, then offline mode.
     if (ctx.view === 'play-movies') {
       if (ui.gaMvDialog) ui.gaMvDialog = null; else if (ui.gaSub === 'mv-licenses') ui.gaSub = 'mv-settings'; else if (ui.gaSub) ui.gaSub = ''; else if (ui.gaMvOffline) ui.gaMvOffline = false; else return false;
@@ -694,7 +713,9 @@
         bk('ga-bk-aloud', ui.gaBkAloud ? 'Stop reading aloud' : 'Read aloud', {disabled: !globalThis.speechSynthesis}), bk('ga-unsupported', 'Help')];
     }
     // home.xml's overflow, then fragment_carousel.xml's: Make available offline is hidden while its panel shows.
+    if (ctx.view === 'google-plus') return ui.gppDraft || ui.gppPrefs ? [] : [item('gpp-settings', 'Settings'), item('ga-unsupported', 'Send feedback'), item('ga-unsupported', 'Sign out')];
     if (ctx.view === 'play-books') return [['ga-bk-refresh', 'Refresh'], ['ga-unsupported', 'Accounts'], ['ga-unsupported', 'Help'], ...(ui.gaBkOffline ? [] : [['ga-bk-offline', 'Make available offline']]), ctx.data?.gaBkView === 'list' ? ['ga-bk-view', 'View as carousel'] : ['ga-bk-view', 'View as list']].map(([action, key]) => ({action, title: BS(lang, key), id: ''}));
+    if (ctx.view === 'search') return [item('ga-qsb-page', 'QSB: Settings', 'settings'), item('ga-qsb-help', 'QSB: Help')];
     if (ctx.view === 'play-movies') return [item('ga-mv-offline', 'Manage offline rentals'), ...['Movies: Accounts'].map(key => item('ga-unsupported', key)), item('ga-mv-settings', 'Movies: Settings'), ...['Movies: Help', 'Movies: Contact us', 'Movies: Send feedback'].map(key => item('ga-unsupported', key))];
     // YouTube: each activity's own items, then menu.xml's Settings, Feedback and Help (YouTubeActivity's MenuHelper).
     if (ctx.view === 'youtube') {
@@ -892,6 +913,10 @@
     ['play-movies', 'QSB Play Movies', 'Rented Movies', true, 'assets/play-movies.png'],
     ['voice-search', 'QSB Voice Search', 'Voice Search history', false, 'assets/ga-vs-ic_launcher_voicesearch.png']
   ];
+  // GoogleSearchFragment's check boxes (Use Web History on, the others off) and the local Google domain that Search on
+  // google.com replaces.
+  const qsbPrefs = data => ({history: true, location: false, googleCom: false, ...(data.gaQsbPrefs || {})});
+  const LOCAL_DOMAINS = {hu: 'www.google.hu', de: 'www.google.de', fr: 'www.google.fr', es: 'www.google.es'};
   const sourceOn = (data, id) => data.gaQsbSources?.[id] ?? SOURCES.find(x => x[0] === id)[3];
   const sources = lang => [...SOURCES].sort((a, b) => T(lang, a[1]).localeCompare(T(lang, b[1]), lang));
   // [action, id, text1, text2] per item, the words of the query each starting a word of the text.
@@ -915,12 +940,33 @@
   function search(ctx) {
     const {lang, data, ui} = ctx, recent = data.gaSearches || ['nexus 4 release date', 'ice cream sandwich update', 'weather'];
     qsbCtx = ctx;
+    /* SearchSettingsActivity ("Google Search settings", preferences_headers.xml): Searchable items and Google Search.
+       GoogleSearchFragment (google_search_preferences.xml): the account (one here, so the ListPreference shows it), Use
+       Web History (on by default; its summary names the account), Manage Web History (the account's history page),
+       Clear on-device search history (OkCancelPreference over the recent queries), Use My Location and Search on
+       google.com (off by default; the latter names the local domain while on), Terms of Service (tos_url) and Open
+       Source Licenses (LicenseActivity over the APK's assets/licenses.txt). */
+    if (ui.gaSub === 'settings') {
+      const header = (id, title) => `<button class="ga-qsb-source ga-qsb-header" data-action="ga-qsb-page" data-id="${id}"><span><b>${e(title)}</b></span></button>`;
+      return `<div class="app-view ga-app ga-search ga-qsb-prefs">${head('ga-qsb-bar', 'search', T(lang, 'QSB: Google Search settings'), '', true)}<div class="ga-scroll">${header('sources', T(lang, 'Searchable items'))}${header('google', T(lang, 'QSB: Google Search'))}</div></div>`;
+    }
+    if (ui.gaSub === 'licenses') return `<div class="app-view ga-app ga-search ga-qsb-prefs">${head('ga-qsb-bar', 'search', T(lang, 'QSB: Open Source Licenses'), '', true)}<iframe class="ga-mv-licenses" src="assets/ga-qsb-licenses.html" title="${e(T(lang, 'QSB: Open Source Licenses'))}"></iframe></div>`;
+    if (ui.gaSub === 'google') {
+      const p = qsbPrefs(data), acc = ctx.account, fmt = (key, ...args) => AndroidStrings.format(T(lang, key), ...args);
+      const row = (action, title, summary = '', on) => `<button class="ga-qsb-source ga-qsb-row" data-action="${action}"${on === undefined ? '' : ` role="checkbox" aria-checked="${on}"`}><span><b>${e(title)}</b>${summary ? `<small>${e(summary)}</small>` : ''}</span>${on === undefined ? '' : `<i class="nwp-check${on ? ' on' : ''}"></i>`}</button>`;
+      const local = LOCAL_DOMAINS[String(lang).slice(0, 2)] || 'www.google.com';
+      const dialog = ui.gaQsbDialog === 'account'
+        ? `<button type="button" class="mps-scrim" data-action="ga-qsb-dialog" data-id="" aria-label="${e(T(lang, 'Cancel'))}"></button><div class="mps-dialog ga-qsb-dialog" role="dialog" aria-label="${e(T(lang, 'QSB: Google Account'))}"><h3>${e(T(lang, 'QSB: Google Account'))}</h3><div class="mps-choices"><button type="button" data-action="ga-qsb-dialog" data-id="" role="radio" aria-checked="true"><span>${e(acc)}</span><i class="mps-radio on"></i></button></div><div class="mps-buttons"><button data-action="ga-qsb-dialog" data-id="">${e(T(lang, 'Cancel'))}</button></div></div>`
+        : ui.gaQsbDialog === 'clear'
+        ? `<button type="button" class="mps-scrim" data-action="ga-qsb-dialog" data-id="" aria-label="${e(T(lang, 'Cancel'))}"></button><div class="mps-dialog ga-qsb-dialog" role="dialog" aria-label="${e(T(lang, 'QSB: Clear on-device search history'))}"><h3>${e(T(lang, 'QSB: Clear on-device search history'))}</h3><p>${e(T(lang, 'QSB: clear prompt'))}</p><div class="mps-buttons"><button data-action="ga-qsb-dialog" data-id="">${e(T(lang, "QSB: Don't clear history"))}</button><button data-action="ga-qsb-clear">${e(T(lang, 'QSB: Clear history'))}</button></div></div>` : '';
+      return `<div class="app-view ga-app ga-search ga-qsb-prefs mps-dark">${head('ga-qsb-bar', 'search', T(lang, 'QSB: Google Search'), '', true)}<div class="ga-scroll">${row('ga-qsb-account', T(lang, 'QSB: Google Account'), acc)}${row('ga-qsb-pref" data-id="history', T(lang, 'QSB: Use Web History'), fmt(p.history ? 'QSB: history on' : 'QSB: history off', acc), p.history)}${row('ga-qsb-manage', T(lang, 'QSB: Manage Web History'), fmt('QSB: manage summary', acc))}${row('ga-qsb-clear-ask', T(lang, 'QSB: Clear on-device search history'))}${row('ga-qsb-pref" data-id="location', T(lang, 'QSB: Use My Location'), T(lang, 'QSB: location summary'), p.location)}${row('ga-qsb-pref" data-id="googleCom', T(lang, 'QSB: Search on google.com'), p.googleCom && local !== 'www.google.com' ? fmt('QSB: google.com summary', local) : '', p.googleCom)}${row('ga-qsb-tos', T(lang, 'QSB: Terms of Service'))}${row('ga-qsb-licenses', T(lang, 'QSB: Open Source Licenses'))}</div>${dialog}</div>`;
+    }
     if (ui.gaSub === 'sources') {
       const rows = sources(lang).map(([id, title, summary, , icon]) => { const on = sourceOn(data, id); return `<button class="ga-qsb-source" data-action="ga-qsb-source" data-id="${id}" role="checkbox" aria-checked="${on}"><img src="${icon}" alt=""><span><b>${e(T(lang, title))}</b><small>${e(T(lang, summary))}</small></span><i class="nwp-check${on ? ' on' : ''}"></i></button>`; }).join('');
       return `<div class="app-view ga-app ga-search ga-qsb-prefs">${head('ga-qsb-bar', 'search', T(lang, 'Searchable items'), '', true)}<p class="ga-qsb-note">${e(T(lang, 'Choose what to search on the phone'))}</p><div class="ga-scroll">${rows}</div></div>`;
     }
     const q = ui.gaQsbQ || '';
-    return `<div class="app-view ga-app ga-search"><form class="ga-qsb" data-form="ga-search"><img src="assets/search.png" alt=""><input name="query" value="${e(q)}" autocomplete="off" placeholder="${e(T(lang, 'Google Search'))}" aria-label="${e(T(lang, 'Google Search'))}" data-ga-qsb><button type="submit" aria-label="Search"><img src="assets/ga-qsb-ic_search_normal.png" alt=""></button></form><div class="ga-scroll"><div class="ga-qsb-hits">${q ? suggestionRows(ctx, q) : ''}</div>${recent.map(r => `<button class="ga-suggest" data-action="ga-search-run" data-id="${e(r)}"><img src="assets/ga-qsb-ic_history_suggestion_normal.png" alt="">${e(r)}</button>`).join('')}<button class="ga-suggest ga-sources" data-action="ga-qsb-sources">${e(T(lang, 'Searchable items'))}</button></div></div>`;
+    return `<div class="app-view ga-app ga-search"><form class="ga-qsb" data-form="ga-search"><img src="assets/search.png" alt=""><input name="query" value="${e(q)}" autocomplete="off" placeholder="${e(T(lang, 'Google Search'))}" aria-label="${e(T(lang, 'Google Search'))}" data-ga-qsb><button type="submit" aria-label="Search"><img src="assets/ga-qsb-ic_search_normal.png" alt=""></button><button type="button" class="ga-qsb-menu" data-action="ga-menu" aria-label="${e(T(lang, 'QSB: Menu'))}"><img src="assets/ga-qsb-ic_overflow_normal.png" alt=""></button></form><div class="ga-scroll"><div class="ga-qsb-hits">${q ? suggestionRows(ctx, q) : ''}</div>${recent.map(r => `<button class="ga-suggest" data-action="ga-search-run" data-id="${e(r)}"><img src="assets/ga-qsb-ic_history_suggestion_normal.png" alt="">${e(r)}</button>`).join('')}</div></div>`;
   }
   // The suggestions follow the typed text.
   let qsbCtx = null;
@@ -1080,6 +1126,16 @@
       case 'ga-search-run': ctx.browse(id); break;
       // Google Search's searchable items and the suggestions they give.
       case 'ga-qsb-sources': ui.gaSub = 'sources'; ctx.render(); break;
+      case 'ga-qsb-page': ui.overlay = ''; ctx.renderOverlay(); ui.gaSub = id; ui.gaQsbDialog = ''; ctx.render(); break;
+      case 'ga-qsb-help': ui.overlay = ''; ctx.renderOverlay(); ctx.openUrl(`http://www.google.com/support/mobile/?hl=${String(ctx.lang).slice(0, 2)}`); break;
+      case 'ga-qsb-pref': (data.gaQsbPrefs ||= {})[id] = !qsbPrefs(data)[id]; ctx.save(); ctx.render(); break;
+      case 'ga-qsb-account': ui.gaQsbDialog = 'account'; ctx.render(); break;
+      case 'ga-qsb-clear-ask': ui.gaQsbDialog = 'clear'; ctx.render(); break;
+      case 'ga-qsb-dialog': ui.gaQsbDialog = id || ''; ctx.render(); break;
+      case 'ga-qsb-clear': data.gaSearches = []; ui.gaQsbDialog = ''; ctx.save(); ctx.render(); break;
+      case 'ga-qsb-manage': ctx.openUrl('https://www.google.com/history/edit'); break;
+      case 'ga-qsb-tos': ctx.openUrl('http://m.google.com/tos'); break;
+      case 'ga-qsb-licenses': ui.gaSub = 'licenses'; ctx.render(); break;
       case 'ga-qsb-source': (data.gaQsbSources ||= {})[id] = !sourceOn(data, id); ctx.save(); ctx.render(); break;
       case 'ga-qsb-app': ctx.openApp(id); break;
       case 'ga-qsb-book': ctx.openApp('play-books'); ui.gaBook = id; ui.gaSub = 'read'; ctx.render(); break;

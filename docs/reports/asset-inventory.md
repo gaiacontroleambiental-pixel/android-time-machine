@@ -18,13 +18,14 @@ From another release's image (the own image has no such file; to review): maguro
 
 ## 4.0.4 (maguro)
 
-copy: 493, same pixels: 146, resized: 135, own: 21, converted: 4, similar: 4, cropped: 2, generated: 1, not traced: 1
+copy: 495, same pixels: 146, resized: 135, own: 21, converted: 4, similar: 4, not traced: 2, cropped: 2, generated: 1
 
 From another release's image (the own image has no such file; to review): hammerhead 1, mako 2, passion 23 — the source column of the TSV names each.
 
 Not traced:
 
 - `versions/4.0.4/assets/camera-ic_settings_holo_light.png`
+- `versions/4.0.4/assets/ga-qsb-licenses.html`
 
 ## 4.3 (mako)
 

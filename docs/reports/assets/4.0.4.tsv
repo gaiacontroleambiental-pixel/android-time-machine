@@ -284,7 +284,10 @@ versions/4.0.4/assets/ga-mv-ic_manage_pin.png	e238cde53f206743	copy	maguro:/syst
 versions/4.0.4/assets/ga-mv-ic_menu_shop_holo_dark.png	e3508e32a5b3f012	copy	maguro:/system/app/Music2.apk!res/drawable-hdpi/ic_menu_shop_holo_dark.png	drawable-hdpi		e3508e32a5b3f012
 versions/4.0.4/assets/ga-mv-licenses.html	98b3a6326a8d6216	copy	maguro:/system/app/Videos.apk!assets/licenses.html			98b3a6326a8d6216
 versions/4.0.4/assets/ga-qsb-ic_history_suggestion_normal.png	7a200cfc428f10ab	copy	maguro:/system/app/GoogleQuickSearchBox.apk!res/drawable-xhdpi/ic_history_suggestion_normal.png	drawable-xhdpi		7a200cfc428f10ab
+versions/4.0.4/assets/ga-qsb-ic_overflow_normal.png	b0192b8dc17e0798	copy	maguro:/system/app/GoogleQuickSearchBox.apk!res/drawable-xhdpi/ic_overflow_normal.png	drawable-xhdpi		b0192b8dc17e0798
+versions/4.0.4/assets/ga-qsb-ic_overflow_pressed.png	b0192b8dc17e0798	copy	maguro:/system/app/GoogleQuickSearchBox.apk!res/drawable-xhdpi/ic_overflow_pressed.png	drawable-xhdpi		b0192b8dc17e0798
 versions/4.0.4/assets/ga-qsb-ic_search_normal.png	ba479db13beea1cc	copy	maguro:/system/app/GoogleQuickSearchBox.apk!res/drawable-xhdpi/ic_search_normal.png	drawable-xhdpi		ba479db13beea1cc
+versions/4.0.4/assets/ga-qsb-licenses.html	7fa4449de5d0344b	not traced				
 versions/4.0.4/assets/ga-spinner_48_inner_holo.png	37e040ce6f1069e9	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/spinner_48_inner_holo.png	drawable-xhdpi		37e040ce6f1069e9
 versions/4.0.4/assets/ga-spinner_48_outer_holo.png	18fb346454cdef0e	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/spinner_48_outer_holo.png	drawable-xhdpi		18fb346454cdef0e
 versions/4.0.4/assets/ga-tk-ic_audio_default_holo_dark.png	ac71b6a8a25dfa05	copy	maguro:/system/app/Talk.apk!res/drawable-xhdpi/ic_audio_default_holo_dark.png	drawable-xhdpi		ac71b6a8a25dfa05

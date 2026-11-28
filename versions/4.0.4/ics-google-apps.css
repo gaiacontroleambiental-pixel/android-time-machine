@@ -468,3 +468,13 @@
 .ga-holo-menu button{display:flex;align-items:center;justify-content:space-between;gap:calc(8 * var(--dp))}
 .ga-holo-menu button img{flex:none;width:calc(32 * var(--dp));height:calc(32 * var(--dp));margin:calc(-8 * var(--dp)) 0}
 .ga-holo-menu button:disabled{color:#ffffff4d}
+/* Google Search 1.4.1: the search plate's menu_button (ic_overflow), the settings headers and GoogleSearchFragment's rows
+   and dialogs. */
+.ga-qsb .ga-qsb-menu{width:calc(32 * var(--dp))}
+.ga-qsb .ga-qsb-menu img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.ga-qsb .ga-qsb-menu:active img{content:url('assets/ga-qsb-ic_overflow_pressed.png')}
+.screen .ga-qsb-header,.screen .ga-qsb-row{padding:calc(8 * var(--dp)) calc(8 * var(--dp)) calc(8 * var(--dp)) calc(16 * var(--dp))}
+.ga-qsb-row span,.ga-qsb-header span{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}
+.ga-qsb-row b,.ga-qsb-header b{font-weight:400;font-size:calc(18 * var(--dp))}
+.ga-qsb-row small{color:#aaa;font-size:calc(14 * var(--dp));margin-top:calc(2 * var(--dp))}
+.ga-qsb-dialog p{margin:0;padding:calc(12 * var(--dp)) calc(16 * var(--dp));white-space:pre-line}

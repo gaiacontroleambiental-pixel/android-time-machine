@@ -680,6 +680,34 @@ const icsSettingsCatchUp = async h => {
   h.check('a picked language is kept', JSON.stringify((await save()).inputPrefs?.subtypes) === '["en_US","en_GB"]');
 };
 
+// 4.0.4 Google Search 1.4.1 (T36): the search plate's menu (Settings, Help), the settings headers, GoogleSearchFragment's
+// rows and what they keep, Clear on-device search history emptying the recent queries, Back through the pages.
+const icsSearchSettings = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  await h.openApp('search');
+  await h.tap('#viewport .ga-qsb-menu');
+  h.check('the menu holds Settings and Help', await h.until(`[...document.querySelectorAll('.ga-holo-menu button')].map(b=>b.textContent).join()==='Settings,Help'`));
+  await h.tap('.ga-holo-menu [data-action="ga-qsb-page"]');
+  h.check('Google Search settings lists its two headers', await h.until(`/Google Search settings/.test(document.querySelector('#viewport .ga-bar h2')?.textContent || '') && [...document.querySelectorAll('#viewport .ga-qsb-header')].map(b=>b.innerText).join()==='Searchable items,Google Search'`));
+  await h.tap('#viewport .ga-qsb-header[data-id="sources"]');
+  h.check('Searchable items opens', await h.until(`document.querySelectorAll('#viewport [data-action="ga-qsb-source"]').length === 8`));
+  await h.key('Escape');
+  await h.tap('#viewport .ga-qsb-header[data-id="google"]');
+  h.check('Google Search shows the account and its eight rows', await h.until(`document.querySelectorAll('#viewport .ga-qsb-row').length === 8 && /icecream\.demo@gmail\.com/.test(document.querySelector('#viewport .ga-qsb-row')?.textContent || '')`));
+  await h.tap('#viewport [data-action="ga-qsb-pref"][data-id="history"]');
+  h.check('Use Web History turns off and says so', (await save()).gaQsbPrefs?.history === false && await h.until(`/^Show Web History/.test(document.querySelector('#viewport [data-id="history"] small')?.textContent || '')`));
+  await h.tap('#viewport [data-action="ga-qsb-pref"][data-id="location"]');
+  h.check('Use My Location turns on', (await save()).gaQsbPrefs?.location === true);
+  await h.tap('#viewport [data-action="ga-qsb-clear-ask"]');
+  h.check('Clear on-device search history asks first', await h.until(`/recently chosen suggestions/.test(document.querySelector('#viewport .ga-qsb-dialog')?.textContent || '')`));
+  await h.tap('#viewport .ga-qsb-dialog [data-action="ga-qsb-clear"]');
+  h.check('Clear history empties the recent queries', JSON.stringify((await save()).gaSearches) === '[]');
+  await h.tap('#viewport [data-action="ga-qsb-licenses"]');
+  h.check('Open Source Licenses shows the APK\'s notices', await h.until(`!!document.querySelector('#viewport iframe[src="assets/ga-qsb-licenses.html"]')`));
+  await h.key('Escape'); await h.key('Escape'); await h.key('Escape');
+  h.check('Back returns to the search with no recent queries', await h.until(`!!document.querySelector('#viewport .ga-qsb') && !document.querySelector('#viewport [data-action="ga-search-run"]')`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -1859,12 +1887,15 @@ const icsSearchableItems = async h => {
   h.check('People finds the contact', await h.until(`[...document.querySelectorAll('#viewport .ga-qsb-hit')].some(b => /Alex Morgan/.test(b.textContent))`));
   await h.type('#viewport [data-ga-qsb]', 'coffee');
   h.check('Messaging is off by default', await h.until(`!document.querySelector('#viewport .ga-qsb-hit')`));
-  await h.tap('#viewport [data-action="ga-qsb-sources"]');
-  h.check('Searchable items lists the sources', await h.until(`document.querySelectorAll('#viewport .ga-qsb-source').length === 8`));
+  // The search plate's menu › Settings › Searchable items (SearchSettingsActivity's first header).
+  await h.tap('#viewport .ga-qsb-menu');
+  await h.tap('.ga-holo-menu [data-action="ga-qsb-page"]');
+  await h.tap('#viewport .ga-qsb-header[data-id="sources"]');
+  h.check('Searchable items lists the sources', await h.until(`document.querySelectorAll('#viewport [data-action="ga-qsb-source"]').length === 8`));
   await h.tap('#viewport .ga-qsb-source[data-id="messaging"]');
   await h.tap('#viewport .ga-qsb-source[data-id="people"]');
   h.check('the choices are kept', JSON.stringify(await store(h, 'gaQsbSources')) === JSON.stringify({messaging: true, people: false}));
-  await h.key('Escape');
+  await h.key('Escape'); await h.key('Escape');
   await h.type('#viewport [data-ga-qsb]', 'coffee');
   h.check('Messaging now finds the message', await h.until(`[...document.querySelectorAll('#viewport .ga-qsb-hit')].some(b => /coffee/.test(b.textContent))`));
   await h.type('#viewport [data-ga-qsb]', 'alex');
@@ -3958,6 +3989,7 @@ const CASES = [
   {id: 'T33', version: '4.0.4', name: 'Clock › alarm list menu, Settings, default ringtone, volume key snooze', run: icsClockSettings},
   {id: 'T34', version: '4.0.4', name: 'Gallery › cluster spinner, Group by, Set picture as (Wallpaper, Contact photo)', run: icsGallery},
   {id: 'T35', version: '4.0.4', name: 'Settings › Install from storage, Location & Google search, Use system language, Wi-Fi direct', run: icsSettingsCatchUp},
+  {id: 'T36', version: '4.0.4', name: 'Google Search › menu, Searchable items, Google Search settings, Clear history', run: icsSearchSettings},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

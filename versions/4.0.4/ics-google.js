@@ -87,7 +87,7 @@
       // Talk: an open dialog first; Friend info returns to its chat, Blocked friends to Talk settings.
       if (ui.view === 'talk' && (ui.gaTkDialog || ui.gaSub === 'info' || ui.gaSub === 'blocked')) { if (ui.gaTkDialog) ui.gaTkDialog = null; else ui.gaSub = ui.gaSub === 'info' ? 'chat' : 'settings'; render(); return true; }
       if (ui.view === 'google-plus' && !ui.overlay && PlusPost.back(ui)) { render(); return true; }
-      if ((ui.view === 'youtube' || ui.view === 'play-movies' || ui.view === 'play-books') && !ui.overlay && ICSGoogleApps.back(googleAppsContext())) return true;
+      if ((ui.view === 'youtube' || ui.view === 'play-movies' || ui.view === 'play-books' || ui.view === 'search') && !ui.overlay && ICSGoogleApps.back(googleAppsContext())) return true;
       if (ICSGoogleApps.APPS.includes(ui.view) && ui.gaSub) { ui.gaSub = ''; render(); return true; }
       return false;
     },

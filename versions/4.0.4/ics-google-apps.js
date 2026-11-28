@@ -241,6 +241,27 @@
     "Google Search": {"res": "GoogleQuickSearchBox:google_search_hint", "hu": "Google Keresés", "de": "Google-Suche", "fr": "Recherche Google", "es": "Búsqueda de Google"},
     "Searchable items": {"res": "GoogleQuickSearchBox:search_sources", "hu": "Kereshető elemek", "de": "Durchsuchbare Elemente", "fr": "Sources", "es": "Elementos de búsqueda"},
     "Choose what to search on the phone": {"res": "GoogleQuickSearchBox:search_sources_summary", "hu": "Válassza ki, mire szeretne keresni a telefonján", "de": "Auswahl für die Suche auf dem Telefon", "fr": "Sélectionner les sources à explorer sur le téléphone lors d'une recherche", "es": "Elegir lo que se quiere buscar en el teléfono"},
+    "QSB: Menu": {"res": "GoogleQuickSearchBox:accessibility_menu_button", "hu": "Menü", "de": "Menü", "fr": "Menu", "es": "Menú", "en": "Menu"},
+    "QSB: Settings": {"res": "GoogleQuickSearchBox:menu_settings", "hu": "Beállítások", "de": "Einstellungen", "fr": "Paramètres", "es": "Ajustes", "en": "Settings"},
+    "QSB: Help": {"res": "GoogleQuickSearchBox:menu_help", "hu": "Súgó", "de": "Hilfe", "fr": "Aide", "es": "Ayuda", "en": "Help"},
+    "QSB: Google Search settings": {"res": "GoogleQuickSearchBox:search_settings", "hu": "Google Keresés beállításai", "de": "Google-Sucheinstellungen", "fr": "Param. Recherche Google", "es": "Ajustes búsqueda Google", "en": "Google Search settings"},
+    "QSB: Google Search": {"res": "GoogleQuickSearchBox:google_settings_category_title", "hu": "Google Keresés", "de": "Google-Suche", "fr": "Recherche Google", "es": "Búsqueda de Google", "en": "Google Search"},
+    "QSB: Google Account": {"res": "GoogleQuickSearchBox:select_google_account", "hu": "Google Fiók", "de": "Google-Konto", "fr": "Compte Google", "es": "Cuenta de Google", "en": "Google Account"},
+    "QSB: Use Web History": {"res": "GoogleQuickSearchBox:search_history", "hu": "Internetes előzmények használata", "de": "Webprotokoll verwenden", "fr": "Activer/Désactiver l'historique Web", "es": "Utilizar historial web", "en": "Use Web History"},
+    "QSB: history on": {"res": "GoogleQuickSearchBox:search_history_summary_enabled", "hu": "%1$s internetes előzményjavaslatai megjelenítve", "de": "Vorschläge des Webprotokolls von %1$s werden angezeigt.", "fr": "Affichage des suggestions de l'historique Web de %1$s activé", "es": "Mostrando sugerencias del Historial web de %1$s", "en": "Showing Web History suggestions from %1$s"},
+    "QSB: history off": {"res": "GoogleQuickSearchBox:search_history_summary_disabled", "hu": "%1$s internetes előzményjavaslatainak megjelenítése", "de": "Vorschläge des Webprotokolls von %1$s anzeigen", "fr": "Afficher les suggestions de l'historique Web de %1$s", "es": "Mostrar sugerencias del Historial web de %1$s", "en": "Show Web History suggestions from %1$s"},
+    "QSB: Manage Web History": {"res": "GoogleQuickSearchBox:manage_search_history", "hu": "Internetes előzmények kezelése", "de": "Webprotokoll verwalten", "fr": "Gérer l'historique Web", "es": "Administrar historial web", "en": "Manage Web History"},
+    "QSB: manage summary": {"res": "GoogleQuickSearchBox:manage_search_history_summary", "hu": "Jelentkezzen be a(z) %1$s fiókkal a böngészőbe, és nyissa meg az Internetes előzményeket az elemek kezeléséhez", "de": "Melden Sie sich als %1$s im Browser an und öffnen Sie das Webprotokoll zum Pausieren, Löschen oder Entfernen einzelner Einträge.", "fr": "Se connecter à %1$s dans le navigateur et ouvrir l'historique Web pour interrompre, supprimer ou retirer des éléments", "es": "Inicia sesión como %1$s en el navegador y abre el Historial web para pausar o eliminar elementos individuales.", "en": "Sign in as %1$s in the Browser and open Web History to pause, delete or remove individual items."},
+    "QSB: Clear on-device search history": {"res": "GoogleQuickSearchBox:clear_shortcuts", "hu": "Keresési előzmények törlése", "de": "Suchverlauf auf Gerät löschen", "fr": "Effacer historique recherche", "es": "Borrar historial de búsqueda", "en": "Clear on-device search history"},
+    "QSB: clear prompt": {"res": "GoogleQuickSearchBox:clear_shortcuts_prompt", "hu": "Ezzel törli a legutóbb kiválasztott javaslatokat az eszközön található tartalmakból és alkalmazásokból.\n\n(A böngésző előzményeinek törléséhez használja a böngészőbeállításokat)", "de": "Hiermit wird der Verlauf der kürzlich gewählten Vervollständigungen für Inhalte und Apps auf diesem Gerät gelöscht.\n\nDen Verlauf des Browsers löschen Sie in den Browser-Einstellungen.", "fr": "Cette action effacera l'historique des suggestions récemment sélectionnées pour le contenu et les applications de cet appareil.\n\nPour supprimer l'historique du navigateur, accédez à ses paramètres.", "es": "Se borrará el historial de últimas sugerencias de contenido y aplicaciones seleccionadas en este dispositivo.\n\n(Para eliminar el historial del navegador, utiliza la configuración del navegador).", "en": "This will clear the history of recently chosen suggestions for content and apps on this device.\n\n(To delete the Browser’s history, use the Browser’s settings)"},
+    "QSB: Clear history": {"res": "GoogleQuickSearchBox:clear_shortcuts_agree", "hu": "Előzmények törlése", "de": "Verlauf löschen", "fr": "Effacer l'historique", "es": "Borrar historial", "en": "Clear history"},
+    "QSB: Don't clear history": {"res": "GoogleQuickSearchBox:clear_shortcuts_disagree", "hu": "Ne törölje az előzményeket", "de": "Verlauf nicht löschen", "fr": "Ne pas effacer l'historique", "es": "No borrar historial", "en": "Don't clear history"},
+    "QSB: Use My Location": {"res": "GoogleQuickSearchBox:use_location_title", "hu": "Saját pozíció használata", "de": "Standort verwenden", "fr": "Utiliser Ma position", "es": "Utilizar Mi ubicación", "en": "Use My Location"},
+    "QSB: location summary": {"res": "GoogleQuickSearchBox:yes_agree_use_location", "hu": "Google keresési találatok és egyéb Google-szolgáltatások használata Saját pozícióval", "de": "Meinen Standort für Google-Suchergebnisse und andere Google-Dienste verwenden", "fr": "Utiliser ma position pour les résultats de recherche Google et les autres services Google", "es": "Utilizar Mi ubicación para la búsqueda de Google y otros servicios", "en": "Use My Location for Google Search results and other Google services"},
+    "QSB: Search on google.com": {"res": "GoogleQuickSearchBox:use_google_com", "hu": "Keresés itt: google.com", "de": "Auf google.com suchen", "fr": "Recherche sur google.com", "es": "Buscar en google.com", "en": "Search on google.com"},
+    "QSB: google.com summary": {"res": "GoogleQuickSearchBox:current_search_base_url_google_com", "hu": "A www.google.com címet használja a helyi domain helyett (%1$s)", "de": "Statt Ihrer lokalen Domain (%1$s) wird www.google.com verwendet.", "fr": "Utilisation de www.google.com au lieu de votre domaine local (%1$s)", "es": "Se está utilizando www.google.com en lugar de tu dominio local (%1$s).", "en": "Using www.google.com instead of your local domain (%1$s)"},
+    "QSB: Terms of Service": {"res": "GoogleQuickSearchBox:settings_tos_title", "hu": "Általános Szerződési Feltételek", "de": "Nutzungsbedingungen", "fr": "Conditions d'utilisation", "es": "Condiciones del servicio", "en": "Terms of Service"},
+    "QSB: Open Source Licenses": {"res": "GoogleQuickSearchBox:license_activity_title", "hu": "Nyílt forráskódú licencek", "de": "Open-Source-Lizenzen", "fr": "Licences Open Source", "es": "Licencias de software libre", "en": "Open Source Licenses"},
     "QSB Apps": {"res": "ApplicationsProvider:search_label", "hu": "Alkalmazások", "de": "Apps", "fr": "Applications", "es": "Aplicaciones", "en": "Apps"},
     "Names of installed applications": {"res": "ApplicationsProvider:settings_description", "hu": "A telepített alkalmazások nevei", "de": "Namen der installierten Apps", "fr": "Noms des applications installées", "es": "Nombres de aplicaciones instaladas"},
     "QSB Play Books": {"res": "BooksTablet:main_activity_name", "hu": "Play Könyvek", "de": "Play Books", "fr": "Play Livres", "es": "Play Books", "en": "Play Books"},
@@ -501,6 +522,10 @@
   function ytGo(ui, sub, extra = {}) { (ui.gaYtStack ||= []).push(Object.fromEntries(YT_STATE.map(k => [k, ui[k]]))); Object.assign(ui, {gaSub: sub, gaYtDialog: null, gaYtDrop: ''}, extra); }
   function back(ctx) {
     const {ui} = ctx;
+    if (ctx.view === 'search') {
+      if (ui.gaQsbDialog) ui.gaQsbDialog = ''; else if (['google', 'sources'].includes(ui.gaSub)) ui.gaSub = 'settings'; else if (ui.gaSub === 'licenses') ui.gaSub = 'google'; else if (ui.gaSub) ui.gaSub = ''; else return false;
+      ctx.render(); return true;
+    }
     // Play Movies: a dialog, Licenses, Settings, then offline mode.
     if (ctx.view === 'play-movies') {
       if (ui.gaMvDialog) ui.gaMvDialog = null; else if (ui.gaSub === 'mv-licenses') ui.gaSub = 'mv-settings'; else if (ui.gaSub) ui.gaSub = ''; else if (ui.gaMvOffline) ui.gaMvOffline = false; else return false;
@@ -712,6 +737,7 @@
     // home.xml's overflow, then fragment_carousel.xml's: Make available offline is hidden while its panel shows.
     if (ctx.view === 'google-plus') return ui.gppDraft || ui.gppPrefs ? [] : [item('gpp-settings', 'Settings'), item('ga-unsupported', 'Send feedback'), item('ga-unsupported', 'Sign out')];
     if (ctx.view === 'play-books') return [['ga-bk-refresh', 'Refresh'], ['ga-unsupported', 'Accounts'], ['ga-unsupported', 'Help'], ...(ui.gaBkOffline ? [] : [['ga-bk-offline', 'Make available offline']]), ctx.data?.gaBkView === 'list' ? ['ga-bk-view', 'View as carousel'] : ['ga-bk-view', 'View as list']].map(([action, key]) => ({action, title: BS(lang, key), id: ''}));
+    if (ctx.view === 'search') return [item('ga-qsb-page', 'QSB: Settings', 'settings'), item('ga-qsb-help', 'QSB: Help')];
     if (ctx.view === 'play-movies') return [item('ga-mv-offline', 'Manage offline rentals'), ...['Movies: Accounts'].map(key => item('ga-unsupported', key)), item('ga-mv-settings', 'Movies: Settings'), ...['Movies: Help', 'Movies: Contact us', 'Movies: Send feedback'].map(key => item('ga-unsupported', key))];
     // YouTube: each activity's own items, then menu.xml's Settings, Feedback and Help (YouTubeActivity's MenuHelper).
     if (ctx.view === 'youtube') {
@@ -909,6 +935,10 @@
     ['play-movies', 'QSB Play Movies', 'Rented Movies', true, 'assets/play-movies.png'],
     ['voice-search', 'QSB Voice Search', 'Voice Search history', false, 'assets/ga-vs-ic_launcher_voicesearch.png']
   ];
+  // GoogleSearchFragment's check boxes (Use Web History on, the others off) and the local Google domain that Search on
+  // google.com replaces.
+  const qsbPrefs = data => ({history: true, location: false, googleCom: false, ...(data.gaQsbPrefs || {})});
+  const LOCAL_DOMAINS = {hu: 'www.google.hu', de: 'www.google.de', fr: 'www.google.fr', es: 'www.google.es'};
   const sourceOn = (data, id) => data.gaQsbSources?.[id] ?? SOURCES.find(x => x[0] === id)[3];
   const sources = lang => [...SOURCES].sort((a, b) => T(lang, a[1]).localeCompare(T(lang, b[1]), lang));
   // [action, id, text1, text2] per item, the words of the query each starting a word of the text.
@@ -932,12 +962,33 @@
   function search(ctx) {
     const {lang, data, ui} = ctx, recent = data.gaSearches || ['nexus 4 release date', 'ice cream sandwich update', 'weather'];
     qsbCtx = ctx;
+    /* SearchSettingsActivity ("Google Search settings", preferences_headers.xml): Searchable items and Google Search.
+       GoogleSearchFragment (google_search_preferences.xml): the account (one here, so the ListPreference shows it), Use
+       Web History (on by default; its summary names the account), Manage Web History (the account's history page),
+       Clear on-device search history (OkCancelPreference over the recent queries), Use My Location and Search on
+       google.com (off by default; the latter names the local domain while on), Terms of Service (tos_url) and Open
+       Source Licenses (LicenseActivity over the APK's assets/licenses.txt). */
+    if (ui.gaSub === 'settings') {
+      const header = (id, title) => `<button class="ga-qsb-source ga-qsb-header" data-action="ga-qsb-page" data-id="${id}"><span><b>${e(title)}</b></span></button>`;
+      return `<div class="app-view ga-app ga-search ga-qsb-prefs">${head('ga-qsb-bar', 'search', T(lang, 'QSB: Google Search settings'), '', true)}<div class="ga-scroll">${header('sources', T(lang, 'Searchable items'))}${header('google', T(lang, 'QSB: Google Search'))}</div></div>`;
+    }
+    if (ui.gaSub === 'licenses') return `<div class="app-view ga-app ga-search ga-qsb-prefs">${head('ga-qsb-bar', 'search', T(lang, 'QSB: Open Source Licenses'), '', true)}<iframe class="ga-mv-licenses" src="assets/ga-qsb-licenses.html" title="${e(T(lang, 'QSB: Open Source Licenses'))}"></iframe></div>`;
+    if (ui.gaSub === 'google') {
+      const p = qsbPrefs(data), acc = ctx.account, fmt = (key, ...args) => AndroidStrings.format(T(lang, key), ...args);
+      const row = (action, title, summary = '', on) => `<button class="ga-qsb-source ga-qsb-row" data-action="${action}"${on === undefined ? '' : ` role="checkbox" aria-checked="${on}"`}><span><b>${e(title)}</b>${summary ? `<small>${e(summary)}</small>` : ''}</span>${on === undefined ? '' : `<i class="nwp-check${on ? ' on' : ''}"></i>`}</button>`;
+      const local = LOCAL_DOMAINS[String(lang).slice(0, 2)] || 'www.google.com';
+      const dialog = ui.gaQsbDialog === 'account'
+        ? `<button type="button" class="mps-scrim" data-action="ga-qsb-dialog" data-id="" aria-label="${e(T(lang, 'Cancel'))}"></button><div class="mps-dialog ga-qsb-dialog" role="dialog" aria-label="${e(T(lang, 'QSB: Google Account'))}"><h3>${e(T(lang, 'QSB: Google Account'))}</h3><div class="mps-choices"><button type="button" data-action="ga-qsb-dialog" data-id="" role="radio" aria-checked="true"><span>${e(acc)}</span><i class="mps-radio on"></i></button></div><div class="mps-buttons"><button data-action="ga-qsb-dialog" data-id="">${e(T(lang, 'Cancel'))}</button></div></div>`
+        : ui.gaQsbDialog === 'clear'
+        ? `<button type="button" class="mps-scrim" data-action="ga-qsb-dialog" data-id="" aria-label="${e(T(lang, 'Cancel'))}"></button><div class="mps-dialog ga-qsb-dialog" role="dialog" aria-label="${e(T(lang, 'QSB: Clear on-device search history'))}"><h3>${e(T(lang, 'QSB: Clear on-device search history'))}</h3><p>${e(T(lang, 'QSB: clear prompt'))}</p><div class="mps-buttons"><button data-action="ga-qsb-dialog" data-id="">${e(T(lang, "QSB: Don't clear history"))}</button><button data-action="ga-qsb-clear">${e(T(lang, 'QSB: Clear history'))}</button></div></div>` : '';
+      return `<div class="app-view ga-app ga-search ga-qsb-prefs mps-dark">${head('ga-qsb-bar', 'search', T(lang, 'QSB: Google Search'), '', true)}<div class="ga-scroll">${row('ga-qsb-account', T(lang, 'QSB: Google Account'), acc)}${row('ga-qsb-pref" data-id="history', T(lang, 'QSB: Use Web History'), fmt(p.history ? 'QSB: history on' : 'QSB: history off', acc), p.history)}${row('ga-qsb-manage', T(lang, 'QSB: Manage Web History'), fmt('QSB: manage summary', acc))}${row('ga-qsb-clear-ask', T(lang, 'QSB: Clear on-device search history'))}${row('ga-qsb-pref" data-id="location', T(lang, 'QSB: Use My Location'), T(lang, 'QSB: location summary'), p.location)}${row('ga-qsb-pref" data-id="googleCom', T(lang, 'QSB: Search on google.com'), p.googleCom && local !== 'www.google.com' ? fmt('QSB: google.com summary', local) : '', p.googleCom)}${row('ga-qsb-tos', T(lang, 'QSB: Terms of Service'))}${row('ga-qsb-licenses', T(lang, 'QSB: Open Source Licenses'))}</div>${dialog}</div>`;
+    }
     if (ui.gaSub === 'sources') {
       const rows = sources(lang).map(([id, title, summary, , icon]) => { const on = sourceOn(data, id); return `<button class="ga-qsb-source" data-action="ga-qsb-source" data-id="${id}" role="checkbox" aria-checked="${on}"><img src="${icon}" alt=""><span><b>${e(T(lang, title))}</b><small>${e(T(lang, summary))}</small></span><i class="nwp-check${on ? ' on' : ''}"></i></button>`; }).join('');
       return `<div class="app-view ga-app ga-search ga-qsb-prefs">${head('ga-qsb-bar', 'search', T(lang, 'Searchable items'), '', true)}<p class="ga-qsb-note">${e(T(lang, 'Choose what to search on the phone'))}</p><div class="ga-scroll">${rows}</div></div>`;
     }
     const q = ui.gaQsbQ || '';
-    return `<div class="app-view ga-app ga-search"><form class="ga-qsb" data-form="ga-search"><img src="assets/search.png" alt=""><input name="query" value="${e(q)}" autocomplete="off" placeholder="${e(T(lang, 'Google Search'))}" aria-label="${e(T(lang, 'Google Search'))}" data-ga-qsb><button type="submit" aria-label="Search"><img src="assets/ga-qsb-ic_search_normal.png" alt=""></button></form><div class="ga-scroll"><div class="ga-qsb-hits">${q ? suggestionRows(ctx, q) : ''}</div>${recent.map(r => `<button class="ga-suggest" data-action="ga-search-run" data-id="${e(r)}"><img src="assets/ga-qsb-ic_history_suggestion_normal.png" alt="">${e(r)}</button>`).join('')}<button class="ga-suggest ga-sources" data-action="ga-qsb-sources">${e(T(lang, 'Searchable items'))}</button></div></div>`;
+    return `<div class="app-view ga-app ga-search"><form class="ga-qsb" data-form="ga-search"><img src="assets/search.png" alt=""><input name="query" value="${e(q)}" autocomplete="off" placeholder="${e(T(lang, 'Google Search'))}" aria-label="${e(T(lang, 'Google Search'))}" data-ga-qsb><button type="submit" aria-label="Search"><img src="assets/ga-qsb-ic_search_normal.png" alt=""></button><button type="button" class="ga-qsb-menu" data-action="ga-menu" aria-label="${e(T(lang, 'QSB: Menu'))}"><img src="assets/ga-qsb-ic_overflow_normal.png" alt=""></button></form><div class="ga-scroll"><div class="ga-qsb-hits">${q ? suggestionRows(ctx, q) : ''}</div>${recent.map(r => `<button class="ga-suggest" data-action="ga-search-run" data-id="${e(r)}"><img src="assets/ga-qsb-ic_history_suggestion_normal.png" alt="">${e(r)}</button>`).join('')}</div></div>`;
   }
   // The suggestions follow the typed text.
   let qsbCtx = null;
@@ -1097,6 +1148,16 @@
       case 'ga-search-run': ctx.browse(id); break;
       // Google Search's searchable items and the suggestions they give.
       case 'ga-qsb-sources': ui.gaSub = 'sources'; ctx.render(); break;
+      case 'ga-qsb-page': ui.overlay = ''; ctx.renderOverlay(); ui.gaSub = id; ui.gaQsbDialog = ''; ctx.render(); break;
+      case 'ga-qsb-help': ui.overlay = ''; ctx.renderOverlay(); ctx.openUrl(`http://www.google.com/support/mobile/?hl=${String(ctx.lang).slice(0, 2)}`); break;
+      case 'ga-qsb-pref': (data.gaQsbPrefs ||= {})[id] = !qsbPrefs(data)[id]; ctx.save(); ctx.render(); break;
+      case 'ga-qsb-account': ui.gaQsbDialog = 'account'; ctx.render(); break;
+      case 'ga-qsb-clear-ask': ui.gaQsbDialog = 'clear'; ctx.render(); break;
+      case 'ga-qsb-dialog': ui.gaQsbDialog = id || ''; ctx.render(); break;
+      case 'ga-qsb-clear': data.gaSearches = []; ui.gaQsbDialog = ''; ctx.save(); ctx.render(); break;
+      case 'ga-qsb-manage': ctx.openUrl('https://www.google.com/history/edit'); break;
+      case 'ga-qsb-tos': ctx.openUrl('http://m.google.com/tos'); break;
+      case 'ga-qsb-licenses': ui.gaSub = 'licenses'; ctx.render(); break;
       case 'ga-qsb-source': (data.gaQsbSources ||= {})[id] = !sourceOn(data, id); ctx.save(); ctx.render(); break;
       case 'ga-qsb-app': ctx.openApp(id); break;
       case 'ga-qsb-book': ctx.openApp('play-books'); ui.gaBook = id; ui.gaSub = 'read'; ctx.render(); break;
