@@ -18,3 +18,7 @@
 
 /* Preference summaries keep their line breaks as the TextView does (About phone's kernel version is three lines). */
 .settings-app .sx-page .row-copy small{white-space:pre-line}
+/* ZonePicker (4.0): the overflow in the action bar and its one sort item; the chosen zone in Holo blue. */
+.sx-zone-more{width:calc(48 * var(--dp));height:calc(48 * var(--dp));border:0;background:none}
+.sx-zone-more img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.sx-zone[aria-pressed="true"] .row-copy{color:#33b5e5}

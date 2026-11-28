@@ -915,6 +915,46 @@ const icsMoviesRentals = async h => {
   h.check('and opens it in Play Movies', await h.until(`/Paper Planes/.test(document.querySelector('#viewport .ga-mv-popup h3')?.textContent || '')`));
 };
 
+// 4.0.4 ICS-only extras (T42): the alarm list's long-press menu (Turn alarm off, Edit alarm, Delete alarm with its
+// question), Date & time's Set date through DatePickerDialog, and ZonePicker with its sort and the chosen zone.
+const icsClockDateZone = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const act = (a, id = '') => h.ev(`(()=>{const el=document.createElement('button');el.dataset.action=${JSON.stringify(a)};el.dataset.id=${JSON.stringify(id)};document.querySelector('#viewport').firstElementChild.append(el);el.click();el.remove();return 1})()`);
+  await h.openApp('clock');
+  await h.tap('#viewport [data-action="clock-alarms"]');
+  await h.until(`!!document.querySelector('#viewport [data-alarm-hold]')`);
+  const count = await h.ev(`document.querySelectorAll('#viewport [data-alarm-hold]').length`), first = await h.ev(`document.querySelector('#viewport [data-alarm-hold]').dataset.alarmHold`);
+  await h.ev(`(()=>{const el=document.querySelector('#viewport [data-alarm-hold]');el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));return 1})()`);
+  h.check('a long press opens the alarm\'s menu under its time', await h.until(`document.querySelectorAll('.desk-ctx-list button').length === 3 && !!document.querySelector('.desk-ctx-head b')?.textContent`));
+  const on = await h.ev(`/btn_check_on/.test(document.querySelector('#viewport [data-alarm-hold] .desk-alarm-toggle img')?.src || '')`);
+  h.check('it reads Turn alarm off for an alarm that is on', await h.ev(`document.querySelector('.desk-ctx-list [data-action="alarm-ctx-toggle"]').textContent`) === (on ? 'Turn alarm off' : 'Turn alarm on'));
+  await h.tap('.desk-ctx-list [data-action="alarm-ctx-toggle"]');
+  h.check('the toggle switches the alarm', ((await save()).alarms || []).find(a => String(a.id) === first)?.enabled === !on);
+  await h.ev(`(()=>{const el=document.querySelector('#viewport [data-alarm-hold]');el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));return 1})()`);
+  await h.tap('.desk-ctx-list [data-action="alarm-ctx-delete"]');
+  h.check('Delete alarm asks first', await h.until(`/Delete this alarm\?/.test(document.querySelector('.desk-dialog p')?.textContent || '')`));
+  await h.tap('[data-action="alarm-ctx-delete-ok"]');
+  h.check('OK deletes it', await h.until(`document.querySelectorAll('#viewport [data-alarm-hold]').length === ${count - 1}`));
+  await h.openApp('settings');
+  await act('settings-sub', 'date');
+  await h.until(`!!document.querySelector('#viewport [data-id="autoTime"]')`);
+  if (await h.ev(`document.querySelector('#viewport [data-id="autoTime"]').getAttribute('aria-checked') === 'true'`)) await h.tap('#viewport [data-id="autoTime"]');
+  const year = Number(await h.ev(`new Date().getFullYear()`));
+  await h.tap('#viewport [data-action="sx-pick"][data-id="date"]');
+  h.check('Set date opens DatePickerDialog', await h.until(`!!document.querySelector('.icpk-pickers')`));
+  await act('icpk-step', 'year:1');
+  await h.tap('[data-action="sx-pick-set"]');
+  h.check('Set moves the phone\'s date a year on', await h.until(`!document.querySelector('.icpk-pickers')`) && await h.until(`(document.querySelector('#viewport [data-action="sx-pick"][data-id="date"]')?.textContent || '').includes('${year + 1}')`));
+  if (await h.ev(`document.querySelector('#viewport [data-id="autoZone"]').getAttribute('aria-checked') === 'true'`)) await h.tap('#viewport [data-id="autoZone"]');
+  await h.tap('#viewport [data-action="settings-sub"][data-id="zone-picker"]');
+  h.check('Select time zone opens ZonePicker by offset', await h.until(`document.querySelectorAll('#viewport .sx-zone').length === 84 && /GMT-1[01]:00/.test(document.querySelector('#viewport .sx-zone small')?.textContent || '')`));
+  await h.tap('#viewport .sx-zone-more');
+  await h.tap('[data-action="sx-zone-sort"]');
+  h.check('Sort alphabetically sorts by name', await h.until(`(()=>{const n=[...document.querySelectorAll('#viewport .sx-zone .row-copy')].map(x=>x.firstChild.textContent);return n.length===84&&n.every((x,i)=>!i||n[i-1].localeCompare(x)<=0)})()`));
+  await h.tap('#viewport .sx-zone[data-id="Asia/Tokyo"]');
+  h.check('a zone is chosen and Date & time shows it', (await save()).settings?.timeZone === 'Asia/Tokyo' && await h.until(`!!document.querySelector('#viewport [data-id="autoTime"]')`));
+};
+
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
 // Contacts' Import/export (T11): Export to storage asks first and Cancel writes nothing; OK writes 00001.vcf; a deleted
 // contact comes back from the card with its fields and nobody is duplicated; with two cards "Import all" still does
@@ -4202,6 +4242,7 @@ const CASES = [
   {id: 'T39', version: '4.0.4', name: 'Play Books › book popup: About, Make available offline, Remove', run: icsBooksPopup},
   {id: 'T40', version: '4.0.4', name: 'Gmail Help, Talk status and picture, Google+ Refresh, Earth Clear Search Results', run: icsSmallCatchUps},
   {id: 'T41', version: '4.0.4', name: 'Play Movies › rentals, Watch, begin / resume, pin, Google Search', run: icsMoviesRentals},
+  {id: 'T42', version: '4.0.4', name: 'Clock alarm long-press menu, Set date picker, ZonePicker', run: icsClockDateZone},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

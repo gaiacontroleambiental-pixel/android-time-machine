@@ -71,6 +71,9 @@
           ui.overlay='';render();{const message=ICSDeskClock.snoozeMessage(new Date(alarm?.snoozedUntil||deviceDate().getTime()+minutes*60000),{hour24:!!data.settings.hour24,locale:i18n.locale()},minutes);if(message)toast(message);}break;
         }
         case 'alarm-dismiss': ui.overlay=''; render(); break;
+        case 'alarm-ctx-toggle': { const alarm = data.alarms.find(item => item.id === Number(id)); if (alarm) { alarm.enabled = !ICSDeskClock.normalize(alarm).enabled; delete alarm.snoozedUntil; } save(); ui.overlay = ''; renderOverlay(); render(); break; }
+        case 'alarm-ctx-delete': ui.overlay = 'clock-ctx-delete'; renderOverlay(); break;
+        case 'alarm-ctx-delete-ok': data.alarms = data.alarms.filter(alarm => alarm.id !== Number(id)); save(); ui.overlay = ''; ui.clockCtx = null; renderOverlay(); render(); break;
         case 'alarm-toggle': { const alarm = data.alarms.find(item => item.id === Number(id)); if (alarm) { alarm.enabled = !alarm.enabled; delete alarm.snoozedUntil; } save(); render(); break; }
         default: return false;
       }
@@ -85,6 +88,13 @@
         default: return false;
       }
       return true;
+    },
+    // A long press on an alarm opens its context menu.
+    contextmenu(event, c) {
+      const {ui, data, renderOverlay} = c, row = ui.view === 'clock' && ui.sub === 'alarms' && !ui.overlay && event.target.closest?.('[data-alarm-hold]');
+      if (!row) return;
+      const alarm = data.alarms.find(item => item.id === Number(row.dataset.alarmHold)); if (!alarm) return;
+      event.preventDefault(); ui.clockCtx = c.clone(alarm); ui.overlay = 'clock-ctx'; renderOverlay();
     },
     // Alarm volume's slider keeps its value until OK.
     input(event, c) { if (ICSClockPrefs.input(event, c.ui)) return true; },

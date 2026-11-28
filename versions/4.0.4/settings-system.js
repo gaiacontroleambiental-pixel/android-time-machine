@@ -49,6 +49,8 @@
     "Google's location service": {"res": "Settings:location_network_based", "hu": "A Google helyszolgáltatása", "de": "Standortdienst von Google", "fr": "Service de localisation", "es": "Ubicación de Google"},
     "Let apps use data from sources such as Wi-Fi and mobile networks to determine your approximate location": {"res": "Settings:location_neighborhood_level", "hu": "Engedélyezze az alkalmazásoknak a Wi-Fi és mobiladatok használatát a hozzávetőleges tartózkodási hely meghatározásához", "de": "Zulassen, dass Apps WLAN und Mobilfunknetze für die Bestimmung meines ungefähren Standorts verwenden", "fr": "Utiliser les données des réseaux Wi-Fi et mobiles pour déterminer votre position approximative", "es": "Permitir que las aplicaciones usen datos de fuentes como redes Wi-Fi y móviles para determinar tu ubicación aproximada"},
     "GPS satellites": {"res": "Settings:location_gps", "hu": "GPS-műholdak", "de": "GPS-Satelliten", "fr": "Satellites GPS", "es": "Satélites GPS"},
+    "Sort alphabetically": {"res": "Settings:zone_list_menu_sort_alphabetically", "hu": "Rendezés név szerint", "de": "Alphabetisch sortieren", "fr": "Trier par ordre alphabétique", "es": "Ordenar alfabéticamente"},
+    "Sort by time zone": {"res": "Settings:zone_list_menu_sort_by_timezone", "hu": "Rendezés időzóna szerint", "de": "Nach Zeitzone sortieren", "fr": "Trier par fuseau horaire", "es": "Ordenar por zona horaria"},
     "Location & Google search": {"res": "Settings:use_location_title", "hu": "Hely és Google-keresés", "de": "Standort & Google-Suche", "fr": "Localisation et recherche", "es": "Ubicación en búsquedas"},
     "Let Google use your location to improve search results and other services": {"res": "Settings:use_location_summary", "hu": "Engedélyezze, hogy a Google felhasználja helyadatait a jobb keresési eredményekhez és egyebekhez.", "de": "Google darf Suchergebnisse und andere Dienste an meinen Standort anpassen.", "fr": "Autoriser Google à utiliser votre position pour améliorer vos résultats de recherche et autres services Google", "es": "Permitir que Google use tu ubicación para mejorar los resultados de búsqueda y otros servicios"},
     "Let apps use GPS to pinpoint your location": {"res": "Settings:location_street_level", "hu": "Engedélyezze a GPS használatát az alkalmazások számára tartózkodási helyének meghatározása érdekében", "de": "Apps dürfen meinen Standort mithilfe von GPS bestimmen.", "fr": "Autoriser les applications à utiliser le GPS pour localiser votre position", "es": "Permitir que las aplicaciones usen el GPS para determinar tu ubicación"},
@@ -213,6 +215,7 @@
     return p.dateFormat==='ymd'?`${year}/${month}/${day}`:p.dateFormat==='dmy'?`${day}/${month}/${year}`:p.dateFormat==='mdy'?`${month}/${day}/${year}`:d.toLocaleDateString(locale);
   }
   // DateTimeSettings.getTimeZoneText: the GMT offset in effect, then the zone's long name ("GMT+01:00, Central European Standard Time").
+  function zoneOffset(zone,at=Date.now()){try{const n=new Intl.DateTimeFormat('en-US',{timeZone:zone,timeZoneName:'longOffset'}).formatToParts(at).find(x=>x.type==='timeZoneName')?.value||'GMT';const m=n.match(/([+-])(\d+):?(\d*)/);return m?(m[1]==='-'?-1:1)*(Number(m[2])*60+Number(m[3]||0)):0;}catch{return 0;}}
   function zoneText(data,locale,now=Date.now()) {
     const id=zone(data),name=part=>new Intl.DateTimeFormat(locale,{timeZone:id,timeZoneName:part}).formatToParts(now).find(x=>x.type==='timeZoneName')?.value||'';
     const offset=name('longOffset').replace(/^GMT$/,'GMT+00:00').replace('UTC','GMT');
@@ -266,7 +269,16 @@
       // a service is on; TalkBack, Explore by touch and System updates open ics-a11y.js's screens.
       if(ui.sub==='accessibility')return page(S('Accessibility'),`${section(S('Services'))}${row('TalkBack',S(p.talkback?'On':'Off'),'settings-sub','talkback')}${section(S('System'))}${check(S('Large text'),'largeText',!!p.largeText)}${check(S('Power button ends call'),'powerEndsCall',!!p.powerEndsCall)}${check(S('Auto-rotate screen'),'rotate',p.rotate!==false)}${check(S('Speak passwords'),'speakPasswords',!!p.speakPasswords)}${p.talkback?row(S('Explore by touch'),S(p.touchExploration?'On':'Off'),'settings-sub','touch-exploration'):''}${row(S('Touch & hold delay'),A11Y(['Short','Medium','Long'][p.longPressTimeout||0]),'a11y-hold','a11y-hold')}${check(S('Install web scripts'),'webScripts',!!p.webScripts)}`);
     }
-    if(ui.sub==='date')return page(S('Date & time'),`${check(S('Automatic date & time'),'autoTime',p.autoTime,S('Use network-provided time'))}${check(S('Automatic time zone'),'autoZone',p.autoZone,S('Use network-provided time zone'))}${row(S('Set date'),dateText(data,locale),'sx-dialog','date',p.autoTime)}${row(S('Set time'),now.toLocaleTimeString(locale,{hour:'numeric',minute:'2-digit',hour12:!p.hour24}),'sx-dialog','time',p.autoTime)}${row(S('Select time zone'),zoneText(data,locale),'sx-dialog','zone',p.autoZone)}${check(S('Use 24-hour format'),'hour24',p.hour24,ICS?S(p.hour24?'13:00':'1:00 pm'):'')}${LP?'':row(S('Choose date format'),dateText(data,locale),'sx-dialog','date-format')}`);
+    if(ui.sub==='date')return page(S('Date & time'),`${check(S('Automatic date & time'),'autoTime',p.autoTime,S('Use network-provided time'))}${check(S('Automatic time zone'),'autoZone',p.autoZone,S('Use network-provided time zone'))}${row(S('Set date'),dateText(data,locale),ICS?'sx-pick':'sx-dialog','date',p.autoTime)}${row(S('Set time'),now.toLocaleTimeString(locale,{hour:'numeric',minute:'2-digit',hour12:!p.hour24}),ICS?'sx-pick':'sx-dialog','time',p.autoTime)}${row(S('Select time zone'),zoneText(data,locale),ICS?'settings-sub':'sx-dialog',ICS?'zone-picker':'zone',p.autoZone)}${check(S('Use 24-hour format'),'hour24',p.hour24,ICS?S(p.hour24?'13:00':'1:00 pm'):'')}${LP?'':row(S('Choose date format'),dateText(data,locale),'sx-dialog','date-format')}`);
+    /* ZonePicker (4.0): res/xml/timezones.xml's zones as simple_list_item_2 rows (the name, "GMT+01:00"), sorted by
+       offset until the overflow's Sort alphabetically (the other sort shows in its place); a touch sets the zone. */
+    if(ui.sub==='zone-picker'&&window.SettingsZones){
+      const col=1+AndroidStrings.LANGS.indexOf(AndroidStrings.code(locale)),alpha=ui.zoneSort==='alpha',at=Date.now();
+      const gmt=id=>{const m=zoneOffset(id,at),a=Math.abs(m);return `GMT${m<0?'-':'+'}${String(Math.floor(a/60)).padStart(2,'0')}:${String(a%60).padStart(2,'0')}`;};
+      const list=SettingsZones.map(z=>({id:z[0],name:z[Math.max(1,col)]||z[1],off:zoneOffset(z[0],at)})).sort((a,b)=>alpha?a.name.localeCompare(b.name,locale):a.off-b.off||a.name.localeCompare(b.name,locale));
+      const menu=ui.zoneMenu?`<div class="menu-scrim" data-action="sx-zone-menu"></div><div class="holo-menu sx-zone-menu" role="menu"><button data-action="sx-zone-sort" data-id="${alpha?'time':'alpha'}">${e(S(alpha?'Sort by time zone':'Sort alphabetically'))}</button></div>`:'';
+      return page(S('Select time zone'),`${list.map(z=>`<button class="settings-row sx-zone" data-action="sx-zone-pick" data-id="${e(z.id)}" aria-pressed="${z.id===p.timeZone}"><span class="row-copy">${e(z.name)}<small>${e(gmt(z.id))}</small></span></button>`).join('')}${menu}`,`<button class="sx-zone-more" data-action="sx-zone-menu" aria-label="More options"><img src="assets/ic_menu_moreoverflow_normal_holo_dark.png" alt=""></button>`);
+    }
     // SecuritySettings: the lock screen XML for the current quality (chooser / lockscreen / pattern / pin / password), the
     // encryption category, then security_settings_misc.xml. Verify apps came with 4.2; Notification access (4.3) is removed
     // while no listener is installed; Enable widgets is KitKat's (off by default, LockPatternUtils.getWidgetsEnabled).
@@ -355,5 +367,5 @@
     if(key==='vpnProfiles'&&ui.vpnConnected===id)ui.vpnConnected=null;
     if(key==='apnProfiles'&&(data.settings.apnId||'default')===id)data.settings.apnId=data.apnProfiles[0]?.id||'';
   }
-  window.ICSSystemSettings={defaults,prefs,zones,zone,parts,wallDate,isoDate,isoTime,setWall,dateText,zoneText,render,overlay,submit,removeProfile};
+  window.ICSSystemSettings={defaults,prefs,zones,zone,parts,wallDate,isoDate,isoTime,setWall,dateText,zoneText,zoneOffset,render,overlay,submit,removeProfile};
 })();

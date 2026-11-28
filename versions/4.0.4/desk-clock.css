@@ -27,3 +27,10 @@
 .cpref-volume{display:flex;align-items:center;gap:calc(12 * var(--dp));padding:calc(16 * var(--dp)) 0}
 .cpref-volume img{width:calc(32 * var(--dp));height:calc(32 * var(--dp));flex:none}
 .cpref-volume input{flex:1;accent-color:#33b5e5}
+/* The alarm's context menu: context_menu_header.xml's clock icon, time and label over the menu's rows. */
+.desk-ctx-head{display:flex;align-items:center;gap:calc(10 * var(--dp));padding:calc(12 * var(--dp)) calc(16 * var(--dp));border-bottom:calc(2 * var(--dp)) solid #33b5e5}
+.desk-ctx-head img{width:calc(32 * var(--dp));height:calc(32 * var(--dp))}
+.desk-ctx-head b{font-weight:400;font-size:calc(22 * var(--dp));color:#33b5e5}
+.desk-ctx-head span{color:#aaa;font-size:calc(16 * var(--dp))}
+.screen .desk-ctx-list button{display:block;width:100%;min-height:calc(48 * var(--dp));padding:0 calc(16 * var(--dp));border:0;border-bottom:calc(1 * var(--dp)) solid #ffffff25;background:none;color:inherit;text-align:left;font-size:calc(18 * var(--dp))}
+.desk-dialog p{margin:0;padding:calc(12 * var(--dp)) calc(16 * var(--dp))}

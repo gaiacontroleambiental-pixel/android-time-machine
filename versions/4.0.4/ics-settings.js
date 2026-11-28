@@ -189,6 +189,12 @@
         case 'bluetooth-scan': ui.bluetoothScanned = true; ui.overlay = ''; render(); break;
         case 'bluetooth-pair': ui.bluetoothTarget = id; ui.overlay = 'bluetooth-pair'; renderOverlay(); break;
         case 'set-language': i18n.setLanguage(id); location.reload(); break;
+        // Date & time (4.0): Set date / Set time open the framework's pickers, ZonePicker sets the zone.
+        case 'sx-pick': { const d=ICSSystemSettings.wallDate(data); ui.icsPicker=ICSPickers.fromValue(id,id==='date'?ICSSystemSettings.isoDate(d):ICSSystemSettings.isoTime(d).slice(0,5),{field:id,theme:'dark',setAction:'sx-pick-set',hour24:!!data.settings.hour24}); ui.overlay='icpk'; renderOverlay(); break; }
+        case 'sx-pick-set': { const p=ui.icsPicker,d=ICSSystemSettings.wallDate(data); ui.overlay=''; renderOverlay(); if(!p)break; ICSSystemSettings.setWall(data,p.kind==='date'?ICSPickers.iso(p):ICSSystemSettings.isoDate(d),p.kind==='time'?ICSPickers.hhmm(p):ICSSystemSettings.isoTime(d)); save(); renderStatus(); render(); break; }
+        case 'sx-zone-menu': ui.zoneMenu=!ui.zoneMenu; render(); break;
+        case 'sx-zone-sort': ui.zoneSort=id; ui.zoneMenu=false; render(); break;
+        case 'sx-zone-pick': data.settings.timeZone=id; ui.zoneMenu=false; ui.sub='date'; save(); renderStatus(); render(); break;
         case 'sx-dialog': if(id==='screen-lock'){c.lockControls.open();break;}ui.systemField=id;ui.systemError='';ui.systemValues=null;ui.overlay='sx-dialog';renderOverlay();break;
         case 'sx-vpn-new': ui.systemDraft={};ui.systemField='vpn-edit';ui.systemError='';ui.systemValues=null;ui.overlay='sx-dialog';renderOverlay();break;
         case 'sx-vpn-open': ui.systemId=id;ui.systemField='vpn-connect';ui.systemError='';ui.systemValues=null;ui.overlay='sx-dialog';renderOverlay();break;
@@ -292,6 +298,7 @@
       if (ui.view === 'settings' && String(ui.sub).startsWith('lng-')) { ui.sub = {'lng-latin-adv': 'lng-latin', 'lng-subtypes': 'lng-latin', 'lng-tts-engine': 'lng-tts'}[ui.sub] || 'language'; render(); return true; }
       if (ui.view === 'settings' && ui.sub === 'sync-google') { ui.sub = 'sync'; render(); return true; }
       if (ui.view === 'settings' && ui.sub === 'reset-info') { ui.sub = 'backup'; render(); return true; }
+      if (ui.view === 'settings' && ui.sub === 'zone-picker') { if (ui.zoneMenu) ui.zoneMenu = false; else ui.sub = 'date'; render(); return true; }
       if (ui.view === 'settings' && ['brightness','wallpaper','sleep'].includes(ui.sub)) { ui.sub = 'display'; render(); return true; }
       if (ui.view === 'settings' && ['volumes','ringtone'].includes(ui.sub)) { ui.sub = 'sound'; render(); return true; }
       if (ui.view === 'settings' && ui.sub) { ui.sub = ''; render(); viewport.querySelector('.settings-app').scrollTop = ui.settingsRootScroll; return true; }
