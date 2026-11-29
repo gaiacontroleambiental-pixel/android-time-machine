@@ -1,4 +1,4 @@
-// Browser flows for the seven versions (audit point 13 B): the page in headless Chrome, as a visitor uses it.
+// Browser flows for the eight versions (audit point 13 B): the page in headless Chrome, as a visitor uses it.
 //   start (boot, then the lock screen or the home screen) → unlock → open Settings → Back → hold the power key for the
 //   power menu → Back closes it → switch the language → reload: the language and the save survive, the save reads clean
 //   → the save made old (no revision markers, no clings) upgrades without a problem on two reloads
@@ -16,7 +16,7 @@ const BASE = process.env.BASE || 'http://localhost:8090';
 const CHROME = process.env.CHROME || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome');
 const ARTIFACTS = path.join(ROOT, 'tests', 'browser', 'artifacts');
 const picked = process.argv.slice(2).filter(a => /^\d/.test(a));
-const VERSIONS = picked.length ? picked : ['2.1', '2.3.6', '4.0.4', '4.3', '4.4.4', '5.1.1', '6.0.1'];
+const VERSIONS = picked.length ? picked : ['2.1', '2.3.6', '4.0.4', '4.3', '4.4.4', '5.1.1', '6.0.1', '7.1.2'];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'flows-')), port = 9100 + Math.floor(Math.random() * 600);
@@ -160,6 +160,49 @@ async function flow601(mobile) {
   check('the clock widget is on the home screen', await until(`!!document.querySelector('.mmwg-digital')`, 3000));
   return steps;
 }
+// Android 7.1.2 is built from its own image with its own modules (ng-*.js): like 6.0.1, the flow drives it the way a
+// visitor does, and its screens are the #screen's view-* classes.
+const NG7 = {view: `document.querySelector('#screen').className`, home: `/view-home/.test(document.querySelector('#screen')?.className) && !!document.querySelector('#viewport .ngh')`, lock: `!!document.querySelector('.nglk')`};
+async function flow712(mobile) {
+  const steps = [], check = (name, ok, detail = '') => { steps.push({name, ok, detail}); if (!ok) throw new Error(`${name}${detail ? ': ' + detail : ''}`); };
+  // The boot animation plays until the phone is ready, then the lock screen (or the home screen) comes.
+  const booted = () => until(`!!window.NG?.module('boot') && !document.querySelector('.ngpw-boot') && ((${NG7.home}) || (${NG7.lock}))`, 45000);
+  const load7 = () => send('Page.navigate', {url: `${BASE}/versions/7.1.2/`}).then(booted);
+  const unlock = async () => { if (await ev(NG7.lock)) check('swipe unlocks', await drag6('.nglk', 0, -200) && await until(NG7.home, 4000), await ev(NG7.view)); };
+  check('boots to the lock or home screen', await load7(), await ev(NG7.view));
+  await unlock();
+  if (mobile) {
+    check('fits the phone width', await ev(`document.documentElement.scrollWidth <= innerWidth + 1`));
+    await ev(`document.querySelector('#power-button').click()`); await sleep(400);
+    check('the power key locks', await until(NG7.lock, 4000), await ev(NG7.view));
+    return steps;
+  }
+  const pulled = await drag6('#status-bar', 0, 200);
+  check('pulls the shade down', pulled && await until(`!!document.querySelector('.ngsh.shown')`, 3000), await ev(NG7.view));
+  await key('Escape');
+  check('Back closes the shade', await until(`!document.querySelector('.ngsh.shown')`, 3000));
+  await ev(`(()=>{const b=document.createElement('button');b.dataset.action='ng-open';b.dataset.view='settings';document.querySelector('#viewport').append(b);b.click();b.remove();})()`);
+  check('opens Settings', await until(`/view-settings/.test(document.querySelector('#screen').className)`, 4000), await ev(NG7.view));
+  await key('Escape');
+  check('Back leaves Settings', await until(NG7.home, 4000), await ev(NG7.view));
+  const MENU = `document.querySelector('.ngpw-item')`;
+  await ev(`(async()=>{const k=document.querySelector('#power-button');k.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));await new Promise(r=>setTimeout(r,1500));k.dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));})()`);
+  check('holding power opens the power menu', await until(`!!${MENU}`, 4000));
+  await key('Escape');
+  check('Back closes the menu', await until(`!${MENU}`, 4000));
+  check('the phone is saved', await ev(`!!${SAVE}`));
+  await ev(`(()=>{const s=document.querySelector('#language-select');s.value='hu';s.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  check('switches to Hungarian', await until(`document.documentElement.lang === 'hu'`, 8000));
+  check('the language survives a reload', await load7() && await until(`document.documentElement.lang === 'hu' && AndroidI18n.language === 'hu'`, 6000));
+  check('the save reads clean', await ev(`AndroidState.problems.length === 0`), JSON.stringify(await ev(`AndroidState.problems`)));
+  // An older save: without the home layout, the clock widget rule and the notifications; they come back on load.
+  check('there is a save', await ev(`(()=>{const k=${SAVE_KEY};if(!k)return false;const d=JSON.parse(localStorage.getItem(k));delete d.home;delete d.clockWidget;delete d.notifications;localStorage.setItem(k,JSON.stringify(d));return true;})()`));
+  for (const pass of ['first', 'second']) {
+    check(`an old save upgrades cleanly (${pass} load)`, await load7() && await ev(`AndroidState.problems.length === 0`), JSON.stringify(await ev(`AndroidState.problems`)));
+  }
+  check('the notifications come back', await ev(`(${SAVE})?.notifications?.length > 0`));
+  return steps;
+}
 async function flow(version, mobile) {
   const steps = [], check = (name, ok, detail = '') => { steps.push({name, ok, detail}); if (!ok) throw new Error(`${name}${detail ? ': ' + detail : ''}`); };
   errors.length = 0; failed.length = 0;
@@ -168,6 +211,7 @@ async function flow(version, mobile) {
   await ev(`localStorage.clear(); localStorage.setItem('android-time-machine-language', 'en')`);
   if (version === '2.1') { steps.push(...await flow21(mobile)); return mobile ? steps : finish(steps, check); }
   if (version === '6.0.1') { steps.push(...await flow601(mobile)); return mobile ? steps : finish(steps, check); }
+  if (version === '7.1.2') { steps.push(...await flow712(mobile)); return mobile ? steps : finish(steps, check); }
   check('boots to the lock or home screen', await load(version), await view());
   if (/lock-view/.test(await view())) { await act('unlock'); check('unlocks', await until(`!!document.querySelector('#viewport .home-view')`), await view()); }
   await openApp('settings');
@@ -201,10 +245,10 @@ async function flow(version, mobile) {
 async function finish(steps, check) {
   await sleep(500);
   check('no exception', errors.length === 0, errors.join(' | '));
-  // PHP's built-in server sometimes refuses a connection under the burst of requests; a file it serves on a second try
+  // PHP's built-in server sometimes refuses a connection under the burst of requests (on Windows also ERR_NO_BUFFER_SPACE); a file it serves on a second try
   // is not missing.
   for (const f of [...failed]) {
-    const m = f.match(/^net::ERR_CONNECTION_\w+ (\S+)$/);
+    const m = f.match(/^net::(?:ERR_CONNECTION_\w+|ERR_NO_BUFFER_SPACE) (\S+)$/);
     if (m && (await fetch(BASE + m[1]).catch(() => null))?.ok) failed.splice(failed.indexOf(f), 1);
   }
   check('no failed local request', failed.length === 0, failed.join(' | '));
@@ -212,7 +256,7 @@ async function finish(steps, check) {
 }
 
 let failures = 0;
-for (const [version, mobile] of [...VERSIONS.map(v => [v, false]), ...['6.0.1', '5.1.1', '2.3.6', '2.1'].filter(v => !picked.length || picked.includes(v)).map(v => [v, true])]) {
+for (const [version, mobile] of [...VERSIONS.map(v => [v, false]), ...['7.1.2', '6.0.1', '5.1.1', '2.3.6', '2.1'].filter(v => !picked.length || picked.includes(v)).map(v => [v, true])]) {
   const name = `${version}${mobile ? ' (phone width)' : ''}`;
   try { const steps = await flow(version, mobile); console.log(`ok   ${name}: ${steps.map(s => s.name).join(', ')}`); }
   catch (error) {

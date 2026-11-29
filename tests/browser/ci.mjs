@@ -12,7 +12,7 @@ const ALL = ['2.1', '2.3.6', '4.0.4', '4.3', '4.4.4', '5.1.1', '6.0.1', '7.1.2']
 // [script, the versions it covers, the arguments that pick one version]
 const PER_VERSION = [
   ['boot-startup', ALL, v => [v]],
-  ['flows', ['2.1', '2.3.6', '4.0.4', '4.3', '4.4.4', '5.1.1', '6.0.1'], v => [v]],
+  ['flows', ['2.1', '2.3.6', '4.0.4', '4.3', '4.4.4', '5.1.1', '6.0.1', '7.1.2'], v => [v]],
   ['wallpaper-scroll', ['5.1.1', '6.0.1'], v => [v]],
   // 5.1.1 has the most cases: its job runs half of them and the 5.1.1b job the other half.
   ['limits-regression', ALL, v => ['--version', v, ...(v === '5.1.1' ? ['--part', '1/2'] : [])]],
