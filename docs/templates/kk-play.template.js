@@ -109,8 +109,10 @@
     magazines: ['Categories', 'Featured', 'Top Selling']
   };
   const EXTRA = [
-    {id: 'lunar-golf', kind: 'games', art: 'golf', name: 'Lunar Golf', developer: 'Crater Games', rating: 4.4, price: '$0.99', size: '9.8MB', description: 'Eighteen holes in low gravity.', whatsnew: 'New night course.'},
-    {id: 'pocket-planner', kind: 'apps', art: 'planner', name: 'Pocket Planner', developer: 'Quiet Tools', rating: 4.3, price: '$1.99', size: '1.6MB', description: 'Plan your week on one simple page.', whatsnew: 'Now with a KitKat widget.'},
+    {id: 'lunar-golf', kind: 'games', art: 'golf', name: 'Lunar Golf', developer: 'Crater Games', rating: 4.4, price: 'FREE', size: '9.8MB', description: 'Eighteen holes in low gravity.', whatsnew: 'New night course.'},
+    {id: 'pocket-planner', kind: 'apps', art: 'planner', name: 'Pocket Planner', developer: 'Quiet Tools', rating: 4.3, price: 'FREE', size: '1.6MB', description: 'Plan your week on one simple page.', whatsnew: 'Now with a KitKat widget.'},
+    {id: 'focus-timer', kind: 'apps', art: 'focus', name: 'Focus Timer', developer: 'Calm Desk', rating: 4.6, price: 'FREE', size: '3.0MB', description: 'Work in short focused sessions with breaks in between.', whatsnew: 'A notification when a session ends.'},
+    {id: 'daily-weather', kind: 'apps', art: 'weather', name: 'Daily Weather', developer: 'Clear Sky Co.', rating: 4.5, price: 'FREE', size: '6.2MB', description: 'Riverside\'s weather now, for the next hours and for the week.', whatsnew: 'Choose Celsius or Fahrenheit.'},
     {id: 'album-first-light', kind: 'music', name: 'First Light', developer: 'The Demo Tapes', rating: 4.6, price: '$5.99', colors: ['#2c3e57', '#f1b45d'], description: '12 songs. Includes "Blue Horizon" and "Afterglow".'},
     {id: 'album-after-hours', kind: 'music', name: 'After Hours', developer: 'The Demo Tapes', rating: 4.4, price: '$6.99', colors: ['#1c1530', '#b65fd8'], description: '10 songs. Includes "Night Drive".'},
     {id: 'album-small-worlds', kind: 'music', name: 'Small Worlds', developer: 'Paper Satellites', rating: 4.5, price: '$3.99', colors: ['#14403a', '#7fd6b4'], description: '9 songs. Includes "City Lights".'},
@@ -144,7 +146,9 @@
     orbit: '<svg viewBox="0 0 48 48"><defs><radialGradient id="jp" cx=".35" cy=".3"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#d0631e"/></radialGradient></defs><rect x="2" y="2" width="44" height="44" rx="9" fill="#152049"/><circle cx="12" cy="12" r="1" fill="#fff"/><circle cx="37" cy="9" r="1.2" fill="#fff"/><circle cx="38" cy="36" r=".9" fill="#fff"/><circle cx="24" cy="24" r="10" fill="url(#jp)"/><ellipse cx="24" cy="24" rx="17" ry="5.5" fill="none" stroke="#9fd3ff" stroke-width="2.2" transform="rotate(-20 24 24)"/></svg>',
     blocks: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="9" fill="#2b2b2b"/><g stroke="#0006" stroke-width="1"><rect x="8" y="26" width="10" height="10" fill="#ff5a4e"/><rect x="18" y="26" width="10" height="10" fill="#ffc533"/><rect x="28" y="26" width="10" height="10" fill="#45c1ff"/><rect x="18" y="16" width="10" height="10" fill="#7bd448"/><rect x="28" y="16" width="10" height="10" fill="#b36cff"/></g></svg>',
     golf: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="9" fill="#0c1022"/><circle cx="24" cy="40" r="20" fill="#b9bfd0"/><circle cx="17" cy="33" r="3" fill="#8e95aa"/><circle cx="31" cy="36" r="2" fill="#8e95aa"/><path d="M28 30V10l9 4-9 4" fill="#e04848" stroke="#ddd" stroke-width="1.2"/><circle cx="16" cy="24" r="2.4" fill="#fff"/></svg>',
-    planner: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="9" fill="#2a6fbd"/><rect x="10" y="12" width="28" height="26" rx="2" fill="#fff"/><rect x="10" y="12" width="28" height="7" rx="2" fill="#e8453c"/><g fill="#9aa7b5"><rect x="14" y="23" width="5" height="4"/><rect x="21" y="23" width="5" height="4"/><rect x="28" y="23" width="5" height="4"/><rect x="14" y="30" width="5" height="4"/><rect x="21" y="30" width="5" height="4"/></g><path d="M27 33l3 3 6-7" fill="none" stroke="#2fa84f" stroke-width="2.4"/></svg>'
+    planner: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="9" fill="#2a6fbd"/><rect x="10" y="12" width="28" height="26" rx="2" fill="#fff"/><rect x="10" y="12" width="28" height="7" rx="2" fill="#e8453c"/><g fill="#9aa7b5"><rect x="14" y="23" width="5" height="4"/><rect x="21" y="23" width="5" height="4"/><rect x="28" y="23" width="5" height="4"/><rect x="14" y="30" width="5" height="4"/><rect x="21" y="30" width="5" height="4"/></g><path d="M27 33l3 3 6-7" fill="none" stroke="#2fa84f" stroke-width="2.4"/></svg>',
+    focus: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="9" fill="#e53935"/><circle cx="24" cy="26" r="14" fill="#fff"/><path d="M24 26V16" stroke="#e53935" stroke-width="3" stroke-linecap="round"/><path d="M24 26l6 4" stroke="#b71c1c" stroke-width="3" stroke-linecap="round"/><rect x="20" y="6" width="8" height="4" rx="1" fill="#fff"/></svg>',
+    weather: '<svg viewBox="0 0 48 48"><rect x="2" y="2" width="44" height="44" rx="9" fill="#1e88e5"/><g transform="translate(2 4) scale(.92)"><circle cx="24" cy="24" r="9" fill="#ffe082"/><g stroke="#ffe082" stroke-width="3" stroke-linecap="round"><path d="M24 6v5M24 37v5M6 24h5M37 24h5M11 11l3.5 3.5M33.5 33.5L37 37M11 37l3.5-3.5M33.5 14.5L37 11"/></g></g><g transform="translate(6 8) scale(.85)"><path d="M15 36h20a8 8 0 0 0 0-16 11 11 0 0 0-21-1 8.5 8.5 0 0 0 1 17z" fill="#ffffff"/></g></svg>'
   };
   const art = (item, cls = 'jbp-icon') => item.app ? `<img class="${cls}" src="assets/${item.app}.png" alt="">`
     : ICONS[item.art] ? `<i class="${cls} jbp-svg" aria-hidden="true">${ICONS[item.art]}</i>`
@@ -347,4 +351,151 @@
     return '';
   }
   window.JBPlay = {drawer, SECTIONS, TABS, EXTRA, VERSION, text, fmt, all, find, packageName, shareLink, developerEmail, installedState, render, menu, dialog, art};
+})();
+/* Google Play Store 4.8 in the 4.4.4 shell (docs/plans/engine-migration.md): the home, sections, details,
+   search, My apps, the wishlist, settings and their dialogs (kk-play.js), the drawer and its edge swipe, the tabs'
+   swipe, downloads and Back, moved out of simulator.js. */
+(() => {
+  'use strict';
+  function scope(c) {
+    const {data, dp, driveShareText, i18n, jbPlayContext, openApp, overlayRoot, render, renderOverlay, renderStatus, safe, save, screen, storeAppsSync, storeInstalled, storeUninstall, toast, ui, viewport} = c;
+    function jbPlayGo(next) { (ui.marketHistory ||= []).push({...(ui.market || {page: 'home'}), scroll: viewport.querySelector('.jbp-scroll')?.scrollTop || 0}); ui.market = {...(ui.market || {}), ...next}; ui.overlay = ''; ui.marketSearching = false; render(); }
+    function jbPlayKeepScroll() { const top = viewport.querySelector('.jbp-scroll')?.scrollTop || 0; render(); const list = viewport.querySelector('.jbp-scroll'); if (list) list.scrollTop = top; }
+    function jbPlayDownload(id) {
+      const item = JBPlay.find(id); if (!item) return;
+      clearInterval(ui.marketTimer); ui.marketDownload = {id, phase: 'downloading', progress: 0};
+      data.notifications = data.notifications.filter(n => n.kind !== 'market-dl');
+      data.notifications.unshift({id: Date.now(), title: item.name, detail: JBPlay.text(i18n.language, 'Downloading…'), kind: 'market-dl'});
+      save(); render(); renderStatus();
+      ui.marketTimer = setInterval(() => {
+        const d = ui.marketDownload; if (!d) { clearInterval(ui.marketTimer); return; }
+        if (d.phase === 'downloading') { d.progress = Math.min(1, d.progress + .12); if (d.progress >= 1) d.phase = 'installing'; }
+        else { clearInterval(ui.marketTimer); ui.marketDownload = null; data.marketInstalled = [...new Set([...(data.marketInstalled || []), id])]; storeInstalled(id); data.marketEverInstalled = [...new Set([...(data.marketEverInstalled || []), id])]; data.notifications = data.notifications.filter(n => n.kind !== 'market-dl'); if ((data.marketPrefs?.notify) !== false) data.notifications.unshift({id: Date.now(), title: item.name, detail: JBPlay.text(i18n.language, 'Successfully installed.'), kind: 'market'}); save(); renderStatus(); }
+        if (ui.view === 'play-store' && !ui.marketSearching) jbPlayKeepScroll();
+      }, 350);
+    }
+    function navigatePlay(next) {
+      ui.playHistory.push({...ui.play,scrollTop:viewport.querySelector('.play-content')?.scrollTop || 0});
+      ui.play = {...ui.play,...next}; ui.overlay = ''; render();
+    }
+    return {
+      render() {
+        return JBPlay.render(jbPlayContext());
+      },
+      action(action, button, event) {
+        const {id, app, url} = button.dataset;
+        switch (action) {
+          case 'market': openApp('play-store'); break;
+          case 'play-menu': case 'jbp-menu': ui.overlay = 'play-menu'; renderOverlay(); break;
+          case 'jbp-section': jbPlayGo({page: 'section', section: id, tab: button.dataset.tab || 'Featured'}); break;
+          case 'jbp-tab': if (id) { ui.market.tab = id; render(); viewport.querySelector('.jbp-tabs button.on')?.scrollIntoView({inline: 'center', block: 'nearest'}); } break;
+          case 'jbp-detail': jbPlayGo({page: 'detail', selected: id, expanded: false}); break;
+          case 'jbp-card-menu': { const rect = button.getBoundingClientRect(), box = screen.getBoundingClientRect(); ui.marketTarget = id; ui.marketPopTop = Math.round((rect.bottom - box.top) / (box.height / screen.offsetHeight)) - 26; ui.overlay = 'jbp-card'; renderOverlay(); break; }
+          case 'jbp-wish': { const list = data.marketWishlist || [], had = list.includes(id), item = JBPlay.find(id); data.marketWishlist = had ? list.filter(x => x !== id) : [...list, id]; save(); ui.overlay = ''; renderOverlay(); jbPlayKeepScroll(); if (item) toast(JBPlay.fmt(JBPlay.text(i18n.language, had ? '%1$s removed from wishlist' : '%1$s added to wishlist'), item.name)); break; }
+          case 'jbp-buy': { const item = JBPlay.find(id); ui.overlay = ''; renderOverlay(); if (item && item.price !== 'FREE') { toast(JBPlay.text(i18n.language, 'Unavailable')); break; } ui.marketTarget = id; ui.overlay = 'jbp-perms'; renderOverlay(); break; }
+          case 'jbp-accept': ui.overlay = ''; renderOverlay(); jbPlayDownload(id); break;
+          case 'jbp-cancel': clearInterval(ui.marketTimer); ui.marketDownload = null; data.notifications = data.notifications.filter(n => n.kind !== 'market-dl'); save(); renderStatus(); render(); break;
+          case 'jbp-open': { const item = JBPlay.find(id); if (item?.app) openApp(item.app); else if (StoreHost.runtime(id)) { storeAppsSync(); openApp(StoreHost.runtime(id)); } else toast(JBPlay.text(i18n.language, 'Unavailable')); break; }
+          case 'jbp-uninstall': ui.overlay = ''; renderOverlay(); storeUninstall(id); save(); render(); break;
+          case 'jbp-uninstall-ask': ui.marketTarget = id; ui.overlay = 'jbp-uninstall'; renderOverlay(); break;
+          case 'jbp-archive': data.marketEverInstalled = (data.marketEverInstalled || []).filter(x => x !== id); save(); jbPlayKeepScroll(); break;
+          case 'jbp-rate-dialog': ui.marketTarget = id; ui.marketRateDraft = button.dataset.stars ? Number(button.dataset.stars) : undefined; ui.overlay = 'jbp-rate'; renderOverlay(); break;
+          case 'jbp-rate-pick': ui.marketRateDraft = Number(id); renderOverlay(); break;
+          case 'jbp-rate-ok': data.marketRated = {...(data.marketRated || {}), [id]: ui.marketRateDraft ?? (data.marketRated || {})[id] ?? 0}; save(); ui.overlay = ''; renderOverlay(); jbPlayKeepScroll(); break;
+          case 'jbp-content-filter': ui.marketFilterDraft = undefined; ui.overlay = 'jbp-filter'; renderOverlay(); break;
+          case 'jbp-filter-pick': { const levels = ['Everyone', 'Low maturity', 'Medium maturity', 'High maturity', 'Show all apps'], cur = ui.marketFilterDraft || jbPlayContext().prefs.filter || levels; let next = cur.includes(id) ? cur.filter(x => x !== id && (id !== 'Show all apps' ? x !== 'Show all apps' : true)) : [...cur, id]; if (id === 'Show all apps') next = cur.includes(id) ? [] : levels; else if (levels.slice(0, 4).every(l => next.includes(l))) next = levels; ui.marketFilterDraft = next; renderOverlay(); break; }
+          case 'jbp-filter-ok': data.marketPrefs = {...jbPlayContext().prefs, filter: ui.marketFilterDraft || jbPlayContext().prefs.filter}; save(); ui.overlay = ''; renderOverlay(); break;
+          case 'jbp-accounts': ui.overlay = 'jbp-accounts'; renderOverlay(); break;
+          case 'jbp-noop': break;
+          case 'jbp-plus': { const list = data.marketPlus || []; data.marketPlus = list.includes(id) ? list.filter(x => x !== id) : [...list, id]; save(); jbPlayKeepScroll(); break; }
+          case 'jbp-my-apps': jbPlayGo({page: 'my-apps', tab: 'INSTALLED'}); break;
+          case 'jbp-wishlist': jbPlayGo({page: 'wishlist'}); break;
+          case 'jbp-settings': jbPlayGo({page: 'settings'}); break;
+          // Share on the details page: the chooser, then the target's compose screen with the link (play-store.js).
+          case 'jbp-share': ui.marketTarget = id || ui.market?.selected; ui.overlay = 'jbp-share'; renderOverlay(); break;
+          case 'jbp-share-to': { const [app, itemId] = String(id).split('|'), item = JBPlay.find(itemId); ui.overlay = ''; renderOverlay(); if (item) driveShareText(app, JBPlay.shareLink(item), JBPlay.fmt(JBPlay.text(i18n.language, 'Check out "%1$s"'), item.name)); break; }
+          case 'jbp-unavailable': ui.overlay = ''; renderOverlay(); toast(JBPlay.text(i18n.language, 'Unavailable')); break;
+          case 'jbp-pref': { const base = jbPlayContext().prefs; data.marketPrefs = {...base, [id]: !base[id]}; save(); jbPlayKeepScroll(); break; }
+          case 'jbp-auto-update': ui.overlay = 'jbp-auto'; renderOverlay(); break;
+          case 'jbp-auto-pick': data.marketPrefs = {...jbPlayContext().prefs, autoMode: id}; save(); ui.overlay = ''; renderOverlay(); jbPlayKeepScroll(); break;
+          case 'jbp-clear-history': data.marketSearches = []; save(); break;
+          // Play Store 4.8: the navigation drawer, the permissions note on the home page, the grouped permission rows and
+          // "Permission details", and the Require password list.
+          case 'kkp-drawer': ui.overlay = 'jbp-drawer'; renderOverlay(); break;
+          case 'kkp-home': ui.marketHistory = []; ui.market = {page: 'home'}; ui.overlay = ''; ui.marketSearching = false; render(); break;
+          case 'jbp-search': ui.marketSearching = true; ui.marketEdit = ''; render(); viewport.querySelector('.jbp-bar input')?.focus(); break;
+          case 'jbp-search-run': data.marketSearches = [id, ...(data.marketSearches || []).filter(q => q !== id)].slice(0, 10); save(); jbPlayGo({page: 'search', query: id}); break;
+          case 'play-search': navigatePlay({page:'search',category:'',query:''}); viewport.querySelector('.play-search input')?.focus(); break;
+          case 'play-tab': ui.play = {...ICSPlayStore.initial(),tab:id}; ui.playHistory = []; render(); break;
+          case 'play-category': navigatePlay({page:'list',category:id,query:''}); break;
+          case 'play-detail': navigatePlay({page:'detail',selected:id,preview:0}); break;
+          case 'play-preview': navigatePlay({page:'preview',selected:id,preview:Number(button.dataset.preview || 0)}); break;
+          case 'play-preview-step': ui.play.preview = (ui.play.preview + Number(id) + 3) % 3; render(); break;
+          case 'play-open': { const entry = ICSPlayStore.catalog.find(item => item.id === id); if (entry?.app) openApp(entry.app); break; }
+          case 'play-rate': { const top = viewport.querySelector('.play-content').scrollTop; data.playRatings ||= {}; data.playRatings[ui.play.selected] = Number(id); save(); render(); viewport.querySelector('.play-content').scrollTop = top; break; }
+          default: return false;
+        }
+        return true;
+      },
+      submit(form, event) {
+        const values = new FormData(form);
+        if (form.dataset.form === 'jbp-search') { const q = String(values.get('query') || '').trim(); if (!q) return true; data.marketSearches = [q, ...(data.marketSearches || []).filter(x => x !== q)].slice(0, 10); save(); jbPlayGo({page: 'search', query: q}); return true; }
+        if (form.dataset.form === 'play-search') { ui.play.query = String(values.get('query') || '').trim(); render(); return true; }
+        return false;
+      },
+      input(event) {
+        if (event.target.closest('.jbp-bar.searching')) { ui.marketEdit = event.target.value; const view = viewport.querySelector('.jbp'); view?.querySelector('.jbp-suggest')?.remove(); const tmp = document.createElement('div'); tmp.innerHTML = JBPlay.render(jbPlayContext()); const sug = tmp.querySelector('.jbp-suggest'); if (sug && view) view.append(sug); return true; }
+        if (event.target.matches('[data-jbp-auto]')) { const id = event.target.dataset.jbpAuto, list = data.marketAuto || []; data.marketAuto = event.target.checked ? [...new Set([...list, id])] : list.filter(x => x !== id); save(); return true; }
+        return false;
+      },
+      overlay() {
+        if (ui.overlay === 'play-menu') {
+          // The action bar overflow: a Holo Light popup below the overflow button.
+          overlayRoot.innerHTML = `<div class="menu-scrim" data-action="close-overlay"></div><div class="jbp-menu" role="menu">${JBPlay.menu(jbPlayContext()).map(item => `<button data-action="${item.action}">${safe(item.title)}</button>`).join('')}</div>`;
+        } else if (ui.overlay.startsWith('jbp-')) {
+          overlayRoot.innerHTML = JBPlay.dialog(ui.overlay.slice(4), jbPlayContext());
+        } else return false;
+        return true;
+      },
+      back() {
+        if (ui.view === 'play-store' && ui.marketSearching) { ui.marketSearching = false; render(); return true; }
+        if (ui.view === 'play-store' && ui.marketHistory?.length) { const prev = ui.marketHistory.pop(); ui.market = prev; render(); const list = viewport.querySelector('.jbp-scroll'); if (list) list.scrollTop = prev.scroll || 0; return true; }
+        return false;
+      },
+      gestureUp(event, dx, dy) {
+        // Play Store 4.8: a swipe from the left edge of a top-level page opens the drawer, a swipe to the left closes it.
+        if (ui.view === 'play-store' && Math.abs(dx) > dp(55) && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          const left = (c.pointerStart.x - screen.getBoundingClientRect().left) / (screen.getBoundingClientRect().width / screen.offsetWidth);
+          if (!ui.overlay && dx > 0 && left < 20 && ['home', 'my-apps', 'wishlist'].includes(ui.market?.page || 'home')) { ui.overlay = 'jbp-drawer'; renderOverlay(); c.suppressClickUntil = Date.now() + 350; c.pointerStart = null; return true; }
+          if (ui.overlay === 'jbp-drawer' && dx < 0) { ui.overlay = ''; renderOverlay(); c.suppressClickUntil = Date.now() + 350; c.pointerStart = null; return true; }
+        }
+        if (ui.view === 'play-store' && (ui.market?.page === 'section' || ui.market?.page === 'my-apps') && !ui.overlay && c.pointerStart.target.closest('.jbp-scroll') && Math.abs(dx) > dp(66) && Math.abs(dx) > Math.abs(dy) * 1.5) { const tabs = [...viewport.querySelectorAll('.jbp-tabs button')], i = tabs.findIndex(b => b.classList.contains('on')), next = tabs[i + (dx < 0 ? 1 : -1)]; if (next) next.click(); c.suppressClickUntil = Date.now() + 350; c.pointerStart = null; return true; }
+        return false;
+      }
+    };
+  }
+  /* Moved from kk-core.js (docs/tools/core-move.cjs): the core calls these through playApi(c). The
+     core's changing bindings (data) are read through the context. */
+  function playApi(kkc) {
+    const {i18n, ui} = kkc;
+    /* Google Play Store 4.5.10: ui.market holds the page, section, tab and selection, ui.marketHistory the back stack;
+       downloads run on a timer with a notification while they last and "Successfully installed." afterwards. */
+    function jbPlayContext() {
+      const m = ui.market || {page: 'home'};
+      return {lang: i18n.language, locale: i18n.locale(), t: key => i18n.t(key), ...m, installed: kkc.data.marketInstalled || [], everInstalled: kkc.data.marketEverInstalled || [], downloading: ui.marketDownload?.id || '', phase: ui.marketDownload?.phase || '', progress: ui.marketDownload?.progress || 0, plussed: kkc.data.marketPlus || [], autoUpdate: kkc.data.marketAuto || [], wishlist: kkc.data.marketWishlist || [], rated: kkc.data.marketRated || {}, prefs: {notify: true, shortcuts: true, password: false, autoMode: 'wifi', ...(kkc.data.marketPrefs || {})}, rateDraft: ui.marketRateDraft, filterDraft: ui.marketFilterDraft, account: 'demo@android.local', searching: !!ui.marketSearching, editValue: ui.marketEdit || '', history: kkc.data.marketSearches || [], target: ui.marketTarget, popTop: ui.marketPopTop};
+    }
+    return {jbPlayContext};
+  }
+
+  const spec = {
+    api: c => playApi(c),
+    render: c => scope(c).render(),
+    action: (name, el, event, c) => scope(c).action(name, el, event),
+    submit: (form, event, c) => scope(c).submit(form, event),
+    input: (event, c) => scope(c).input(event),
+    overlay: c => scope(c).overlay(),
+    back: c => scope(c).back(),
+    gestureUp: (event, dx, dy, c) => scope(c).gestureUp(event, dx, dy)
+  };
+  if (window.KK) for (const id of ['play-store']) KK.register(id, spec);
 })();
