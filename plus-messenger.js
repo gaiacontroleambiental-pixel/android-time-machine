@@ -11,13 +11,14 @@
 (() => {
   'use strict';
   const e = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  // The conversations the list has always shown: the first three contacts, their last message, today and Monday.
+  // The conversations the list has always shown: the first three contacts, their last message, today and Monday
+  // (never later than the clock: early in the morning today's two are a few minutes old).
   const SEED = [['Saturday’s hike: who’s driving?', 0, 10, 24], ['Photos from the meetup', 0, 9, 2], ['See you at 11!', 3, 18, 40]];
   function chats(ctx) {
     const {data} = ctx;
     if (!data.plusChats) {
       const now = new Date(ctx.now || Date.now());
-      data.plusChats = ctx.contacts.slice(0, 3).map((p, i) => { const [text, days, h, m] = SEED[i]; const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, h, m).getTime(); return {id: `c${i + 1}`, people: [p.id], name: '', muted: false, messages: [{me: false, text, at}]}; });
+      data.plusChats = ctx.contacts.slice(0, 3).map((p, i) => { const [text, days, h, m] = SEED[i]; const at = Math.min(new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, h, m).getTime(), now.getTime() - (i + 1) * 7 * 60000); return {id: `c${i + 1}`, people: [p.id], name: '', muted: false, messages: [{me: false, text, at}]}; });
     }
     return data.plusChats;
   }
@@ -99,7 +100,7 @@
     if (c) return [{action: 'gpm-mute', title: S(c.muted ? 'Unmute' : 'Mute')}, {action: 'gpm-rename', title: S('Edit name')}, {action: 'kkx-unavailable', title: S('Add people')}, {action: 'gpm-leave', title: S('Leave')}];
     return ctx.listMenu.map(key => ({action: key === 'Settings' ? 'gpm-settings' : 'kkx-unavailable', title: S(key)}));
   }
-  function send(ctx, c, text) { c.messages.push({me: true, text, at: Date.now()}); ctx.save(); }
+  function send(ctx, c, text) { c.messages.push({me: true, text, at: Math.max(Date.now(), ctx.now || 0)}); ctx.save(); }
   // ctx: {ui, data, t, S (gplus texts), contacts, now, locale, save, render, toast, bar, list, avatar, photoIcon, sendIcon,
   // version ('2.4' | '4.0'), listMenu (the list menu's keys: Settings opens the settings, the rest are Google's)}.
   function handle(action, id, ctx) {
