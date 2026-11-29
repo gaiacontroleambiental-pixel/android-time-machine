@@ -134,3 +134,12 @@
 .screen .gallery-contact-row{display:flex;align-items:center;gap:calc(12 * var(--dp));width:100%;min-height:calc(64 * var(--dp));padding:calc(4 * var(--dp)) calc(12 * var(--dp));border:0;border-bottom:calc(1 * var(--dp)) solid #ffffff1f;background:none;color:#fff;text-align:left;font-size:calc(18 * var(--dp))}
 .gallery-contact-row img{width:calc(56 * var(--dp));height:calc(56 * var(--dp));object-fit:cover}
 .gallery-dialog-row:active,.gallery-contact-row:active{background:#33b5e566}
+/* Selection mode: the action mode bar (cab_background_top_holo_dark, Done, cab_divider_vertical_dark, the selection_menu
+   button on dropdown_normal_holo_dark) and a picked slot under grid_selected. */
+.gallery-header.gallery-cab{border-style:solid;border-width:0 0 calc(3 * var(--dp));border-image:url('assets/cab_background_top_holo_dark.png') 0 0 6 fill / 0 0 calc(3 * var(--dp)) stretch;background:#000}
+.gallery-cab-divider{flex:none;width:calc(1 * var(--dp));height:calc(32 * var(--dp));background:url('assets/gallery-cab_divider_vertical_dark.png') center/100% 100%}
+.screen .gallery-header .gallery-sel-menu{width:auto;min-width:0;flex:0 1 auto;align-self:stretch;margin:calc(4 * var(--dp)) 0 calc(4 * var(--dp)) calc(8 * var(--dp));padding:0 calc(30.67 * var(--dp)) 0 0;border:0;border-image:url('assets/gallery-dropdown_normal_holo_dark.png') 0 46 32 0 fill / 0 calc(30.67 * var(--dp)) calc(21.33 * var(--dp)) 0 stretch;background:none;color:#fff;font-size:calc(16 * var(--dp));text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gallery-cab-fill{flex:1}
+.gallery-sel-drop{left:calc(56 * var(--dp));right:auto}
+.gallery-selecting [aria-pressed="true"]{position:relative}
+.gallery-selecting [aria-pressed="true"]::after{content:'';position:absolute;inset:0;border:calc(3 * var(--dp)) solid transparent;border-image:url('assets/gallery-grid_selected.png') 6 / calc(3 * var(--dp)) stretch;pointer-events:none}

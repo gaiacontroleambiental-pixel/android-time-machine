@@ -616,7 +616,7 @@ const icsGallery = async h => {
   await h.until(`!!document.querySelector('#viewport .gallery-stage')`);
   const photo = await h.ev(`[...document.querySelectorAll('#viewport .gallery-filmstrip .selected')].length`);
   await h.tap('#viewport [data-action="gallery-menu"]');
-  h.check('the photo menu follows photo.xml', await h.until(`[...document.querySelectorAll('.media-menu button')].map(b=>b.dataset.action).join()==='photo-delete,gallery-slideshow,gallery-rotate,gallery-rotate,gallery-crop,gallery-details,gallery-setas'`));
+  h.check('the photo menu follows photo.xml', await h.until(`[...document.querySelectorAll('.media-menu button')].map(b=>b.dataset.action).join()==='photo-delete,gallery-slideshow,gallery-edit,gallery-rotate,gallery-rotate,gallery-crop,gallery-details,gallery-setas'`));
   await h.tap('.media-menu [data-action="gallery-setas"]');
   h.check('Set picture as offers Contact photo and Wallpaper', await h.until(`[...document.querySelectorAll('.gallery-setas button')].map(b=>b.innerText).join()==='Contact photo,Wallpaper'`));
   await h.tap('.gallery-setas [data-id="wallpaper"]');
@@ -1027,6 +1027,164 @@ const icsUndoBookSearch = async h => {
   h.check('Done with this search offers to return to the page', await h.until(`/Return to page/.test(document.querySelector('#viewport .ga-bk-exit')?.textContent || '')`));
   await h.tap('#viewport [data-action="ga-bk-find-done"][data-id="return"]');
   h.check('Return goes back to where the search started', await h.until(`!document.querySelector('#viewport .ga-bk-scrub')`) && await h.ev(`document.querySelector('#viewport .ga-page small').textContent`) === start);
+};
+
+// 4.0.4 Gallery's selection mode (T45): the album set's overflow (Select album, Make available offline, Refresh,
+// Settings), the action mode bar ("Select album", then "1 selected"), Select all / Deselect all, a long press in an
+// album picking that picture, the overflow's Rotate left, and Delete with its Delete / Cancel submenu.
+const icsGallerySelection = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const bar = () => h.ev(`document.querySelector('#viewport .gallery-cab .gallery-sel-menu')?.textContent || ''`);
+  const hold = sel => h.ev(`(()=>{const el=document.querySelector(${JSON.stringify(sel)});el.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}));return 1})()`);
+  await h.openApp('gallery');
+  await h.until(`!!document.querySelector('#viewport .gallery-album')`);
+  const albums = await h.ev(`document.querySelectorAll('#viewport .gallery-album').length`);
+  await h.tap('#viewport [data-action="gallery-set-menu"]');
+  h.check('the album set overflow is albumset.xml', await h.until(`[...document.querySelectorAll('.media-menu button')].map(b=>b.textContent).join()==='Select album,Make available offline,Refresh,Settings'`));
+  await h.tap('.media-menu [data-action="gallery-sel-start"]');
+  h.check('Select album starts the action mode', await h.until(`!!document.querySelector('#viewport .gallery-cab')`) && await bar() === 'Select album');
+  await h.tap('#viewport .gallery-album[data-id="pictures"]');
+  h.check('a tap picks the album instead of opening it', await bar() === '1 selected' && await h.ev(`document.querySelector('#viewport .gallery-album[data-id="pictures"]').getAttribute('aria-pressed')`) === 'true' && await h.ev(`!!document.querySelector('#viewport [data-action="gallery-sel-delete"]')`));
+  await h.tap('#viewport .gallery-album[data-id="pictures"]');
+  h.check('a second tap drops it again', await bar() === 'Select album');
+  await h.tap('#viewport .gallery-sel-menu');
+  await h.tap('[data-action="gallery-sel-all"]');
+  h.check('Select all picks every album', await bar() === `${albums} selected`);
+  await h.tap('#viewport .gallery-sel-menu');
+  h.check('then the dropdown offers Deselect all', await h.until(`document.querySelector('.gallery-sel-drop button')?.textContent === 'Deselect all'`));
+  await h.tap('[data-action="gallery-sel-all"]');
+  h.check('Deselect all goes back to "Select album"', await bar() === 'Select album');
+  await h.tap('#viewport [data-action="gallery-sel-done"]');
+  h.check('Done ends the action mode', await h.until(`!document.querySelector('#viewport .gallery-cab') && !!document.querySelector('#viewport .gallery-spinner')`));
+  await h.tap('#viewport .gallery-album[data-id="pictures"]');
+  await h.until(`!!document.querySelector('#viewport .gallery-photo-grid [data-gallery-hold]')`);
+  await h.tap('#viewport [data-action="gallery-menu"]');
+  h.check('the album overflow starts with Select item', await h.until(`document.querySelector('.media-menu button')?.textContent === 'Select item'`));
+  await h.tap('.media-menu [data-action="close-overlay"], .menu-scrim');
+  const first = await h.ev(`Number(document.querySelector('#viewport .gallery-photo-grid [data-gallery-hold]').dataset.galleryHold)`), grid = () => h.ev(`document.querySelectorAll('#viewport .gallery-photo-grid [data-gallery-hold]').length`), count = await grid();
+  await hold('#viewport .gallery-photo-grid [data-gallery-hold]');
+  h.check('a long press picks that picture', await h.until(`!!document.querySelector('#viewport .gallery-cab')`) && await bar() === '1 selected');
+  await h.tap('#viewport [data-action="gallery-sel-more"]');
+  h.check('the overflow has Edit, Rotate, Crop, Set picture as and Details for one picture', await h.until(`[...document.querySelectorAll('.media-menu button')].map(b=>b.textContent).join()==='Edit,Rotate left,Rotate right,Crop,Set picture as,Details'`));
+  await h.tap('.media-menu [data-action="gallery-sel-rotate"][data-id="-90"]');
+  h.check('Rotate left turns the picked picture', (await save()).photos.find(p => p.id === first)?.rotation === 270);
+  await h.tap('#viewport [data-action="gallery-sel-delete"]');
+  h.check('Delete asks with Delete / Cancel', await h.until(`[...document.querySelectorAll('.media-menu button')].map(b=>b.textContent).join()==='Delete,Cancel'`));
+  await h.tap('.media-menu [data-action="close-overlay"]');
+  h.check('Cancel keeps the picture', await grid() === count && await bar() === '1 selected');
+  await h.tap('#viewport [data-action="gallery-sel-delete"]');
+  await h.tap('.media-menu [data-action="gallery-sel-delete-ok"]');
+  h.check('Delete removes it and ends the action mode', await h.until(`!document.querySelector('#viewport .gallery-cab')`) && await grid() === count - 1 && !(await save()).photos.some(p => p.id === first));
+};
+
+// 4.0.4 Photo Studio (T46): Edit in the photo menu opens PhotoEditor ("Edit", SAVE greyed); the four toggles open
+// their effects in the layouts' order; a one-shot effect (B&W) applies and enables Undo and SAVE; Vignette opens its
+// tool panel with the seek bar; Rotate's drag snaps to 90 degrees and turns the frame; Undo / Redo walk the stack;
+// SAVE writes a copy beside the original with the photo_saved toast and turns into Share; Back with new edits asks
+// "Save edited photo?" and No leaves.
+const icsPhotoStudio = async h => {
+  const save = () => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));return k?JSON.parse(localStorage.getItem(k)):{}})()`);
+  const labels = () => h.ev(`[...document.querySelectorAll('#viewport .pe-effect span')].map(s=>s.textContent).join()`);
+  const ratio = () => h.ev(`(()=>{const r=document.querySelector('#viewport [data-pe-frame]').getBoundingClientRect();return r.width/r.height})()`);
+  await h.openApp('gallery');
+  await h.until(`!!document.querySelector('#viewport .gallery-album[data-id="pictures"]')`);
+  await h.tap('#viewport .gallery-album[data-id="pictures"]');
+  await h.until(`!!document.querySelector('#viewport .gallery-photo-grid [data-action="photo"]')`);
+  const before = await h.ev(`document.querySelectorAll('#viewport .gallery-photo-grid [data-action="photo"]').length`);
+  await h.tap('#viewport .gallery-photo-grid [data-action="photo"]');
+  await h.until(`!!document.querySelector('#viewport .gallery-stage')`);
+  await h.tap('#viewport [data-action="gallery-menu"]');
+  h.check('the photo menu has Edit after Slideshow', await h.until(`[...document.querySelectorAll('.media-menu button')].map(b=>b.textContent).slice(1,4).join()==='Slideshow,Edit,Rotate left'`));
+  await h.tap('.media-menu [data-action="gallery-edit"]');
+  h.check('Edit opens Photo Studio with SAVE greyed', await h.until(`document.querySelector('#viewport .pe-back')?.textContent==='Edit'`) && await h.ev(`document.querySelector('#viewport .pe-save').disabled && document.querySelector('#viewport [data-action="pe-undo"]').disabled`));
+  h.check('the menu has the four toggles', await h.ev(`[...document.querySelectorAll('#viewport .pe-toggle')].map(b=>b.dataset.id).join()`) === 'exposure,artistic,color,fix');
+  await h.tap('#viewport .pe-toggle[data-id="exposure"]');
+  h.check('Exposure lists Fill Light, Highlights, Shadows, Auto-fix', await labels() === 'Fill Light,Highlights,Shadows,Auto-fix');
+  await h.tap('#viewport .pe-toggle[data-id="artistic"]');
+  h.check('Artistic lists its seven effects', await labels() === 'Cross-process,Posterize,Lomo,Documentary,Vignette,Film Grain,Fisheye');
+  await h.tap('#viewport .pe-toggle[data-id="fix"]');
+  h.check('Fix lists its eight effects', await labels() === 'Crop,Red Eye,Face Glow,Face Tan,Straighten,Rotate,Flip,Sharpen');
+  await h.tap('#viewport .pe-toggle[data-id="color"]');
+  h.check('Color lists its eight effects', await labels() === 'Warmth,Saturation,B&W,Sepia,Negative,Tint,Duo-tone,Doodle');
+  const plain = await h.ev(`document.querySelector('#viewport [data-pe-frame] img').src`);
+  await h.tap('#viewport .pe-effect[data-id="grayscale"]');
+  h.check('B&W applies at once and enables Undo and SAVE', await h.until(`!document.querySelector('#viewport .pe-effect') && !document.querySelector('#viewport .pe-save').disabled && !document.querySelector('#viewport [data-action="pe-undo"]').disabled`) && await h.ev(`document.querySelector('#viewport [data-pe-frame] img').src`) !== plain);
+  await h.tap('#viewport .pe-toggle[data-id="artistic"]');
+  await h.tap('#viewport .pe-effect[data-id="vignette"]');
+  h.check('Vignette opens its tool panel with the seek bar at the middle', await h.until(`document.querySelector('#viewport .pe-label')?.textContent==='Vignette' && document.querySelector('#viewport .pe-seek-generic')?.value==='50'`));
+  await h.ev(`(()=>{const r=document.querySelector('#viewport [data-pe-seek]');r.value='90';r.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await h.tap('#viewport .pe-toggle[data-id="fix"]');
+  h.check('a toggle ends the active effect', await h.until(`!document.querySelector('#viewport .pe-panel') && !!document.querySelector('#viewport .pe-effect[data-id="rotate"]')`));
+  await h.tap('#viewport .pe-effect[data-id="rotate"]');
+  h.check('Rotate toasts its tooltip', await h.until(`/Drag photo to rotate it/.test(document.querySelector('.toast, .ics-toast, [role="status"]')?.textContent || document.body.innerText)`));
+  const r0 = await ratio();
+  // A drag a quarter turn around the frame's centre.
+  await h.ev(`(()=>{const f=document.querySelector('#viewport [data-pe-frame]'),b=f.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2,R=Math.min(b.width,b.height)/3,o={bubbles:true,cancelable:true,pointerId:1,pointerType:'touch',isPrimary:true};
+    f.querySelector('img').dispatchEvent(new PointerEvent('pointerdown',{...o,clientX:cx+R,clientY:cy}));
+    window.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+R*.7,clientY:cy+R*.7}));
+    window.dispatchEvent(new PointerEvent('pointermove',{...o,clientX:cx+4,clientY:cy+R}));
+    window.dispatchEvent(new PointerEvent('pointerup',{...o,clientX:cx+4,clientY:cy+R}));return 1})()`);
+  h.check('the drag snaps to a quarter turn', await h.until(`(()=>{const r=document.querySelector('#viewport [data-pe-frame]').getBoundingClientRect();return r.width/r.height<1})()`) && r0 > 1);
+  await h.tap('#viewport [data-action="pe-undo"]');
+  h.check('Undo takes the turn back', await h.until(`(()=>{const r=document.querySelector('#viewport [data-pe-frame]').getBoundingClientRect();return r.width/r.height>1})()`) && !(await h.ev(`document.querySelector('#viewport [data-action="pe-redo"]').disabled`)));
+  await h.tap('#viewport [data-action="pe-redo"]');
+  h.check('Redo puts it back', await h.until(`(()=>{const r=document.querySelector('#viewport [data-pe-frame]').getBoundingClientRect();return r.width/r.height<1})()`));
+  await h.tap('#viewport .pe-save');
+  h.check('SAVE writes a copy and toasts photo_saved', await h.until(`/Photo saved to Pictures album/.test(document.body.innerText)`, 4000));
+  const saved = (await save()).photos[0];
+  h.check('the copy keeps the stack: B&W, Vignette 0.9, Rotate', saved?.edits?.map(o => o.effect).join() === 'grayscale,vignette,rotate' && saved.edits[1].value === .9 && saved.album === 'pictures' && /^IMG_\d{8}_\d{6}$/.test(saved.name));
+  h.check('SAVE turns into Share', await h.until(`!!document.querySelector('#viewport [data-action="pe-share"]') && !document.querySelector('#viewport .pe-save')`));
+  await h.tap('#viewport [data-action="pe-back"]');
+  h.check('Back without new edits leaves for the photo', await h.until(`!document.querySelector('#viewport .pe') && !!document.querySelector('#viewport .gallery-stage')`));
+  await h.tap('#viewport [data-action="gallery-menu"]');
+  await h.tap('.media-menu [data-action="gallery-edit"]');
+  await h.until(`!!document.querySelector('#viewport .pe')`);
+  await h.tap('#viewport .pe-toggle[data-id="color"]');
+  await h.tap('#viewport .pe-effect[data-id="sepia"]');
+  await h.tap('#viewport [data-action="pe-back"]');
+  h.check('Back with edits asks "Save edited photo?"', await h.until(`document.querySelector('#viewport .pe-confirm p')?.textContent==='Save edited photo?' && [...document.querySelectorAll('#viewport .pe-confirm button')].map(b=>b.textContent).join()==='Cancel,No,Yes'`));
+  await h.tap('#viewport .pe-confirm [data-id="no"]');
+  h.check('No leaves without saving', await h.until(`!document.querySelector('#viewport .pe')`) && (await save()).photos.filter(p => p.edits).length === 1);
+  // The drag tools: Crop's left marker, a Doodle stroke, Flip across, Straighten; Tint's colour bar.
+  const drag = (sel, pts) => h.ev(`(()=>{const f=document.querySelector('#viewport [data-pe-frame]'),b=f.getBoundingClientRect(),o={bubbles:true,cancelable:true,pointerId:1,pointerType:'touch',isPrimary:true},p=${JSON.stringify(pts)}.map(([x,y])=>({clientX:b.left+b.width*x,clientY:b.top+b.height*y}));
+    document.querySelector(${JSON.stringify(sel)}).dispatchEvent(new PointerEvent('pointerdown',{...o,...p[0]}));for(const q of p.slice(1))window.dispatchEvent(new PointerEvent('pointermove',{...o,...q}));window.dispatchEvent(new PointerEvent('pointerup',{...o,...p.at(-1)}));return 1})()`);
+  await h.tap('#viewport [data-action="gallery-menu"]');
+  await h.tap('.media-menu [data-action="gallery-edit"]');
+  await h.until(`!!document.querySelector('#viewport .pe')`);
+  await h.tap('#viewport .pe-toggle[data-id="fix"]');
+  await h.tap('#viewport .pe-effect[data-id="crop"]');
+  h.check('Crop shows its markers over the whole picture', await h.until(`!!document.querySelector('#viewport [data-pe-frame] [data-crop-hl]')`) && Math.abs(await ratio() - 4 / 3) < .02);
+  await drag('#viewport [data-crop-hl]', [[.2, .5], [.1, .5], [0, .5]]);
+  await h.tap('#viewport .pe-toggle[data-id="fix"]');
+  h.check('ending Crop crops the frame', await h.until(`(()=>{const r=document.querySelector('#viewport [data-pe-frame]').getBoundingClientRect();return Math.abs(r.width/r.height-.8*1024/(.6*768))<.03})()`));
+  await h.tap('#viewport .pe-toggle[data-id="fix"]');
+  await h.tap('#viewport .pe-effect[data-id="flip"]');
+  const unflipped = await h.ev(`document.querySelector('#viewport [data-pe-frame] img').src`);
+  await drag('#viewport [data-pe-frame] img', [[.1, .5], [.5, .5], [.9, .5]]);
+  h.check('a drag across flips the picture', await h.until(`document.querySelector('#viewport [data-pe-frame] img').src !== ${JSON.stringify(unflipped)}`));
+  await h.tap('#viewport .pe-toggle[data-id="fix"]');
+  await h.tap('#viewport .pe-toggle[data-id="fix"]');
+  await h.tap('#viewport .pe-effect[data-id="straighten"]');
+  h.check('Straighten draws its grid', await h.until(`!!document.querySelector('#viewport .pe-grid')`));
+  await drag('#viewport [data-pe-frame] img', [[.9, .5], [.9, .6], [.9, .7]]);
+  await h.tap('#viewport .pe-toggle[data-id="color"]');
+  await h.tap('#viewport .pe-effect[data-id="tint"]');
+  h.check('Tint shows the colour bar', await h.until(`!!document.querySelector('#viewport .pe-seek-hue')`));
+  await h.ev(`(()=>{const r=document.querySelector('#viewport [data-pe-hue]');r.value='50';r.dispatchEvent(new Event('input',{bubbles:true}));return 1})()`);
+  await h.tap('#viewport .pe-toggle[data-id="color"]');
+  await h.tap('#viewport .pe-toggle[data-id="color"]');
+  await h.tap('#viewport .pe-effect[data-id="doodle"]');
+  await drag('#viewport [data-pe-frame] img', [[.3, .3], [.4, .4], [.5, .35]]);
+  await h.tap('#viewport .pe-toggle[data-id="color"]');
+  await h.tap('#viewport .pe-save');
+  await h.until(`!!document.querySelector('#viewport [data-action="pe-share"]')`, 4000);
+  const ops = (await save()).photos[0].edits;
+  h.check('a CropImage crop of an edited copy crops the edited picture', await h.ev(`(()=>{const p=${JSON.stringify((await save()).photos[0])},[w,h]=ICSMedia.size(p),q={...p,id:1,source:p,crop:{x:0,y:0,w:.5,h:.5}},c=ICSMedia.size(q);return c[0]===Math.round(w*.5)&&c[1]===Math.round(h*.5)&&ICSMedia.image(q).startsWith('data:image/svg')})()`));
+  h.check('the stack keeps Crop, Flip, Straighten, Tint and the Doodle stroke', ops?.map(o => o.effect).join() === 'crop,flip,straighten,tint,doodle' && Math.abs(ops[0].crop.x) < .01 && ops[1].flipX === true && ops[2].value > 10 && ops[3].color === '#00ffff' && ops[4].paths?.[0]?.points.length === 3);
+  await h.tap('#viewport [data-action="pe-back"]');
+  await h.until(`!document.querySelector('#viewport .pe')`);
+  await h.tap('#viewport [data-action="back"]');
+  h.check('the album shows the saved copies beside the original', await h.until(`document.querySelectorAll('#viewport .gallery-photo-grid [data-action="photo"]').length === ${before + 2}`));
 };
 
 const store = (h, key) => h.ev(`(()=>{const k=Object.keys(localStorage).find(k=>/^android-time-machine-\\w+-v1$/.test(k));const d=k&&JSON.parse(localStorage.getItem(k));return d?d[${JSON.stringify(key)}]:undefined})()`);
@@ -4319,6 +4477,8 @@ const CASES = [
   {id: 'T42', version: '4.0.4', name: 'Clock alarm long-press menu, Set date picker, ZonePicker', run: icsClockDateZone},
   {id: 'T43', version: '4.0.4', name: 'Trusted credentials, Clear credentials, Dock, Bluetooth menu', run: icsCredsDockBt},
   {id: 'T44', version: '4.0.4', name: 'Gmail undo bar, Play Books search inside', run: icsUndoBookSearch},
+  {id: 'T45', version: '4.0.4', name: 'Gallery selection mode', run: icsGallerySelection},
+  {id: 'T46', version: '4.0.4', name: 'Photo Studio', run: icsPhotoStudio},
   {id: 'T15', version: '2.3.6', name: 'Car Home Settings and Dock settings', run: gbCarDock},
   {id: 'T17', version: '2.3.6', name: 'Talk › Add to chat, Settings', run: gbTalk},
   {id: 'T17', version: '4.0.4', name: 'Talk › Display options, Add to chat, Friend info, Talk settings', run: icsTalk},

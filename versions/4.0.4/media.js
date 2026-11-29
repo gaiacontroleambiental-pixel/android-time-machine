@@ -30,6 +30,8 @@
   // A cropped copy (CropImage's saved picture) keeps its source and the crop as fractions of the source's picture;
   // it draws the source inside its own frame, so later rotations turn the cropped picture.
   function size(photo) {
+    // A Photo Studio copy keeps its source and the editor's stack (ics-photo-studio.js); a crop of it is a crop copy.
+    if(photo.edits&&photo.source&&!photo.crop&&window.ICSPhotoStudio)return ICSPhotoStudio.size(photo,size);
     const rotation=((Number(photo.rotation)||0)%360+360)%360;
     let width=1024,height=768;
     if(photo.source&&photo.crop){const [w,h]=size(photo.source);width=Math.max(1,Math.round(w*photo.crop.w));height=Math.max(1,Math.round(h*photo.crop.h));}
@@ -44,6 +46,7 @@
     return 'data:image/svg+xml,'+encodeURIComponent(svg);
   }
   function image(photo) {
+    if(photo.edits&&photo.source&&!photo.crop&&window.ICSPhotoStudio)return ICSPhotoStudio.image(photo,image,size);
     if(photo.pano)return panoImage(photo);
     if(photo.source&&photo.crop){
       const [sw,sh]=size(photo.source),c=photo.crop,rotation=((Number(photo.rotation)||0)%360+360)%360;
@@ -104,6 +107,7 @@
     return true;
   }
   function gallery(data,ui,t,lang) {
+    if(ui.sub==='photo'&&ui.photoEdit&&window.ICSPhotoStudio&&data.photos.some(p=>p.id===ui.photoEdit.photoId))return ICSPhotoStudio.page(data,ui,lang);
     if(ui.sub==='photo'&&ui.galleryCrop&&data.photos.some(p=>p.id===ui.selectedPhoto))return crop(data,ui,t,lang);
     const photo=data.photos.find(p=>p.id===ui.selectedPhoto),inPhoto=ui.sub==='photo',inAlbum=ui.sub==='album';
     // Set picture as › Contact photo: Contacts' ContactSelectionActivity ("Choose a contact") lists the contacts.
@@ -117,14 +121,24 @@
     const header=`<header class="gallery-header">${icon('back','Back','gallery.png')}<h2>${e(title)}</h2>${inPhoto?icon('gallery-share','Share','gallery-ic_menu_share_holo_light.png'):!inAlbum?icon('gallery-camera','Camera','gallery-ic_menu_camera_holo_light.png'):icon('gallery-slideshow','Slideshow','gallery-ic_menu_slideshow_holo_light.png')}${(inPhoto||inAlbum)?icon('gallery-menu','More options','ic_menu_overflow.png'):''}</header>`;
     if(ui.sub==='movie'&&photo?.video&&window.ICSMovie)return ICSMovie.render(photo,{ui,t,art:art(photo),header:`<header class="gallery-header icm-bar">${icon('back','Back','gallery.png')}<h2>${e(photo.name)}</h2>${icon('gallery-share','Share','gallery-ic_menu_share_holo_light.png')}</header>`});
     if(inPhoto && photo)return `<div class="app-view gallery-app ${ui.gallerySlideshow?'gallery-slideshow':''}">${header}<div class="gallery-stage" data-gallery-swipe><button data-action="gallery-photo-zoom" class="gallery-image ${ui.galleryZoom?'zoomed':''}" aria-label="Zoom">${art(photo)}</button>${window.ICSMovie?ICSMovie.play(photo,t('Play video')):''}<button class="gallery-previous" data-action="gallery-step" data-id="-1" aria-label="Previous photo">‹</button><button class="gallery-next" data-action="gallery-step" data-id="1" aria-label="Next photo">›</button>${ui.gallerySlideshow?'<button class="gallery-stop" data-action="gallery-stop">Stop slideshow</button>':''}</div><div class="gallery-filmstrip">${items.map(p=>`<button class="${p.id===photo.id?'selected':''}" data-action="photo" data-id="${p.id}" aria-label="${e(p.name)}">${art(p)}</button>`).join('')}</div></div>`;
-    if(inAlbum)return `<div class="app-view gallery-app">${header}<div class="gallery-scroll gallery-photo-grid">${items.map(p=>`<button data-action="photo" data-id="${p.id}" aria-label="${e(p.name)}">${art(p)}${window.ICSMovie?ICSMovie.slot(p):''}</button>`).join('')||'<p class="empty-note">No photos</p>'}</div></div>`;
+    /* ActionModeHandler: Done (ic_cab_done_holo_dark), cab_divider_vertical_dark, the selection_menu button on
+       dropdown_normal_holo_dark ("Select item" until something is picked, then "%1$d selected"), and operation.xml's
+       Share and Delete as icons; a picked slot wears grid_selected. */
+    const sel=ui.gallerySel,selIds=sel?.ids||[];
+    const selBar=kind=>{const n=selIds.length,title=n?AndroidStrings.format(G(AndroidStrings.quantity(n,lang)==='one'?'n selected one':'n selected other',lang),n):G(kind,lang);
+      const ops=n?`${icon('gallery-sel-share',G('Share',lang),'gallery-ic_menu_share_holo_light.png')}${icon('gallery-sel-delete',G('Delete',lang),'gallery-ic_menu_trash_holo_light.png')}${sel.mode==='items'?icon('gallery-sel-more','More options','ic_menu_overflow.png'):''}`:'';
+      return `<header class="gallery-header gallery-cab"><button class="gallery-cab-done" data-action="gallery-sel-done" aria-label="Done"><img src="assets/ic_cab_done_holo_dark.png" alt=""></button><i class="gallery-cab-divider"></i><button class="gallery-sel-menu" data-action="gallery-sel-menu" data-no-translate>${e(title)}</button><span class="gallery-cab-fill"></span>${ops}</header>`;};
+    if(inAlbum){const selecting=sel?.mode==='items';return `<div class="app-view gallery-app">${selecting?selBar('Select item'):header}<div class="gallery-scroll gallery-photo-grid${selecting?' gallery-selecting':''}">${items.map(p=>`<button data-action="${selecting?'gallery-sel-toggle':'photo'}" data-id="${p.id}" data-gallery-hold="${p.id}" aria-label="${e(p.name)}"${selecting?` aria-pressed="${selIds.includes(p.id)}"`:''}>${art(p)}${window.ICSMovie?ICSMovie.slot(p):''}</button>`).join('')||'<p class="empty-note">No photos</p>'}</div></div>`;}
     /* AlbumSetPage: at the top GalleryActionBar's list navigation (Albums, Locations, Times, People, Tags) clusters every
        picture; from Group by it shows the album's clusters under the album's name with the cluster as the subtitle. */
     const scoped=ui.sub==='albumset',cluster=scoped?ui.galleryScopeCluster||'album':ui.galleryCluster||'album',spec=CLUSTERS.find(c=>c[0]===cluster)||CLUSTERS[0];
     const sets=groups(data,cluster,scoped?ui.galleryScope||'':'',lang);
     const head=scoped?`<h2 class="gallery-two-line" data-no-translate>${e(setName(data,ui.galleryScope,t,lang))}${spec[3]?`<small>${e(G(spec[3],lang))}</small>`:''}</h2>`:`<button class="gallery-spinner" data-action="gallery-cluster-menu" data-no-translate>${e(G(spec[1],lang))}</button>`;
-    const setHeader=`<header class="gallery-header">${icon('back','Back','gallery.png')}${head}${icon('gallery-camera','Camera','gallery-ic_menu_camera_holo_light.png')}</header>`;
-    return `<div class="app-view gallery-app">${setHeader}<div class="gallery-scroll gallery-albums">${sets.map(g=>`<button class="gallery-album" data-action="gallery-album" data-id="${e(g.key)}">${art(g.items[0])}<span><img src="assets/gallery-frame_overlay_gallery_${g.camera?'camera':'folder'}.png" alt="">${e(groupName(g,t,lang))}<small>${g.items.length}</small></span></button>`).join('')||(data.photos.length?'':'<p class="empty-note">No photos</p>')}</div></div>`;
+    // albumset.xml: Switch to Camera on the bar; Select album (Select group when clustered), Make available offline,
+    // Refresh and Settings in the overflow.
+    const selecting=sel?.mode==='sets';
+    const setHeader=selecting?selBar(cluster==='album'?'Select album':'Select group'):`<header class="gallery-header">${icon('back','Back','gallery.png')}${head}${icon('gallery-camera','Camera','gallery-ic_menu_camera_holo_light.png')}${icon('gallery-set-menu','More options','ic_menu_overflow.png')}</header>`;
+    return `<div class="app-view gallery-app">${setHeader}<div class="gallery-scroll gallery-albums${selecting?' gallery-selecting':''}">${sets.map(g=>`<button class="gallery-album" data-action="${selecting?'gallery-sel-toggle':'gallery-album'}" data-id="${e(g.key)}" data-gallery-hold="${e(g.key)}"${selecting?` aria-pressed="${selIds.includes(g.key)}"`:''}>${art(g.items[0])}<span><img src="assets/gallery-frame_overlay_gallery_${g.camera?'camera':'folder'}.png" alt="">${e(groupName(g,t,lang))}<small>${g.items.length}</small></span></button>`).join('')||(data.photos.length?'':'<p class="empty-note">No photos</p>')}</div></div>`;
   }
   /* Camera (CameraGoogle 4.0.4), portrait camera.xml: preview_frame.xml (the preview, focus_indicator's 120 dp ring,
      indicator_bar.xml's 48 dp bar along its bottom) over camera_control.xml's 76 dp bg_camera_pattern panel (mode_picker's
@@ -189,7 +203,15 @@
     const menu=body=>`<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu media-menu">${body}</div>`;
     const item=(action,label,id='')=>`<button data-action="${action}" data-id="${e(id)}">${e(t(label))}</button>`;
     const image_=p&&!p.video;
-    if(ui.overlay==='gallery-menu')return menu(ui.sub==='photo'?item('photo-delete','Delete',p?.id)+item('gallery-slideshow','Slideshow')+(image_?item('gallery-rotate','Rotate left','-90')+item('gallery-rotate','Rotate right','90')+`<button data-action="gallery-crop" data-id="${p.id}">${e(G('Crop',lang))}</button>`:'')+item('gallery-details','Details')+(image_?`<button data-action="gallery-setas" data-id="${p.id}" data-no-translate>${e(G('Set picture as',lang))}</button>`:''):`<button data-action="gallery-groupby" data-no-translate>${e(G('Group by',lang))}</button>`);
+    if(ui.overlay==='gallery-menu')return menu(ui.sub==='photo'?item('photo-delete','Delete',p?.id)+item('gallery-slideshow','Slideshow')+(image_?`<button data-action="gallery-edit" data-id="${p.id}" data-no-translate>${e(G('Edit',lang))}</button>`+item('gallery-rotate','Rotate left','-90')+item('gallery-rotate','Rotate right','90')+`<button data-action="gallery-crop" data-id="${p.id}">${e(G('Crop',lang))}</button>`:'')+item('gallery-details','Details')+(image_?`<button data-action="gallery-setas" data-id="${p.id}" data-no-translate>${e(G('Set picture as',lang))}</button>`:''):`<button data-action="gallery-sel-start" data-id="items" data-no-translate>${e(G('Select item',lang))}</button><button data-action="gallery-groupby" data-no-translate>${e(G('Group by',lang))}</button>`);
+    if(ui.overlay==='gallery-set-menu'){const clustered=(ui.sub==='albumset'?ui.galleryScopeCluster:ui.galleryCluster)&&(ui.sub==='albumset'?ui.galleryScopeCluster:ui.galleryCluster)!=='album';return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu media-menu" data-no-translate><button data-action="gallery-sel-start" data-id="sets">${e(G(clustered?'Select group':'Select album',lang))}</button><button data-action="gallery-unsupported">${e(G('Make available offline',lang))}</button><button data-action="gallery-unsupported">${e(G('Refresh',lang))}</button><button data-action="gallery-unsupported">${e(G('Settings',lang))}</button></div>`;}
+    // The selection_menu dropdown: Select all, or Deselect all once everything is picked.
+    if(ui.overlay==='gallery-sel-menu'){const all=ui.gallerySelAll;return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu media-menu gallery-sel-drop" data-no-translate><button data-action="gallery-sel-all" data-id="${all?'none':'all'}">${e(G(all?'Deselect all':'Select all',lang))}</button></div>`;}
+    // operation.xml's other items for the picked pictures: Rotate left / right for pictures, Crop, Set picture as and
+    // Details for one picture.
+    if(ui.overlay==='gallery-sel-more'){const picked=(ui.gallerySel?.ids||[]).map(id=>data.photos.find(x=>x.id===id)).filter(Boolean),images=picked.length&&picked.every(x=>!x.video),one=picked.length===1;return menu(`${images&&one?`<button data-action="gallery-sel-single" data-id="gallery-edit" data-no-translate>${e(G('Edit',lang))}</button>`:''}${images?`<button data-action="gallery-sel-rotate" data-id="-90" data-no-translate>${e(G('Rotate left',lang))}</button><button data-action="gallery-sel-rotate" data-id="90" data-no-translate>${e(G('Rotate right',lang))}</button>`:''}${images&&one?`<button data-action="gallery-sel-single" data-id="gallery-crop" data-no-translate>${e(G('Crop',lang))}</button><button data-action="gallery-sel-single" data-id="gallery-setas" data-no-translate>${e(G('Set picture as',lang))}</button>`:''}${one?`<button data-action="gallery-sel-single" data-id="gallery-details" data-no-translate>${e(G('Details',lang))}</button>`:''}`);}
+    // Delete's submenu: Delete or Cancel.
+    if(ui.overlay==='gallery-sel-confirm')return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu media-menu" data-no-translate><button data-action="gallery-sel-delete-ok">${e(G('Confirm delete',lang))}</button><button data-action="close-overlay">${e(G('Cancel',lang))}</button></div>`;
     // GalleryActionBar's list navigation, and showClusterDialog's "Group by" (FilterUtils.setupMenuItems: By album only
     // in a plain album, an applied cluster left out).
     if(ui.overlay==='gallery-cluster'){const now=ui.galleryCluster||'album';return `<div class="menu-scrim" data-action="close-overlay"></div><div class="holo-menu media-menu gallery-cluster-menu" role="listbox" data-no-translate>${CLUSTERS.map(([id,label])=>`<button data-action="gallery-cluster" data-id="${id}" role="option" aria-selected="${id===now}">${e(G(label,lang))}</button>`).join('')}</div>`;}

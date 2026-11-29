@@ -19,6 +19,18 @@
     ui.selectedPhoto=items[(index+direction+items.length)%items.length].id;ui.galleryZoom=false;render();
   }
 
+  // What a selection can pick: the album set's groups or the album's pictures; the pictures behind a selection.
+  function selectable(cx) {
+    const {ui, data} = cx;
+    if (ui.gallerySel?.mode === 'items') return ICSMedia.photos(data, ui.galleryAlbum).map(p => p.id);
+    const scoped = ui.sub === 'albumset', cluster = scoped ? ui.galleryScopeCluster || 'album' : ui.galleryCluster || 'album';
+    return ICSMedia.groups(data, cluster, scoped ? ui.galleryScope || '' : '').map(g => g.key);
+  }
+  function selectedPhotos(cx) {
+    const {ui, data} = cx, ids = ui.gallerySel?.ids || [];
+    if (ui.gallerySel?.mode === 'items') return data.photos.filter(p => ids.includes(p.id));
+    const seen = new Set(); return ids.flatMap(key => ICSMedia.photos(data, key)).filter(p => !seen.has(p.id) && seen.add(p.id));
+  }
   ICS.register('gallery', {
     scroller: '.gallery-scroll',
     // CropImage's CropView owns its drags: they never reach the screen's swipe and long-press handling.
@@ -31,7 +43,7 @@
         if (ICSMedia.cropDrag(event, frame, ui.galleryCrop, () => {})) { event.stopPropagation(); event.preventDefault(); }
       }, true);
     },
-    open(c) { c.ui.galleryPick = ''; },
+    open(c) { c.ui.galleryPick = ''; c.ui.photoEdit = null; c.ui.gallerySel = null; },
     render(c) { const {data, ui, i18n} = c; return ICSMedia.gallery(data,ui,key=>i18n.t(key),i18n.language); },
     // The Gallery's and the Camera's dialogs (media.js).
     overlay(c) {
@@ -49,7 +61,22 @@
       const {ui, data, save, render, renderOverlay, toast, openApp, clone} = cx, {id} = button.dataset;
       switch (action) {
         case 'gallery-camera': openApp('camera'); break;
-        case 'gallery-album': ui.galleryAlbum=id; ui.sub='album';ui.gallerySlideshow=false;render();break;
+        // Selection mode: the picked albums (cluster keys) or pictures, Select all / Deselect all, and what they can do.
+        case 'gallery-set-menu': ui.overlay='gallery-set-menu';renderOverlay();break;
+        case 'gallery-unsupported': ui.overlay='';renderOverlay();toast('This feature is not part of the simulator.');break;
+        case 'gallery-sel-start': ui.overlay='';renderOverlay();ui.gallerySel={mode:id,ids:[]};ui.gallerySelAll=false;render();break;
+        case 'gallery-sel-done': ui.gallerySel=null;render();break;
+        case 'gallery-sel-toggle': {const s=ui.gallerySel;if(!s)break;const key=s.mode==='items'?Number(id):id;s.ids=s.ids.includes(key)?s.ids.filter(x=>x!==key):[...s.ids,key];ui.gallerySelAll=s.ids.length===selectable(cx).length;render();break;}
+        case 'gallery-sel-menu': ui.overlay='gallery-sel-menu';renderOverlay();break;
+        case 'gallery-sel-all': {const s=ui.gallerySel;if(!s)break;s.ids=id==='all'?selectable(cx):[];ui.gallerySelAll=id==='all';ui.overlay='';renderOverlay();render();break;}
+        case 'gallery-sel-more': ui.overlay='gallery-sel-more';renderOverlay();break;
+        case 'gallery-sel-delete': ui.overlay='gallery-sel-confirm';renderOverlay();break;
+        case 'gallery-sel-delete-ok': {const gone=new Set(selectedPhotos(cx).map(p=>p.id));data.photos=data.photos.filter(p=>!gone.has(p.id));save();ui.gallerySel=null;ui.overlay='';renderOverlay();render();break;}
+        case 'gallery-sel-share': {const first=selectedPhotos(cx)[0];if(!first)break;ui.selectedPhoto=first.id;ui.overlay='gallery-share';renderOverlay();break;}
+        case 'gallery-sel-rotate': {const gone=new Set(ui.gallerySel?.ids||[]);data.photos.forEach(p=>{if(gone.has(p.id))p.rotation=((p.rotation||0)+Number(id)+360)%360;});save();ui.overlay='';renderOverlay();render();break;}
+        // A one-picture operation opens on its photo page, as PhotoPage would after the action mode.
+        case 'gallery-sel-single': {const one=selectedPhotos(cx)[0];ui.overlay='';renderOverlay();if(!one)break;ui.gallerySel=null;ui.selectedPhoto=one.id;ui.sub='photo';render();const b=document.createElement('button');b.dataset.action=id;b.dataset.id=String(one.id);cx.viewport.firstElementChild.append(b);b.click();b.remove();break;}
+        case 'gallery-album': ui.galleryAlbum=id; ui.sub='album';ui.gallerySlideshow=false;ui.gallerySel=null;render();break;
         // GET_CONTENT hands the picture back to whichever app asked: Email or Gmail.
         case 'gallery-pick': { const photo = data.photos.find(p => p.id === Number(id)), caller = ui.galleryPick; ui.galleryPick = ''; ui.sub = ''; openApp(caller, true); if (caller === 'talk') { if (photo) data.talkAvatar = clone(photo); ui.gaSub = 'status'; save(); render(); break; } if (caller === 'gmail') ICSGmail.attach(cx.gmailContext(), photo); else ICSEmail.attach(cx.emailContext(), photo); render(); break; }
         case 'gallery-pick-cancel': { const caller = ui.galleryPick || 'email'; ui.galleryPick = ''; ui.sub = ''; openApp(caller, true); break; }
@@ -104,8 +131,22 @@
       }
       return true;
     },
+    // A long press on an album or a picture starts the selection with it picked.
+    contextmenu(event, c) {
+      const {ui, render} = c, slot = ui.view === 'gallery' && !ui.overlay && !ui.galleryPick && ['', 'albumset', 'album'].includes(ui.sub || '') && event.target.closest?.('[data-gallery-hold]');
+      if (!slot) return;
+      event.preventDefault();
+      const mode = ui.sub === 'album' ? 'items' : 'sets', key = mode === 'items' ? Number(slot.dataset.galleryHold) : slot.dataset.galleryHold;
+      if (ui.gallerySel?.mode !== mode) ui.gallerySel = {mode, ids: []};
+      if (!ui.gallerySel.ids.includes(key)) ui.gallerySel.ids.push(key);
+      ui.gallerySelAll = ui.gallerySel.ids.length === selectable(c).length; render();
+    },
     back(c) {
       const {ui, render, openApp} = c;
+      // Photo Studio (ics-photo-studio.js) has its own back.
+      if (ui.view === 'gallery' && ui.photoEdit && window.ICSPhotoStudio) return ICSPhotoStudio.back(c);
+      // The action mode ends first.
+      if (ui.view === 'gallery' && ui.gallerySel && !ui.overlay) { ui.gallerySel = null; render(); return true; }
       // The Gallery's picker (GET_CONTENT from Email's Attach file) returns without a picture.
       if (ui.view === 'gallery' && ui.galleryPick && !ui.sub && !ui.overlay) { const caller = ui.galleryPick; ui.galleryPick = ''; openApp(caller, true); return true; }
       if (ui.overlay === 'gallery-crop-saving' || ui.overlay === 'gallery-wallpaper-saving') return true;

@@ -1,0 +1,52 @@
+/* Photo Studio (ics-photo-studio.js): photoeditor_main.xml's PhotoView on black under the translucent ActionBar
+   (photoeditor_actionbar_translucent, actionBarSize high) and the EffectsBar (photoeditor_actionbar_translucent_bottom
+   under a 320dp row of four toggles, photoeditor_tab_selected_holo under the open one; the effects on #67000000 with
+   72dp icons and 100dp labels, 11.5sp white with a black shadow; the tool panel on #67000000 with 10dp padding and the
+   290 x 27dp ScaleSeekBar). */
+.pe{position:relative;background:#000;color:#fff;overflow:hidden}
+.pe-photo{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;touch-action:none;container-type:size}
+.pe-frame{position:relative;aspect-ratio:var(--ar);width:min(100cqw,calc(100cqh * var(--ar)))}
+.pe-frame>img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 50%;user-select:none;-webkit-user-drag:none}
+.pe-frame .gallery-crop-hl{position:absolute}
+.pe-straighten .pe-grid{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#ffffff50 1px,transparent 1px) 0 0/25% 100%,linear-gradient(#ffffff50 1px,transparent 1px) 0 0/100% 25%}
+.pe-ink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pe-ink path{stroke-width:calc(4 * var(--dp))}
+.pe-bar{position:absolute;left:0;right:0;top:0;display:flex;align-items:stretch;height:calc(48 * var(--dp));border-style:solid;border-width:0;border-image:url('assets/gallery-photoeditor_actionbar_translucent.png') 30 15 3 18 fill / calc(30 * var(--dp)) calc(15 * var(--dp)) calc(3 * var(--dp)) calc(18 * var(--dp)) stretch;z-index:2}
+.screen .pe-bar button{width:auto;min-width:0;min-height:0;background:none;border:0;color:#fff;display:flex;align-items:center;padding:0}
+.screen .pe-bar button:active:not(:disabled){background:#33b5e566}
+.pe-back .pe-arrow{width:calc(12 * var(--dp));margin:0 0 0 calc(3 * var(--dp))}
+.pe-back .pe-icon{height:calc(32 * var(--dp));padding:0 calc(5 * var(--dp)) 0 0}
+.pe-back span{font-size:calc(18 * var(--dp))}
+.pe-fill{flex:1}
+.screen .pe-bar .pe-act{padding:calc(8 * var(--dp)) calc(13 * var(--dp))}
+.pe-act img{height:calc(32 * var(--dp))}
+.screen .pe-bar .pe-act:disabled img{opacity:.3}
+.screen .pe-bar .pe-save{padding:0 calc(13 * var(--dp));font-size:calc(12 * var(--dp));font-weight:700;text-transform:uppercase}
+.screen .pe-bar .pe-save:disabled{color:#ffffff4d}
+.pe-effects-bar{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;z-index:2}
+.pe-gallery,.pe-panel{background:#67000000;display:flex;justify-content:center}
+.pe-effects{display:flex;overflow-x:auto;scrollbar-width:none;padding:calc(8 * var(--dp))}
+.pe-effects::-webkit-scrollbar{display:none}
+.screen .pe-effect{flex:none;width:auto;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;padding:0 calc(1 * var(--dp));background:none;border:0;color:#fff}
+.pe-effect img{width:calc(72 * var(--dp));height:calc(72 * var(--dp))}
+.pe-effect span,.pe-label{width:calc(100 * var(--dp));margin-top:calc(3 * var(--dp));font-size:calc(11.5 * var(--dp));text-align:center;text-shadow:0 0 calc(2 * var(--dp)) #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-panel{flex-direction:column;align-items:center;padding:calc(10 * var(--dp))}
+.pe-label{margin:0 0 calc(3 * var(--dp))}
+.pe-seek{-webkit-appearance:none;appearance:none;width:calc(290 * var(--dp));max-width:100%;height:calc(27 * var(--dp));margin:0 0 calc(3 * var(--dp));background:center/100% 100% no-repeat;cursor:pointer}
+.pe-seek-light{background-image:url('assets/gallery-photoeditor_scale_seekbar_light.png')}
+.pe-seek-shadow{background-image:url('assets/gallery-photoeditor_scale_seekbar_shadow.png')}
+.pe-seek-generic{background-image:url('assets/gallery-photoeditor_scale_seekbar_generic.png')}
+.pe-seek-color{background-image:url('assets/gallery-photoeditor_scale_seekbar_color.png')}
+.pe-seek-hue{background-image:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);background-size:100% 40%;border-radius:calc(4 * var(--dp))}
+.pe-seek::-webkit-slider-thumb{-webkit-appearance:none;width:calc(31 * var(--dp));height:calc(31 * var(--dp));border:0;background:url('assets/gallery-photoeditor_seekbar_thumb.png') center/contain no-repeat}
+.pe-seek::-moz-range-thumb{width:calc(31 * var(--dp));height:calc(31 * var(--dp));border:0;background:url('assets/gallery-photoeditor_seekbar_thumb.png') center/contain no-repeat}
+.pe-menu{display:flex;justify-content:center;height:calc(48 * var(--dp));border-image:url('assets/gallery-photoeditor_actionbar_translucent_bottom.png') 30 15 3 18 fill / calc(30 * var(--dp)) calc(15 * var(--dp)) calc(3 * var(--dp)) calc(18 * var(--dp)) stretch;border-style:solid;border-width:0}
+.pe-toggles{display:flex;width:calc(320 * var(--dp));max-width:100%}
+.screen .pe-toggle{flex:1;width:auto;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;padding:calc(8 * var(--dp)) calc(13 * var(--dp));background:none;border:0}
+.screen .pe-toggle.on{border-style:solid;border-width:0;border-image:url('assets/gallery-photoeditor_tab_selected_holo.png') 3 0 9 0 fill / 0 0 calc(6 * var(--dp)) 0 stretch}
+.pe-toggle img{height:calc(32 * var(--dp))}
+.pe-confirm{z-index:4}
+.pe-confirm p{margin:0;padding:calc(16 * var(--dp))}
+.pe .settings-dialog-scrim{z-index:3}
+.pe-spinner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4}
+.pe .ga-scrim{position:absolute;inset:0;z-index:3}

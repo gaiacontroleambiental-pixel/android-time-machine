@@ -25,6 +25,7 @@ versions/4.0.4/assets/btn_radio_off_holo_dark.png	43b30deb63b0b056	resized	magur
 versions/4.0.4/assets/btn_radio_off_holo_light.png	0807ff7cb009b09e	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_radio_off_holo_light.png	drawable-xhdpi		0807ff7cb009b09e
 versions/4.0.4/assets/btn_radio_on_holo_dark.png	31abf09f93bb528b	resized	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_radio_on_holo_dark.png	drawable-xhdpi	resized 64×64 → 48×48, mean difference 0.64	ff13903fa5d0e323
 versions/4.0.4/assets/btn_radio_on_holo_light.png	1d437bd3ae60f6be	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/btn_radio_on_holo_light.png	drawable-xhdpi		1d437bd3ae60f6be
+versions/4.0.4/assets/cab_background_top_holo_dark.png	3d6908c93c60649f	copy	maguro:/system/framework/framework-res.apk!res/drawable-xhdpi/cab_background_top_holo_dark.9.png	drawable-xhdpi		3d6908c93c60649f
 versions/4.0.4/assets/calc-btn_keyboard_key_dark_normal_holo.png	b0dff0c47442904c	similar	maguro:/system/app/LatinImeGoogle.apk!res/drawable-mdpi/btn_keyboard_key_dark_normal_holo.9.png	drawable-mdpi	same size, mean difference 0.22	cd0cac05d0b4a04a
 versions/4.0.4/assets/calc-btn_keyboard_key_dark_pressed_holo.png	07c0aac57c072f33	similar	maguro:/system/app/LatinImeGoogle.apk!res/drawable-mdpi/btn_keyboard_key_dark_pressed_holo.9.png	drawable-mdpi	same size, mean difference 0.32	6b39b07de0c67cb8
 versions/4.0.4/assets/calc-btn_keyboard_key_light_normal_holo.png	e38879592ee50a1d	similar	maguro:/system/app/LatinImeGoogle.apk!res/drawable-mdpi/btn_keyboard_key_light_normal_holo.9.png	drawable-mdpi	same size, mean difference 0.19	b7e46f4bd953d18b
@@ -353,9 +354,12 @@ versions/4.0.4/assets/gallery-appwidget_photo_border.png	72af089a65ecc9c7	same p
 versions/4.0.4/assets/gallery-bg_vidcontrol.png	432cf0ccbcc2bb30	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/bg_vidcontrol.png	drawable-xhdpi		432cf0ccbcc2bb30
 versions/4.0.4/assets/gallery-border_photo_frame_widget_holo.png	1079b6a8acc4e359	same pixels	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/border_photo_frame_widget_holo.9.png	drawable-hdpi		2af39a645955e171
 versions/4.0.4/assets/gallery-border_photo_frame_widget_pressed_holo.png	24494ae7d2a59861	same pixels	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/border_photo_frame_widget_pressed_holo.9.png	drawable-hdpi		ed26a11c71c17861
+versions/4.0.4/assets/gallery-cab_divider_vertical_dark.png	2f103e7b464c4794	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/cab_divider_vertical_dark.png	drawable-hdpi		2f103e7b464c4794
 versions/4.0.4/assets/gallery-camera_crop_holo.png	459fd68ed176e453	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/camera_crop_holo.png	drawable-xhdpi		459fd68ed176e453
+versions/4.0.4/assets/gallery-dropdown_normal_holo_dark.png	4e96e34e0d08d35e	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/dropdown_normal_holo_dark.9.png	drawable-hdpi		4e96e34e0d08d35e
 versions/4.0.4/assets/gallery-frame_overlay_gallery_camera.png	d44646bf454e6210	same pixels	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/frame_overlay_gallery_camera.png	drawable-hdpi		4f9d066afca60faa
 versions/4.0.4/assets/gallery-frame_overlay_gallery_folder.png	04d5cac2820f0f83	same pixels	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/frame_overlay_gallery_folder.png	drawable-hdpi		1b4e4e2772a5dd27
+versions/4.0.4/assets/gallery-grid_selected.png	6b6c47db3372a2cc	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/grid_selected.9.png	drawable-xhdpi		6b6c47db3372a2cc
 versions/4.0.4/assets/gallery-ic_control_play.png	4d7cff2f623fa520	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/ic_control_play.png	drawable-hdpi		4d7cff2f623fa520
 versions/4.0.4/assets/gallery-ic_gallery_play.png	849b1f881ada33b1	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/ic_gallery_play.png	drawable-xhdpi		849b1f881ada33b1
 versions/4.0.4/assets/gallery-ic_menu_camera_holo_light.png	d89a3aa38ec661ef	same pixels	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/ic_menu_camera_holo_light.png	drawable-hdpi		993d35698d79458a
@@ -366,6 +370,47 @@ versions/4.0.4/assets/gallery-ic_vidcontrol_pause.png	0d3cc15eeacbc4ae	copy	magu
 versions/4.0.4/assets/gallery-ic_vidcontrol_play.png	100c25f19444b419	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/ic_vidcontrol_play.png	drawable-xhdpi		100c25f19444b419
 versions/4.0.4/assets/gallery-ic_vidcontrol_reload.png	e3880e06a27bad1c	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/ic_vidcontrol_reload.png	drawable-xhdpi		e3880e06a27bad1c
 versions/4.0.4/assets/gallery-ic_video_thumb.png	6ea74c2bd338626a	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/ic_video_thumb.png	drawable-xhdpi		6ea74c2bd338626a
+versions/4.0.4/assets/gallery-photoeditor_actionbar_translucent.png	94d621ece916bf4c	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_actionbar_translucent.9.png	drawable		94d621ece916bf4c
+versions/4.0.4/assets/gallery-photoeditor_actionbar_translucent_bottom.png	df55670a024b84e6	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_actionbar_translucent_bottom.9.png	drawable		df55670a024b84e6
+versions/4.0.4/assets/gallery-photoeditor_artistic.png	7f16af9aec75cfe6	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_artistic.png	drawable		7f16af9aec75cfe6
+versions/4.0.4/assets/gallery-photoeditor_color.png	17420b3886347bf1	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_color.png	drawable		17420b3886347bf1
+versions/4.0.4/assets/gallery-photoeditor_effect_autofix.png	f05ff647d641e9a5	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_autofix.png	drawable		f05ff647d641e9a5
+versions/4.0.4/assets/gallery-photoeditor_effect_crop.png	e454094d69ad8f97	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_crop.png	drawable		e454094d69ad8f97
+versions/4.0.4/assets/gallery-photoeditor_effect_crossprocess.png	dc9e70b3b9392d55	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_crossprocess.png	drawable		dc9e70b3b9392d55
+versions/4.0.4/assets/gallery-photoeditor_effect_documentary.png	0ba185fd9c563b6a	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_documentary.png	drawable		0ba185fd9c563b6a
+versions/4.0.4/assets/gallery-photoeditor_effect_doodle.png	2154613aac8ac41f	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_doodle.png	drawable		2154613aac8ac41f
+versions/4.0.4/assets/gallery-photoeditor_effect_duotone.png	4ebbe399ac02fbbc	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_duotone.png	drawable		4ebbe399ac02fbbc
+versions/4.0.4/assets/gallery-photoeditor_effect_facelift.png	6ce9d3e023dcdf43	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_facelift.png	drawable		6ce9d3e023dcdf43
+versions/4.0.4/assets/gallery-photoeditor_effect_facetan.png	b3eeea4e8aee65c0	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_facetan.png	drawable		b3eeea4e8aee65c0
+versions/4.0.4/assets/gallery-photoeditor_effect_filllight.png	29b09c585e5a8fbc	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_filllight.png	drawable		29b09c585e5a8fbc
+versions/4.0.4/assets/gallery-photoeditor_effect_fisheye.png	be2db06d128ded86	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_fisheye.png	drawable		be2db06d128ded86
+versions/4.0.4/assets/gallery-photoeditor_effect_flip.png	a56b325f263a3189	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_flip.png	drawable		a56b325f263a3189
+versions/4.0.4/assets/gallery-photoeditor_effect_grain.png	ebce5b21ee036043	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_grain.png	drawable		ebce5b21ee036043
+versions/4.0.4/assets/gallery-photoeditor_effect_grayscale.png	881a1c8a43f81fc6	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_grayscale.png	drawable		881a1c8a43f81fc6
+versions/4.0.4/assets/gallery-photoeditor_effect_highlight.png	3b28aa32a80aecae	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_highlight.png	drawable		3b28aa32a80aecae
+versions/4.0.4/assets/gallery-photoeditor_effect_lomoish.png	135a2657e87d557c	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_lomoish.png	drawable		135a2657e87d557c
+versions/4.0.4/assets/gallery-photoeditor_effect_negative.png	490fc920418195fb	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_negative.png	drawable		490fc920418195fb
+versions/4.0.4/assets/gallery-photoeditor_effect_posterize.png	16ac85cf3d3be080	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_posterize.png	drawable		16ac85cf3d3be080
+versions/4.0.4/assets/gallery-photoeditor_effect_redeye.png	23bfb1efd771fe21	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_redeye.png	drawable		23bfb1efd771fe21
+versions/4.0.4/assets/gallery-photoeditor_effect_rotate.png	63aa23b3dd142673	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_rotate.png	drawable		63aa23b3dd142673
+versions/4.0.4/assets/gallery-photoeditor_effect_saturation.png	e96a2165fb0a8e49	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_saturation.png	drawable		e96a2165fb0a8e49
+versions/4.0.4/assets/gallery-photoeditor_effect_sepia.png	d0914624aed59c20	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_sepia.png	drawable		d0914624aed59c20
+versions/4.0.4/assets/gallery-photoeditor_effect_shadow.png	590449e4a7ecdffa	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_shadow.png	drawable		590449e4a7ecdffa
+versions/4.0.4/assets/gallery-photoeditor_effect_sharpen.png	6bdcccd4c0eca470	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_sharpen.png	drawable		6bdcccd4c0eca470
+versions/4.0.4/assets/gallery-photoeditor_effect_straighten.png	519c011244b6dcb6	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_straighten.png	drawable		519c011244b6dcb6
+versions/4.0.4/assets/gallery-photoeditor_effect_temperature.png	3bd4b79fc5db29b1	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_temperature.png	drawable		3bd4b79fc5db29b1
+versions/4.0.4/assets/gallery-photoeditor_effect_tint.png	de5ad514c36e0ffc	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_tint.png	drawable		de5ad514c36e0ffc
+versions/4.0.4/assets/gallery-photoeditor_effect_vignette.png	9122c9b524e248d9	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_effect_vignette.png	drawable		9122c9b524e248d9
+versions/4.0.4/assets/gallery-photoeditor_exposure.png	a475991851bda566	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_exposure.png	drawable		a475991851bda566
+versions/4.0.4/assets/gallery-photoeditor_fix.png	04cd331a413c9d26	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_fix.png	drawable		04cd331a413c9d26
+versions/4.0.4/assets/gallery-photoeditor_redo.png	006eabcf9c8b88aa	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_redo.png	drawable		006eabcf9c8b88aa
+versions/4.0.4/assets/gallery-photoeditor_scale_seekbar_color.png	0a04ad0ac2f29cf3	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_scale_seekbar_color.png	drawable		0a04ad0ac2f29cf3
+versions/4.0.4/assets/gallery-photoeditor_scale_seekbar_generic.png	fc4791360562126c	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_scale_seekbar_generic.png	drawable		fc4791360562126c
+versions/4.0.4/assets/gallery-photoeditor_scale_seekbar_light.png	9ec6bdb0c7f977e1	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_scale_seekbar_light.png	drawable		9ec6bdb0c7f977e1
+versions/4.0.4/assets/gallery-photoeditor_scale_seekbar_shadow.png	3b727e1f6a0ab1f0	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_scale_seekbar_shadow.png	drawable		3b727e1f6a0ab1f0
+versions/4.0.4/assets/gallery-photoeditor_seekbar_thumb.png	1e0bad9f049797db	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_seekbar_thumb.png	drawable		1e0bad9f049797db
+versions/4.0.4/assets/gallery-photoeditor_tab_selected_holo.png	2b33f26ffbf6cb03	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/photoeditor_tab_selected_holo.9.png	drawable-hdpi		2b33f26ffbf6cb03
+versions/4.0.4/assets/gallery-photoeditor_undo.png	80ae59b0f378fd64	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable/photoeditor_undo.png	drawable		80ae59b0f378fd64
 versions/4.0.4/assets/gallery-scrubber_knob.png	2cc195c7969d7220	copy	maguro:/system/app/GalleryGoogle.apk!res/drawable-xhdpi/scrubber_knob.png	drawable-xhdpi		2cc195c7969d7220
 versions/4.0.4/assets/gallery-widget_preview.png	8399834bd135d230	same pixels	maguro:/system/app/GalleryGoogle.apk!res/drawable-hdpi/preview.png	drawable-hdpi		85b1509de1c75c62
 versions/4.0.4/assets/gallery.png	7f70433a87a2b37b	copy	maguro:/system/app/GalleryGoogle.apk!res/mipmap-hdpi/ic_launcher_gallery.png	mipmap-hdpi		7f70433a87a2b37b
