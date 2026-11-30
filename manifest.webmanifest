@@ -1,7 +1,7 @@
 {
   "id": "./",
   "name": "Android Time Machine",
-  "short_name": "Android TM",
+  "short_name": "Time Machine",
   "description": "Explore Android 2.1–7.1 on classic Nexus phones: home screens, notifications, settings and apps.",
   "start_url": "./",
   "scope": "./",
