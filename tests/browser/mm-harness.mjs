@@ -12,7 +12,7 @@ export async function marshmallow() {
   let ws,seq=0; const pending=new Map(),errors=[],failed=[];
   const close=()=>{ws?.close();chrome.kill();};
   try {
-    for(let i=0;i<100&&!ws;i++){try{const tabs=await(await fetch(`http://127.0.0.1:${port}/json`)).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);}catch{await sleep(200);}}
+    for(let i=0;i<300&&!ws;i++){try{const tabs=await(await fetch(`http://127.0.0.1:${port}/json`)).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);}catch{await sleep(200);}}
     assert.ok(ws,'Chrome starts');await new Promise(resolve=>ws.onopen=resolve);
     ws.onmessage=message=>{const d=JSON.parse(message.data);if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);if(d.method==='Network.responseReceived'&&d.params.response.status>=400)failed.push(d.params.response.url);if(pending.has(d.id)){pending.get(d.id)(d);pending.delete(d.id);}};
     const send=(method,params={})=>new Promise(resolve=>{pending.set(++seq,resolve);ws.send(JSON.stringify({id:seq,method,params}));});

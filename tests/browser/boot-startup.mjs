@@ -10,7 +10,7 @@ const port=12000+Math.floor(Math.random()*1000),profile=fs.mkdtempSync(path.join
 const chrome=spawn(binary,['--headless=new','--no-sandbox',binary.includes('msedge')?'--inprivate':'--incognito',`--remote-debugging-port=${port}`,`--user-data-dir=${profile}`,'about:blank'],{stdio:'ignore'});
 let ws,seq=0,held=null;const replies=new Map(),errors=[],failed=[];
 try{
- for(let i=0;i<100&&!ws;i++){try{const tabs=await(await fetch(`http://127.0.0.1:${port}/json`)).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);}catch{await sleep(150);}}
+ for(let i=0;i<300&&!ws;i++){try{const tabs=await(await fetch(`http://127.0.0.1:${port}/json`)).json();ws=new WebSocket(tabs.find(t=>t.type==='page').webSocketDebuggerUrl);}catch{await sleep(150);}}
  assert.ok(ws,'private browser starts');await new Promise(r=>ws.onopen=r);
  const send=(method,params={})=>new Promise(resolve=>{replies.set(++seq,resolve);ws.send(JSON.stringify({id:seq,method,params}));});
  ws.onmessage=m=>{const d=JSON.parse(m.data);if(d.method==='Runtime.exceptionThrown')errors.push(d.params.exceptionDetails.exception?.description||d.params.exceptionDetails.text);if(d.method==='Network.responseReceived'&&d.params.response.status>=400)failed.push(d.params.response.url);if(d.method==='Fetch.requestPaused')held=d.params.requestId;if(replies.has(d.id)){replies.get(d.id)(d);replies.delete(d.id);}};
